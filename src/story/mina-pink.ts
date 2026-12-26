@@ -87,7 +87,7 @@ export const minaPink: Scene[] = [
     { kind: 'branch', when: [{ if: { has: ['mp-said'], heartMin: 60, pressureMax: 39 }, goto: 'mp-love' }], otherwise: 'mp-part' },
   ] },
   { id: 'mp-love', title: 'นาทีที่เก้าสิบเอ็ด', day: 17, steps: [
-    { kind: 'stage', music: 'minute91' },
+    { kind: 'stage', music: 'minute91', cg: 'mina-pink' },
     minaTrue('เลิกแกล้ง ...แปลว่าเลิกเลย หรือแปลว่าอีกแบบ', 'surprised'),
     you('อีกแบบ'),
     say('มีนายกมือขึ้นเหมือนจะปรบมือ แล้วเปลี่ยนใจ วางมือลงบนเก้าอี้พับข้างๆ มือคุณ'),

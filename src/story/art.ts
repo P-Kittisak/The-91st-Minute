@@ -25,4 +25,8 @@ export function spriteFile(who: Heroine, outfit: Outfit, face: Face): string {
 export interface Picture { id: string; title: string }
 
 /** Full-screen pictures in public/art/cg, in gallery order. */
-export const PICTURES: Picture[] = [];
+export const PICTURES: Picture[] = [
+  { id: 'mina-pink', title: 'ดาดฟ้ากับถ้วยขวัญใจคนดู' },
+  { id: 'mina-blue', title: 'ลึกแค่ข้อเท้า' },
+  { id: 'mina-black', title: 'หลังเจ็ดวินาทีสุดท้าย' },
+];

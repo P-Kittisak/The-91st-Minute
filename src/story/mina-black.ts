@@ -90,7 +90,7 @@ export const minaBlack: Scene[] = [
     { kind: 'branch', when: [{ if: { has: ['mk-said'], heartMin: 60, pressureMax: 39 }, goto: 'mk-love' }], otherwise: 'mk-part' },
   ] },
   { id: 'mk-love', title: 'นาทีที่เก้าสิบเอ็ด', day: 20, steps: [
-    { kind: 'stage', music: 'minute91' },
+    { kind: 'stage', music: 'minute91', cg: 'mina-black' },
     say('เจ็ดวินาที แสงจากผิวน้ำสั่น มือหนึ่งยื่นเข้ามาในภาพ จับข้อมือเธอไว้ แล้วทั้งคู่ก็ลอยขึ้นไปหาแสง'),
     say('คลิปจบ คลื่นใต้ท่าเรือดังแทน มีนาไม่พูดอะไร คุณก็ไม่พูดอะไร เวลาผ่านไปเท่าไรไม่มีใครดู'),
     minaTrue('ตอนนี้ฉันไม่ได้เล่นมุก แล้วคุณก็ยังอยู่', 'shy'),

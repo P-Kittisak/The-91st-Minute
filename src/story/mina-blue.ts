@@ -83,7 +83,7 @@ export const minaBlue: Scene[] = [
     { kind: 'branch', when: [{ if: { has: ['mb-said'], heartMin: 60, pressureMax: 39 }, goto: 'mb-love' }], otherwise: 'mb-part' },
   ] },
   { id: 'mb-love', title: 'นาทีที่เก้าสิบเอ็ด', day: 26, steps: [
-    { kind: 'stage', music: 'minute91' },
+    { kind: 'stage', music: 'minute91', cg: 'mina-blue' },
     say('คนกลับไปหมดแล้ว เหลือเก้าอี้พับกับรอยเท้าเปียก มีนายังนั่งอยู่ที่ขอบเลนสี่ คุณนั่งอยู่ข้างๆ'),
     minaTrue('ครบเวลานานแล้วใช่ไหม', 'neutral'),
     you('ไม่รู้ ผมไม่ได้ดู'),
