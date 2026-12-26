@@ -64,6 +64,66 @@ export const jobs: Record<string, Job> = {
       ] },
     ],
   },
+  'night-nuan': {
+    title: 'เดตบนราง', brief: 'รถทั้งคัน เก้าสิบนาที จอดได้ทุกป้าย', budget: 400, minutes: 90,
+    slots: [
+      { name: 'บนรถมี', cards: [
+        { name: 'ผ้าห่มกับกระติกชา', note: 'หน้าต่างบานที่สามปิดไม่สนิท', cost: 90, minutes: 20, effects: { heart: 4 } },
+        { name: 'ไฟประดับทั้งคัน', note: 'สวย และกินไฟ', cost: 350, minutes: 40, effects: { role: 5, pressure: 2 } },
+        { name: 'มาม่าสองถ้วย', note: 'ความลับทางการค้า', cost: 40, minutes: 10, effects: { heart: 4 } },
+      ] },
+      { name: 'จอดนานที่', cards: [
+        { name: 'สะพานปากอ่าว', note: 'เห็นไฟทุกบ้าน', cost: 0, minutes: 30, effects: { heart: 5 } },
+        { name: 'ตลาดกลางคืน', note: 'คนถ่ายรูปรถเยอะ', cost: 0, minutes: 20, effects: { role: 5 } },
+        { name: 'ไม่จอดเลย', note: 'ตรงตามตาราง', cost: 0, minutes: 10, effects: { role: 3 } },
+      ] },
+      { name: 'ใครประกาศป้าย', cards: [
+        { name: 'สลับกัน', note: 'คุณจะขำชื่อป้าย', cost: 0, minutes: 20, effects: { heart: 4, role: 1 } },
+        { name: 'นวลคนเดียว', note: 'มืออาชีพ', cost: 0, minutes: 10, effects: { role: 4 } },
+        { name: 'ให้เธอประกาศความในใจ', note: 'กลางไมค์', cost: 0, minutes: 20, effects: { pressure: 9 } },
+      ] },
+    ],
+  },
+  'laststop-nuan': {
+    title: 'ไปให้ถึงบ้านปลายราง', brief: 'ไม่ต้องลงก็ได้ แค่เข้าใกล้อีกนิด', budget: 300, minutes: 90,
+    slots: [
+      { name: 'คืนแรก', cards: [
+        { name: 'ชะลอหน้าบ้าน', note: 'แค่ช้าลง ไม่จอด', cost: 0, minutes: 30, effects: { heart: 5 } },
+        { name: 'จอดแล้วเปิดประตู', note: 'เร็วไปสำหรับเธอ', cost: 0, minutes: 20, effects: { pressure: 8 } },
+        { name: 'ผ่านไปเหมือนเดิม', note: 'กดกระดิ่งหนึ่งที', cost: 0, minutes: 20, effects: { heart: 2, role: 2 } },
+      ] },
+      { name: 'ของฝาก', cards: [
+        { name: 'ขนมที่พ่อเธอชอบ', note: 'เธอจำได้โดยไม่ต้องคิด', cost: 80, minutes: 20, effects: { heart: 5 } },
+        { name: 'หลอดไฟใหม่', note: 'เผื่อดวงนั้นขาด', cost: 60, minutes: 10, effects: { heart: 4 } },
+        { name: 'จดหมายที่คุณเขียนแทน', note: 'ไม่ใช่คำของเธอ', cost: 0, minutes: 30, effects: { pressure: 7 } },
+      ] },
+      { name: 'ถ้าเธอเปลี่ยนใจ', cards: [
+        { name: 'นั่งไปจนถึงอู่ด้วยกัน', note: 'ไม่ถามอะไร', cost: 0, minutes: 30, effects: { heart: 5 } },
+        { name: 'นัดใหม่พรุ่งนี้', note: 'ลงปฏิทินไว้', cost: 0, minutes: 10, effects: { role: 4 } },
+        { name: 'เตือนว่าเสียเวลามาหกปีแล้ว', note: 'เธอรู้อยู่แล้ว', cost: 0, minutes: 10, effects: { pressure: 9 } },
+      ] },
+    ],
+  },
+  'depot-nuan': {
+    title: 'ตามผู้โดยสารที่ไม่ลง', brief: 'หาตัวให้เจอ โดยไม่ทำให้เขากลัว', budget: 300, minutes: 90,
+    slots: [
+      { name: 'วิธีตาม', cards: [
+        { name: 'นั่งไปด้วยจนถึงอู่', note: 'ไม่ซ่อนตัว', cost: 0, minutes: 40, effects: { heart: 4 } },
+        { name: 'ดูจากกระจกคนขับ', note: 'นวลถนัดที่สุด', cost: 0, minutes: 30, effects: { heart: 3, role: 2 } },
+        { name: 'ล็อกประตูทุกบาน', note: 'ถ้าเขาตกใจล่ะ', cost: 0, minutes: 20, effects: { pressure: 7 } },
+      ] },
+      { name: 'ของติดตัว', cards: [
+        { name: 'ข้าวเหนียวหมูปิ้งสามชุด', note: 'เผื่อเขาหิว', cost: 90, minutes: 10, effects: { heart: 5 } },
+        { name: 'ไฟฉาย', note: 'อู่มืดมาก', cost: 120, minutes: 10, effects: { role: 4 } },
+        { name: 'กล้องวงจรปิดยืมมา', note: 'หลักฐานชัด', cost: 250, minutes: 20, effects: { role: 3, pressure: 4 } },
+      ] },
+      { name: 'ถ้าเจอเขา', cards: [
+        { name: 'ให้นวลทักก่อน', note: 'รถของเธอ', cost: 0, minutes: 20, effects: { heart: 5 } },
+        { name: 'ถามชื่อ แล้วนั่งลง', note: 'ช้าๆ', cost: 0, minutes: 20, effects: { heart: 4 } },
+        { name: 'ขอดูบัตรประชาชน', note: 'ตามระเบียบ', cost: 0, minutes: 10, effects: { role: 3, pressure: 5 } },
+      ] },
+    ],
+  },
   'coach-jane': {
     title: 'ตารางฝึกเจ้านาย', brief: 'หกคิว หนึ่งวัน นักเรียนหนึ่งคน', budget: 500, minutes: 90,
     slots: [
