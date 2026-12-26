@@ -6,8 +6,8 @@ const ALL: Face[] = ['neutral', 'smile', 'shy', 'sad', 'surprised', 'annoyed', '
 export const SPRITES: Record<Heroine, Partial<Record<Outfit, Face[]>>> = {
   rin: { work: ALL, date: ALL, festival: ALL },
   mina: { work: ALL, date: ALL, festival: ALL },
-  khwankhao: {},
-  jane: {},
+  khwankhao: { work: ALL, date: ALL, festival: ALL },
+  jane: { work: ALL, date: ALL, festival: ALL },
   nuan: { work: ALL, date: ALL, festival: ALL },
 };
 

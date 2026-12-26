@@ -114,6 +114,15 @@ def main():
         master = Image.open(ART / cfg["outfits"]["work"]["image"]).convert("RGB")
         cut = background(base, cfg["face"], cfg["headBottom"], o.get("gaps", []), cfg["head"] if outfit != "work" else None, master, cfg.get("paleHair", False))
         alpha = Image.fromarray(np.where(cut, 0, 255).astype("uint8")).filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(0.7))
+        solid = np.asarray(alpha).copy()
+        for x0, y0, x1, y1 in cfg.get("keep", []):  # pale details such as a pearl
+            solid[y0:y1, x0:x1] = np.maximum(solid[y0:y1, x0:x1], inside((x1 - x0, y1 - y0), [(w * (x1 - x0), h * (y1 - y0)) for w, h in ((.5, 0), (.85, .15), (1, .5), (.85, .85), (.5, 1), (.15, .85), (0, .5), (.15, .15))]) * 255)
+        pixels = np.asarray(base).astype(int)
+        for x0, y0, x1, y1 in o.get("erase", []):  # leftover backdrop beside the hair
+            part = pixels[y0:y1, x0:x1]
+            pale = (part.min(-1) > 200) & (part.max(-1) - part.min(-1) < 26)
+            solid[y0:y1, x0:x1][pale] = 0
+        alpha = Image.fromarray(solid)
         area = Image.new("L", base.size, 0)
         ImageDraw.Draw(area).polygon([tuple(p) for p in cfg["face"]], fill=255)
         area = area.filter(ImageFilter.GaussianBlur(4))
