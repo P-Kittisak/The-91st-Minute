@@ -1,0 +1,68 @@
+{
+  "master": "output/mina-v2/mina-v2-260101.png",
+  "output": "output/mina-outfits",
+  "seed": 41,
+  "takes": 3,
+  "denoise": 0.94,
+  "head": [
+    [
+      240,
+      0
+    ],
+    [
+      670,
+      0
+    ],
+    [
+      670,
+      465
+    ],
+    [
+      600,
+      462
+    ],
+    [
+      560,
+      440
+    ],
+    [
+      525,
+      425
+    ],
+    [
+      505,
+      455
+    ],
+    [
+      470,
+      470
+    ],
+    [
+      440,
+      455
+    ],
+    [
+      425,
+      430
+    ],
+    [
+      395,
+      455
+    ],
+    [
+      360,
+      470
+    ],
+    [
+      240,
+      330
+    ]
+  ],
+  "character": "masterpiece, best quality, newest, highres, safe, 1girl, solo, adult woman, original character, a 26-year-old swimming teacher with tanned skin, coral orange hair in a high messy ponytail and teal eyes.",
+  "scene": "She stands facing the viewer, relaxed natural pose. Cowboy shot, front view, looking at viewer. Very thin delicate lineart, soft two-tone cel shading, television anime key visual quality. Plain flat light grey background, simple background.",
+  "negative": "worst quality, low quality, blurry, jpeg artifacts, artist name, signature, watermark, text, logo, white outline, sticker, thick outline, swimsuit, bare midriff, bare shoulders, cleavage, tight clothes, short skirt, extra fingers, missing fingers, fused fingers, bad hands, extra arms, multiple girls, child, loli, nsfw, sensitive, school uniform, 3d, realistic",
+  "outfits": {
+    "date": "She wears a loose open white linen shirt with rolled sleeves over a plain teal crew-neck t-shirt, and wide cream trousers with a fabric belt. One hand rests on her hip.",
+    "festival": "She wears a modest coral Thai cotton blouse with elbow-length sleeves, a round collar and cloth buttons, and a long teal wrap skirt with a simple woven border. One hand rests on her hip."
+  }
+}

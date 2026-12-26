@@ -1,0 +1,64 @@
+{
+  "master": "output/rin-work/neutral.png",
+  "output": "output/rin-outfits",
+  "seed": 31,
+  "takes": 3,
+  "denoise": 0.94,
+  "head": [
+    [
+      230,
+      0
+    ],
+    [
+      650,
+      0
+    ],
+    [
+      650,
+      395
+    ],
+    [
+      585,
+      398
+    ],
+    [
+      545,
+      372
+    ],
+    [
+      520,
+      350
+    ],
+    [
+      500,
+      372
+    ],
+    [
+      440,
+      392
+    ],
+    [
+      410,
+      378
+    ],
+    [
+      385,
+      405
+    ],
+    [
+      350,
+      412
+    ],
+    [
+      230,
+      400
+    ]
+  ],
+  "character": "masterpiece, best quality, newest, highres, safe, 1girl, solo, adult woman, original character, a 24-year-old clock repairer with a light sky blue chin-length bob, two slim brass hair clips and golden amber eyes.",
+  "scene": "She stands facing the viewer, relaxed natural pose. Cowboy shot, front view, looking at viewer. Very thin delicate lineart, soft two-tone cel shading, television anime key visual quality. Plain flat light grey background, simple background.",
+  "negative": "worst quality, low quality, blurry, jpeg artifacts, artist name, signature, watermark, text, logo, white outline, sticker, thick outline, swimsuit, bare midriff, bare shoulders, cleavage, tight clothes, short skirt, extra fingers, missing fingers, fused fingers, bad hands, extra arms, multiple girls, child, loli, nsfw, sensitive, school uniform, 3d, realistic",
+  "outfits": {
+    "date": "She wears a loose pale blue knit cardigan over a white high-collared blouse, a long navy pleated skirt, and a small brass pocket watch on a chain at her waist. Her hands are lightly folded in front.",
+    "festival": "She wears a modest long-sleeved indigo-dyed Thai cotton blouse with a high round collar and small brass buttons, and a long navy wrap skirt with a simple woven border and a plain silver belt. One hand holds a small folded paper boat."
+  }
+}

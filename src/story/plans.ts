@@ -4,6 +4,66 @@ export interface PlanCard { name: string; note: string; cost: number; minutes: n
 export interface Job { title: string; brief: string; budget: number; minutes: number; slots: { name: string; cards: PlanCard[] }[] }
 
 export const jobs: Record<string, Job> = {
+  'contest-mina': {
+    title: 'เตรียมตัวด่านจับโกหก', brief: 'ประวัติคู่รักปลอมต้องแน่น หรือไม่ก็ต้องจริง', budget: 500, minutes: 90,
+    slots: [
+      { name: 'ซ้อมเรื่องที่เล่า', cards: [
+        { name: 'ท่องประวัติปลอมสามปี', note: 'รวมนกนางนวลด้วย', cost: 0, minutes: 40, effects: { role: 6 } },
+        { name: 'แลกเรื่องจริงคนละเรื่อง', note: 'เธอเริ่มก่อนไม่ได้', cost: 0, minutes: 30, effects: { heart: 5 } },
+        { name: 'ไม่ซ้อม ไปสดหน้างาน', note: 'เธอชอบแบบนี้ คุณไม่ค่อย', cost: 0, minutes: 10, effects: { heart: 2, role: 2 } },
+      ] },
+      { name: 'ของกินระหว่างรอ', cards: [
+        { name: 'ปลาหมึกร้านเดิม', note: 'ห้ามไหม้', cost: 120, minutes: 20, effects: { heart: 4 } },
+        { name: 'น้ำเปล่า', note: 'เศร้า', cost: 20, minutes: 10, effects: { pressure: 3 } },
+        { name: 'ไอศกรีมสองรส', note: 'เธอจะแย่งของคุณ', cost: 160, minutes: 20, effects: { heart: 3, role: 1 } },
+      ] },
+      { name: 'ถ้าแพ้', cards: [
+        { name: 'ฉลองอยู่ดี', note: 'มีงบเหลือไว้แล้ว', cost: 200, minutes: 20, effects: { heart: 4 } },
+        { name: 'วิเคราะห์ข้อผิดพลาด', note: 'ทำเป็นตาราง', cost: 0, minutes: 30, effects: { role: 4, pressure: 4 } },
+        { name: 'ปรบมือให้ที่หนึ่ง', note: 'ดังๆ', cost: 0, minutes: 10, effects: { heart: 3 } },
+      ] },
+    ],
+  },
+  'water-mina': {
+    title: 'เช้าวันแรกที่หาด', brief: 'เธอเป็นคนกำหนดว่าลึกแค่ไหน', budget: 300, minutes: 90,
+    slots: [
+      { name: 'เวลา', cards: [
+        { name: 'หกโมงเช้า', note: 'ไม่มีใครเห็น', cost: 0, minutes: 30, effects: { heart: 5 } },
+        { name: 'บ่ายวันเสาร์', note: 'คนเต็มหาด', cost: 0, minutes: 30, effects: { pressure: 6 } },
+        { name: 'แล้วแต่เธอตื่น', note: 'ไม่นัดเป๊ะ', cost: 0, minutes: 30, effects: { heart: 3 } },
+      ] },
+      { name: 'ของที่เตรียม', cards: [
+        { name: 'ผ้าขนหนูกับชาอุ่น', note: 'ไว้หลังขึ้นจากน้ำ', cost: 90, minutes: 20, effects: { heart: 4 } },
+        { name: 'ชุดว่ายน้ำใหม่ให้เธอ', note: 'เร็วไปมาก', cost: 290, minutes: 10, effects: { pressure: 8 } },
+        { name: 'นาฬิกาจับเวลา', note: 'เธอเห็นมาพอแล้ว', cost: 150, minutes: 10, effects: { role: 3, pressure: 5 } },
+      ] },
+      { name: 'เป้าหมาย', cards: [
+        { name: 'ไม่มีเป้าหมาย', note: 'ไปดูทะเลเฉยๆ', cost: 0, minutes: 40, effects: { heart: 5 } },
+        { name: 'ถึงเข่า', note: 'ฟังดูไม่มาก', cost: 0, minutes: 30, effects: { role: 3, pressure: 5 } },
+        { name: 'เก็บเปลือกหอยสิบอัน', note: 'ต้องเข้าใกล้น้ำเองโดยไม่รู้ตัว', cost: 0, minutes: 40, effects: { heart: 4, role: 1 } },
+      ] },
+    ],
+  },
+  'search-mina': {
+    title: 'ไปสระเก่า', brief: 'หาคนถ่ายคลิป โดยเธอเลี้ยวกลับได้ทุกเมื่อ', budget: 400, minutes: 90,
+    slots: [
+      { name: 'การเดินทาง', cards: [
+        { name: 'รถราง ลงก่อนหนึ่งป้าย', note: 'เผื่อเธออยากเดินช้าๆ', cost: 40, minutes: 30, effects: { heart: 4 } },
+        { name: 'แท็กซี่ถึงหน้าประตู', note: 'เร็ว ไม่มีเวลาคิด', cost: 180, minutes: 10, effects: { role: 3, pressure: 4 } },
+        { name: 'ปั่นจักรยาน', note: 'เธอนำแน่นอน', cost: 100, minutes: 30, effects: { heart: 3, role: 2 } },
+      ] },
+      { name: 'ข้อตกลง', cards: [
+        { name: 'คำลับสำหรับกลับบ้าน', note: '"น้ำเปล่า"', cost: 0, minutes: 10, effects: { heart: 5 } },
+        { name: 'ไปให้สุดทาง', note: 'อย่าเสียเที่ยว', cost: 0, minutes: 10, effects: { role: 3, pressure: 7 } },
+        { name: 'ผลัดกันถามคนละข้อ', note: 'ยุติธรรมดี', cost: 0, minutes: 20, effects: { heart: 3, role: 1 } },
+      ] },
+      { name: 'ของติดมือ', cards: [
+        { name: 'ขนมฝากคนเฝ้าสระ', note: 'ใครๆ ก็ชอบขนม', cost: 120, minutes: 20, effects: { heart: 3, role: 2 } },
+        { name: 'แบบแปลนสระ', note: 'ยืมจากหอสมุด', cost: 0, minutes: 40, effects: { role: 5 } },
+        { name: 'เสื้อคลุมอีกตัว', note: 'ในตึกนั้นหนาว', cost: 0, minutes: 10, effects: { heart: 4 } },
+      ] },
+    ],
+  },
   'repair-rin': {
     title: 'คืนซ่อมเรือนที่ยี่สิบ', brief: 'เธอจ้างให้มานั่งอยู่ด้วย เตรียมอะไรไปบ้าง', budget: 400, minutes: 90,
     slots: [
