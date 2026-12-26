@@ -1,0 +1,14 @@
+{
+  "master": "output/rin-blue/rin-blue-240201.png",
+  "output": "output/rin-work",
+  "crop": [186, 0, 512],
+  "face": [[352, 212], [400, 200], [440, 168], [500, 178], [512, 215], [512, 290], [490, 335], [436, 368], [385, 338], [352, 285]],
+  "feather": 4,
+  "seed": 7,
+  "expressions": {
+    "neutral": "Change her expression to calm and neutral: relaxed eyebrows, eyes open looking at the viewer, small closed mouth, bright golden amber irises.",
+    "smile": "Change her expression to a warm gentle happy smile: soft curved closed-mouth smile, slightly raised cheeks, bright golden amber irises, eyes open looking at the viewer.",
+    "shy": "Change her expression to shy and flustered: strong pink blush across both cheeks, eyebrows slightly raised together, small wavy closed mouth, golden amber eyes glancing to the side.",
+    "sad": "Change her expression to quiet sadness: inner eyebrows raised, eyelids slightly lowered, moist golden amber eyes looking down, small downturned closed mouth, no tears."
+  }
+}

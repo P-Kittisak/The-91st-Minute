@@ -1,0 +1,36 @@
+import { expect, it } from 'vitest';
+import { Runner } from '../src/engine/runner';
+import { validateStory } from '../src/engine/validate';
+import { story } from '../src/story';
+
+it('has no dead ends, broken links or unknown facts', () => expect(validateStory(story)).toEqual([]));
+
+/** Plays every combination of answers and returns the scenes and facts reached. */
+function explore() {
+  const scenes = new Set<string>();
+  let finished = 0;
+  const walk = (state: Runner['state']) => {
+    const r = new Runner(story, structuredClone(state));
+    for (;;) {
+      const step = r.current();
+      scenes.add(r.state.scene);
+      if (step.kind === 'pickRoute' || step.kind === 'ending') { finished++; return; }
+      if (step.kind !== 'choice') { r.next(); continue; }
+      const answers = [...r.options(), ...(step.timer ? [step.timer.silence] : [])];
+      for (const a of answers) {
+        const copy = new Runner(story, structuredClone(r.state));
+        copy.choose(a);
+        walk(copy.state);
+      }
+      return;
+    }
+  };
+  walk(new Runner(story).state);
+  return { scenes, finished };
+}
+
+it('can be finished with every combination of answers, and reaches every scene', () => {
+  const { scenes, finished } = explore();
+  expect(finished).toBe(3 * 3 * 4);
+  expect([...scenes].sort()).toEqual(story.scenes.map((s) => s.id).sort());
+});

@@ -1,0 +1,119 @@
+"""Make expression variants of a character by editing only the face.
+
+The head is cropped, enlarged, edited with Qwen-Image-Edit through ComfyUI, then
+pasted back inside a soft face mask, so body, clothes and hair outline never move.
+
+Usage: python expressions.py <config.json> [expression ...]
+Server: COMFY_URL (default http://127.0.0.1:8188)
+"""
+import io
+import json
+import os
+import sys
+import time
+import urllib.parse
+import urllib.request
+import uuid
+from pathlib import Path
+
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter
+
+SERVER = os.environ.get("COMFY_URL", "http://127.0.0.1:8188")
+EDIT_SIZE = 1024
+KEEP = (
+    " Keep the same person, hairstyle, hair color, hair clips, eye color, beauty mark, head angle,"
+    " framing, clothes, line art, cel shading and background exactly unchanged."
+)
+
+
+def call(path, data=None, headers=None):
+    req = urllib.request.Request(SERVER + path, data=data, headers=headers or {})
+    with urllib.request.urlopen(req, timeout=60) as res:
+        return res.read()
+
+
+def upload(image, name):
+    buf = io.BytesIO()
+    image.save(buf, "PNG")
+    mark = uuid.uuid4().hex
+    body = (
+        f'--{mark}\r\nContent-Disposition: form-data; name="overwrite"\r\n\r\ntrue\r\n'
+        f'--{mark}\r\nContent-Disposition: form-data; name="image"; filename="{name}"\r\n'
+        f"Content-Type: image/png\r\n\r\n"
+    ).encode() + buf.getvalue() + f"\r\n--{mark}--\r\n".encode()
+    reply = call("/api/upload/image", body, {"Content-Type": f"multipart/form-data; boundary={mark}"})
+    return json.loads(reply)["name"]
+
+
+def workflow(image_name, prompt, seed):
+    def node(kind, **inputs):
+        return {"class_type": kind, "inputs": inputs}
+
+    return {
+        "unet": node("UnetLoaderGGUF", unet_name="qwen-image-edit-2511-Q4_K_M.gguf"),
+        "lora": node("LoraLoaderModelOnly", model=["unet", 0], strength_model=1.0,
+                     lora_name="Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors"),
+        "shift": node("ModelSamplingAuraFlow", model=["lora", 0], shift=3.1),
+        "clip": node("CLIPLoader", clip_name="qwen_2.5_vl_7b_fp8_scaled.safetensors", type="qwen_image", device="default"),
+        "vae": node("VAELoader", vae_name="qwen_image_vae.safetensors"),
+        "image": node("LoadImage", image=image_name),
+        "pos": node("TextEncodeQwenImageEditPlus", clip=["clip", 0], prompt=prompt, vae=["vae", 0], image1=["image", 0]),
+        "neg": node("TextEncodeQwenImageEditPlus", clip=["clip", 0], prompt="", vae=["vae", 0], image1=["image", 0]),
+        "posref": node("FluxKontextMultiReferenceLatentMethod", conditioning=["pos", 0], reference_latents_method="index_timestep_zero"),
+        "negref": node("FluxKontextMultiReferenceLatentMethod", conditioning=["neg", 0], reference_latents_method="index_timestep_zero"),
+        "latent": node("VAEEncode", pixels=["image", 0], vae=["vae", 0]),
+        "sample": node("KSampler", model=["shift", 0], positive=["posref", 0], negative=["negref", 0], latent_image=["latent", 0],
+                       seed=seed, steps=4, cfg=1.0, sampler_name="euler", scheduler="simple", denoise=1.0),
+        "decode": node("VAEDecode", samples=["sample", 0], vae=["vae", 0]),
+        "save": node("SaveImage", images=["decode", 0], filename_prefix="date-receipt/face"),
+    }
+
+
+def run(graph):
+    body = json.dumps({"prompt": graph}).encode()
+    try:
+        job = json.loads(call("/api/prompt", body, {"Content-Type": "application/json"}))["prompt_id"]
+    except urllib.error.HTTPError as err:
+        raise SystemExit(f"ComfyUI rejected the workflow: {err.read().decode()[:1500]}")
+    while True:
+        entry = json.loads(call(f"/api/history/{job}")).get(job)
+        if entry and entry["status"]["status_str"] == "error":
+            raise SystemExit(f"Generation failed: {json.dumps(entry['status']['messages'][-1])[:1500]}")
+        if entry and "save" in entry["outputs"]:
+            info = entry["outputs"]["save"]["images"][0]
+            return Image.open(io.BytesIO(call("/api/view?" + urllib.parse.urlencode(info)))).convert("RGB")
+        time.sleep(0.5)
+
+
+def main():
+    config_path = Path(sys.argv[1]).resolve()
+    cfg = json.loads(config_path.read_text(encoding="utf8"))
+    art = config_path.parent.parent
+    master = Image.open(art / cfg["master"]).convert("RGB")
+    out = art / cfg["output"]
+    out.mkdir(parents=True, exist_ok=True)
+
+    x, y, size = cfg["crop"]
+    crop = master.crop((x, y, x + size, y + size))
+    name = upload(crop.resize((EDIT_SIZE, EDIT_SIZE), Image.LANCZOS), f"{config_path.stem}-head.png")
+
+    mask = Image.new("L", crop.size, 0)
+    ImageDraw.Draw(mask).polygon([(px - x, py - y) for px, py in cfg["face"]], fill=255)
+    mask = mask.filter(ImageFilter.GaussianBlur(cfg.get("feather", 4)))
+    outside = np.asarray(mask) == 0
+
+    for key in sys.argv[2:] or cfg["expressions"]:
+        started = time.time()
+        edited = run(workflow(name, cfg["expressions"][key] + KEEP, cfg.get("seed", 1)))
+        edited = edited.resize(crop.size, Image.LANCZOS)
+        edited.save(out / f"{key}-raw.png")
+        drift = np.abs(np.asarray(edited, np.float32) - np.asarray(crop, np.float32)).mean(-1)[outside].mean()
+        result = master.copy()
+        result.paste(Image.composite(edited, crop, mask), (x, y))
+        result.save(out / f"{key}.png")
+        print(f"{key}: {time.time() - started:.1f} s, drift outside the face {drift:.2f}/255", flush=True)
+
+
+if __name__ == "__main__":
+    main()

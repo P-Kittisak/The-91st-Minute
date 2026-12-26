@@ -1,0 +1,8 @@
+{
+  "init": "reference/rin-blue-draft.png",
+  "denoise": 0.42,
+  "width": 896,
+  "height": 1344,
+  "positive": "masterpiece, best quality, newest, highres, safe, 1girl, solo, adult woman, original character. A 24-year-old clock repairer with a quiet, gentle, slightly shy expression, closed mouth, soft blush. She has light sky blue hair in a chin-length bob with side-swept bangs, smooth clean strands and glossy pale highlights, and two slim brass hair clips on the side. Large expressive amber eyes with detailed irises, and a single small mole under her left eye. She wears a white button-up work shirt with pale blue shadows and sleeves rolled to the elbows, a navy blue canvas work apron with small tool pockets, and dark charcoal trousers. A small black cylindrical magnifying eyepiece hangs from a thin cord around her neck. Her hands are loosely clasped in front of her apron. Cowboy shot, looking at viewer. Clean thin lineart, crisp two-tone cel shading, blue color theme, television anime key visual quality. Plain flat light grey background, simple background.",
+  "negative": "worst quality, low quality, blurry, jagged edges, noise, dithering, jpeg artifacts, artist name, signature, watermark, text, white outline, sticker, hair ribbon, hairband, bow, maid headdress, black hair, green apron, clock, multiple moles, smirk, half-closed eyes, extra fingers, missing fingers, fused fingers, bad hands, extra arms, multiple girls, child, loli, nsfw, sensitive, cleavage, school uniform, 3d, realistic"
+}
