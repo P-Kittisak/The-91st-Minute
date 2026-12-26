@@ -55,10 +55,12 @@ export const commonRin: Scene[] = [
     { kind: 'branch', when: [{ if: { heartMin: 20, pressureMax: 11 }, goto: 'day1-late' }], otherwise: 'day1-ontime' },
   ] },
   { id: 'day1-late', day: 1, steps: [
-    rinTrue('เก้าสิบสองนาที', 'surprised'),
-    you('เกินมาสองนาที ผมต้องจ่ายเพิ่มไหม'),
-    rinTrue('ไม่ค่ะ ฉันไม่ได้ดูเอง ...อย่าเขียนลงใบเสร็จนะ', 'shy'),
-    { kind: 'apply', effects: { set: ['rin-lost-time'], item: { label: 'เวลาเกิน', note: '2 นาที (ห้ามเขียน)' } } },
+    { kind: 'stage', music: 'minute91' },
+    say('เข็มยาวเดินเลยเลขเก้าสิบไปแล้วหนึ่งขีด ไม่มีใครเอ่ยคำว่าหมดเวลา'),
+    rinTrue('เก้าสิบเอ็ดนาที', 'surprised'),
+    you('เกินมาหนึ่งนาที ผมต้องจ่ายเพิ่มไหม'),
+    rinTrue('ไม่ค่ะ ฉันลืมดูเอง ...นาทีนี้ไม่มีใครจ้าง อย่าคิดเงินนะ', 'shy'),
+    { kind: 'apply', effects: { set: ['rin-lost-time'], item: { label: 'นาทีที่ 91', note: 'ไม่มีราคา' } } },
     go('day1-receipt'),
   ] },
   { id: 'day1-ontime', day: 1, steps: [

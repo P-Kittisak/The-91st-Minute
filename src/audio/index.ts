@@ -1,3 +1,4 @@
+import { settings } from '../engine/settings';
 import { startAmbience } from './ambience';
 import { startMusic } from './music';
 import { SFX, type Sfx } from './sfx';
@@ -5,8 +6,6 @@ import { SFX, type Sfx } from './sfx';
 export type Bus = 'music' | 'ambience' | 'sfx';
 export type Levels = Record<Bus, number>;
 
-const KEY = 'date-receipt.sound';
-const DEFAULTS: Levels = { music: 0.6, ambience: 0.7, sfx: 0.8 };
 const AHEAD = 1.5;
 /** Evens out the three groups, measured from rendered samples. */
 const TRIM: Levels = { music: 1.3, ambience: 2.2, sfx: 1.4 };
@@ -14,12 +13,7 @@ const TRIM: Levels = { music: 1.3, ambience: 2.2, sfx: 1.4 };
 interface Player { schedule(until: number): void; stop?(): void }
 interface Layer { name: string; gain: GainNode; player: Player }
 
-function load(): Levels {
-  try { return { ...DEFAULTS, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') }; } catch { return { ...DEFAULTS }; }
-}
-
 class Sound {
-  readonly levels = load();
   private ctx: AudioContext | null = null;
   private buses: Record<Bus, GainNode> | null = null;
   private layers: { music?: Layer; ambience?: Layer } = {};
@@ -30,7 +24,7 @@ class Sound {
     const ctx = new AudioContext();
     const limit = ctx.createDynamicsCompressor();
     limit.connect(ctx.destination);
-    const bus = (b: Bus) => { const g = ctx.createGain(); g.gain.value = this.levels[b] * TRIM[b]; g.connect(limit); return g; };
+    const bus = (b: Bus) => { const g = ctx.createGain(); g.gain.value = settings[b] * TRIM[b]; g.connect(limit); return g; };
     this.ctx = ctx;
     this.buses = { music: bus('music'), ambience: bus('ambience'), sfx: bus('sfx') };
     setInterval(() => {
@@ -39,10 +33,10 @@ class Sound {
     document.addEventListener('visibilitychange', () => void (document.hidden ? ctx.suspend() : ctx.resume()));
   }
 
-  setLevel(bus: Bus, value: number): void {
-    this.levels[bus] = value;
-    if (this.ctx) this.buses![bus].gain.setTargetAtTime(value * TRIM[bus], this.ctx.currentTime, 0.03);
-    try { localStorage.setItem(KEY, JSON.stringify(this.levels)); } catch { /* private window: keep for this visit */ }
+  /** Brings the volumes in line with the current settings. */
+  refresh(): void {
+    if (!this.ctx) return;
+    for (const b of ['music', 'ambience', 'sfx'] as const) this.buses![b].gain.setTargetAtTime(settings[b] * TRIM[b], this.ctx.currentTime, 0.03);
   }
 
   play(name: Sfx): void {

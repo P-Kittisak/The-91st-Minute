@@ -4,3 +4,4 @@ art/output/
 test-results/
 playwright-report/
 .playwright-mcp/
+__pycache__/

@@ -11,6 +11,7 @@ import json
 import os
 import sys
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 import uuid
@@ -20,7 +21,8 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
 SERVER = os.environ.get("COMFY_URL", "http://127.0.0.1:8188")
-EDIT_SIZE = 1024
+# 768 keeps the model, the image and its reference inside 16 GB of graphics memory.
+EDIT_SIZE = 768
 KEEP = (
     " Keep the same person, hairstyle, hair color, hair clips, eye color, beauty mark, head angle,"
     " framing, clothes, line art, cel shading and background exactly unchanged."
@@ -58,8 +60,9 @@ def workflow(image_name, prompt, seed):
         "clip": node("CLIPLoader", clip_name="qwen_2.5_vl_7b_fp8_scaled.safetensors", type="qwen_image", device="default"),
         "vae": node("VAELoader", vae_name="qwen_image_vae.safetensors"),
         "image": node("LoadImage", image=image_name),
-        "pos": node("TextEncodeQwenImageEditPlus", clip=["clip", 0], prompt=prompt, vae=["vae", 0], image1=["image", 0]),
-        "neg": node("TextEncodeQwenImageEditPlus", clip=["clip", 0], prompt="", vae=["vae", 0], image1=["image", 0]),
+        "postext": node("TextEncodeQwenImageEditPlus", clip=["clip", 0], prompt=prompt, image1=["image", 0]),
+        "pos": node("ReferenceLatent", conditioning=["postext", 0], latent=["latent", 0]),
+        "neg": node("ConditioningZeroOut", conditioning=["pos", 0]),
         "posref": node("FluxKontextMultiReferenceLatentMethod", conditioning=["pos", 0], reference_latents_method="index_timestep_zero"),
         "negref": node("FluxKontextMultiReferenceLatentMethod", conditioning=["neg", 0], reference_latents_method="index_timestep_zero"),
         "latent": node("VAEEncode", pixels=["image", 0], vae=["vae", 0]),

@@ -1,0 +1,126 @@
+import { sound } from '../audio';
+import { readSave, SLOTS, type Save, type Slot } from '../engine/saves';
+import { changeSettings, DEFAULTS, settings, type Settings } from '../engine/settings';
+import type { Say } from '../engine/types';
+import { story } from '../story';
+import { h } from './dom';
+
+export const NAMES: Record<Say['who'], string> = { rin: 'ริน', mina: 'มีนา', jane: 'เจน', you: 'คุณ', narrator: '', client: 'ลูกค้า' };
+
+/** A modal window. The browser traps focus and closes it on Escape. */
+export function openDialog(title: string, body: (close: () => void) => (Node | string)[], className = ''): void {
+  const back = document.activeElement as HTMLElement | null;
+  const box = h('dialog', { className: `sheet ${className}` });
+  const close = () => box.close();
+  const id = `sheet-${Date.now()}`;
+  box.setAttribute('aria-labelledby', id);
+  box.append(h('header', {}, h('h2', { id }, title), h('button', { type: 'button', className: 'close', ariaLabel: 'ปิด', onclick: close }, '×')),
+    h('div', { className: 'body' }, ...body(close)));
+  box.addEventListener('close', () => { box.remove(); if (back?.isConnected) back.focus({ preventScroll: true }); });
+  box.addEventListener('click', (e) => { if (e.target === box) close(); });
+  document.body.append(box);
+  box.showModal();
+  sound.play('card');
+}
+
+export const dialogOpen = () => !!document.querySelector('dialog[open]');
+
+export function confirmDialog(title: string, text: string, action: string, act: () => void): void {
+  openDialog(title, (close) => [h('p', {}, text), h('footer', {},
+    h('button', { type: 'button', className: 'plain', onclick: close }, 'ยกเลิก'),
+    h('button', { type: 'button', className: 'stamp', onclick: () => { close(); act(); } }, action))], 'small');
+}
+
+export function applyLook(): void {
+  document.documentElement.style.setProperty('--text-size', String(settings.textSize));
+  document.documentElement.classList.toggle('still', !settings.tremble);
+}
+
+export function settingsDialog(): void {
+  openDialog('ตั้งค่า', () => {
+    const host = h('div', { className: 'settings' });
+    const set = (patch: Partial<Settings>) => { changeSettings(patch); applyLook(); sound.refresh(); };
+
+    const slider = (label: string, key: 'textSpeed' | 'autoDelay' | 'textSize' | 'music' | 'ambience' | 'sfx', min: number, max: number, step: number, show: (v: number) => string, reverse = false) => {
+      const flip = (v: number) => (reverse ? max + min - v : v);
+      const out = h('output', {}, show(settings[key]));
+      const input = h('input', { type: 'range', min: String(min), max: String(max), step: String(step) });
+      input.value = String(flip(settings[key]));
+      input.addEventListener('input', () => { set({ [key]: flip(Number(input.value)) }); out.textContent = show(settings[key]); });
+      input.addEventListener('change', () => { if (key === 'textSpeed') preview(); else sound.play('pick'); });
+      return h('label', { className: 'row' }, h('span', {}, label), input, out);
+    };
+    const toggle = (label: string, note: string, key: 'tremble' | 'vibrate') => {
+      const input = h('input', { type: 'checkbox', checked: settings[key] });
+      input.addEventListener('change', () => { set({ [key]: input.checked }); sound.play('pick'); });
+      return h('label', { className: 'row check' }, h('span', {}, label, h('small', {}, note)), input);
+    };
+    const sample = h('p', { className: 'sample text true', ariaHidden: 'true' });
+    let run = 0;
+    const preview = () => {
+      const mine = ++run;
+      const letters = [...new Intl.Segmenter('th', { granularity: 'grapheme' }).segment('นาฬิกาที่เดินช้าไม่ได้เสียนะ')].map((x) => x.segment);
+      sample.replaceChildren();
+      const add = (i: number) => {
+        if (mine !== run || i >= letters.length) return;
+        const span = h('span', {}, letters[i]!);
+        span.style.setProperty('--i', String(i));
+        sample.append(span);
+        if (settings.textSpeed) setTimeout(() => add(i + 1), settings.textSpeed); else add(i + 1);
+      };
+      add(0);
+    };
+
+    const draw = () => {
+      const percent = (v: number) => `${Math.round(v * 100)}%`;
+      const timers: [Settings['timer'], string][] = [['normal', 'ปกติ'], ['long', 'นานขึ้น 2 เท่า'], ['off', 'ไม่จับเวลา']];
+      const full = document.fullscreenEnabled ? [h('button', { type: 'button', className: 'plain', onclick: () => {
+        void (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen());
+      } }, 'สลับเต็มจอ')] : [];
+      host.replaceChildren(
+        h('h3', {}, 'การอ่าน'), sample,
+        slider('ความเร็วตัวอักษร', 'textSpeed', 0, 60, 2, (v) => (v === 0 ? 'ทันที' : v < 18 ? 'เร็ว' : v < 38 ? 'กลาง' : 'ช้า'), true),
+        slider('ขนาดตัวอักษร', 'textSize', 0.85, 1.4, 0.05, percent),
+        slider('รอก่อนไปต่ออัตโนมัติ', 'autoDelay', 0.4, 4, 0.2, (v) => `${v.toFixed(1)} วิ`),
+        toggle('ตัวอักษรสั่นตอนหลุดบท', 'ปิดได้ถ้าอ่านยาก', 'tremble'),
+        h('h3', {}, 'เสียง'),
+        slider('เพลง', 'music', 0, 1, 0.05, percent),
+        slider('บรรยากาศ', 'ambience', 0, 1, 0.05, percent),
+        slider('เอฟเฟกต์', 'sfx', 0, 1, 0.05, percent),
+        h('h3', {}, 'การเล่น'),
+        h('fieldset', { className: 'row pick' }, h('legend', {}, 'เวลาในตัวเลือก'), ...timers.map(([value, label]) => {
+          const radio = h('input', { type: 'radio', name: 'timer', value, checked: settings.timer === value });
+          radio.addEventListener('change', () => { set({ timer: value }); sound.play('pick'); });
+          return h('label', {}, radio, label);
+        })),
+        toggle('สั่นตามจังหวะหัวใจ', 'เฉพาะมือถือที่รองรับ', 'vibrate'),
+        h('footer', {}, ...full, h('button', { type: 'button', className: 'plain', onclick: () => { set({ ...DEFAULTS }); draw(); } }, 'คืนค่าเริ่มต้น')));
+      preview();
+    };
+    draw();
+    return [host];
+  }, 'wide');
+}
+
+const when = (ms: number) => new Date(ms).toLocaleString('th-TH', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+
+export function slotsDialog(mode: 'save' | 'load', pick: (slot: Slot, existing: Save | null) => void): void {
+  openDialog(mode === 'save' ? 'บันทึก' : 'โหลด', (close) => [h('div', { className: 'slots' }, ...SLOTS.filter((s) => mode === 'load' || s !== 'auto').map((slot) => {
+    const save = readSave(slot, story);
+    const name = slot === 'auto' ? 'อัตโนมัติ' : `ช่อง ${slot}`;
+    return h('button', { type: 'button', className: 'slot', disabled: mode === 'load' && !save, onclick: () => { close(); pick(slot, save); } },
+      h('b', {}, name), h('span', {}, save ? save.title : 'ว่าง'), h('small', {}, save ? `${when(save.savedAt)} · ${save.line}` : ''));
+  }))], 'wide');
+}
+
+export interface LogLine { who: Say['who']; text: string; voice?: Say['voice'] }
+
+export function logDialog(lines: LogLine[]): void {
+  openDialog('ประวัติบทสนทนา', () => {
+    const list = h('div', { className: 'history', tabIndex: 0 }, ...(lines.length
+      ? lines.map((l) => h('p', { className: l.voice ?? '' }, NAMES[l.who] ? h('b', { className: l.who }, NAMES[l.who]) : null, l.text))
+      : [h('p', {}, 'ยังไม่มีบทสนทนา')]));
+    requestAnimationFrame(() => { list.scrollTop = list.scrollHeight; list.focus(); });
+    return [list];
+  }, 'wide');
+}

@@ -1,14 +1,15 @@
-import { applyEffects } from '../engine/state';
-import { Runner, type Stop } from '../engine/runner';
-import type { Choice, Heroine, Say } from '../engine/types';
+import { sound } from '../audio';
+import { Runner } from '../engine/runner';
+import { loadSeen, storeSeen, writeSave, type Look, type Save } from '../engine/saves';
+import { settings } from '../engine/settings';
+import { applyEffects, meets } from '../engine/state';
+import type { Chat, Choice, Heroine, Option, Receipt, Say, Stage } from '../engine/types';
 import { story } from '../story';
 import { jobs, type PlanCard } from '../story/plans';
-import { sound } from '../audio';
+import { confirmDialog, dialogOpen, logDialog, NAMES, openDialog, settingsDialog, slotsDialog, type LogLine } from './dialogs';
 import { h, wait } from './dom';
 import { drawReceipt } from './receipt';
-import { soundButton } from './sound-panel';
 
-const NAMES: Record<Say['who'], string> = { rin: 'ริน', mina: 'มีนา', jane: 'เจน', you: 'คุณ', narrator: '', client: 'ลูกค้า' };
 const GLANCE: Record<Heroine, string> = { rin: 'มองนาฬิกาอยู่เหรอคะ ...ปกติคนที่มองคือฉัน', mina: 'เฮ้ ฉันอยู่ทางนี้ ไม่ได้อยู่ในนาฬิกา' };
 const art = (path: string) => `${import.meta.env.BASE_URL}art/${path}`;
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -18,32 +19,133 @@ export class Game {
   private readonly sprite = h('img', { className: 'sprite', alt: '' });
   private readonly box = h('button', { className: 'box', type: 'button' });
   private readonly layer = h('div', { className: 'layer' });
-  private readonly clock = h('button', { className: 'clock', type: 'button', ariaLabel: 'นาฬิกา' }, h('i'));
-  private readonly whisper = h('p', { className: 'whisper', role: 'status' });
-  private readonly root = h('main', { className: 'game' }, this.bg, this.sprite, this.clock, this.whisper, this.box, this.layer, soundButton());
-  private readonly runner = new Runner(story);
-  private onStage: Heroine | null = null;
+  private readonly clock = h('button', { className: 'clock', type: 'button', ariaLabel: 'มองนาฬิกา' }, h('i'));
+  private readonly toast = h('p', { className: 'toast', role: 'status' });
+  private readonly autoButton = this.tool('อัตโนมัติ', 'A', () => this.setAuto(!this.auto));
+  private readonly skipButton = this.tool('ข้าม', 'S', () => this.setSkip(!this.skip));
+  private readonly tools = h('nav', { className: 'tools', ariaLabel: 'เครื่องมือ' },
+    this.tool('เมนู', 'Esc', () => this.menu()), this.tool('ประวัติ', 'L', () => logDialog(this.log)), this.autoButton, this.skipButton);
+  private readonly root = h('main', { className: 'game' }, this.bg, this.sprite, this.clock, this.toast, this.box, this.layer, this.tools);
+  private readonly runner: Runner;
+  private readonly seen = loadSeen();
+  private readonly log: LogLine[] = [];
+  private readonly listeners = new AbortController();
+  private look: Look = {};
+  private auto = false;
+  private skip = false;
   private glanced = '';
-  private skipTyping: (() => void) | null = null;
+  private lastLine = '';
+  private toastTimer = 0;
+  /** Changes whenever the screen moves on, so older waits know to stop. */
+  private turn = 0;
+  private finishTyping: (() => void) | null = null;
 
-  constructor(host: HTMLElement, private readonly onEnd: () => void) {
+  constructor(host: HTMLElement, private readonly onExit: (finished: boolean) => void, save?: Save) {
     host.replaceChildren(this.root);
-    this.box.addEventListener('click', () => {
-      if (this.skipTyping) return this.skipTyping();
-      sound.play('next');
-      this.advance();
-    });
+    this.runner = new Runner(story, save && structuredClone(save.state));
+    if (save) { this.lastLine = save.line; this.stage(save.look, true); }
+    const signal = this.listeners.signal;
+    this.box.addEventListener('click', () => this.press());
     this.root.addEventListener('pointermove', (e) => {
-      const dx = e.clientX / innerWidth - 0.5;
-      const dy = e.clientY / innerHeight - 0.5;
-      this.root.style.setProperty('--px', dx.toFixed(3));
-      this.root.style.setProperty('--py', dy.toFixed(3));
+      this.root.style.setProperty('--px', (e.clientX / innerWidth - 0.5).toFixed(3));
+      this.root.style.setProperty('--py', (e.clientY / innerHeight - 0.5).toFixed(3));
     });
     let stare = 0;
-    this.clock.addEventListener('pointerenter', () => { stare = window.setTimeout(() => this.notice(), 1800); });
+    this.clock.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') stare = window.setTimeout(() => this.notice(), 1800); });
     this.clock.addEventListener('pointerleave', () => clearTimeout(stare));
     this.clock.addEventListener('click', () => this.notice());
+    this.root.addEventListener('click', (e) => { if (this.root.classList.contains('bare')) { e.stopPropagation(); this.root.classList.remove('bare'); } }, { capture: true });
+    document.addEventListener('keydown', (e) => this.key(e), { signal });
     void this.show();
+  }
+
+  private tool(label: string, key: string, act: () => void): HTMLButtonElement {
+    return h('button', { type: 'button', title: `${label} (${key})`, onclick: act }, label);
+  }
+
+  private key(e: KeyboardEvent): void {
+    if (dialogOpen() || e.ctrlKey || e.altKey || e.metaKey || e.repeat) return;
+    if (this.root.classList.contains('bare')) { e.preventDefault(); this.root.classList.remove('bare'); return; }
+    // e.code keeps the shortcuts working on a Thai keyboard layout.
+    if (e.code === 'Escape') { e.preventDefault(); this.menu(); }
+    else if (e.code === 'KeyL') logDialog(this.log);
+    else if (e.code === 'KeyA') this.setAuto(!this.auto);
+    else if (e.code === 'KeyS') this.setSkip(!this.skip);
+    else if (e.code === 'KeyH') this.root.classList.add('bare');
+    else if ((e.code === 'Space' || e.code === 'Enter') && !this.box.hidden && !(document.activeElement instanceof HTMLButtonElement && document.activeElement !== this.box)) {
+      e.preventDefault();
+      this.press();
+    } else if (/^Digit[1-9]$/.test(e.code)) {
+      this.layer.querySelectorAll<HTMLButtonElement>('.choices button')[Number(e.code.slice(5)) - 1]?.click();
+    }
+  }
+
+  private press(): void {
+    if (this.auto) this.setAuto(false);
+    if (this.skip) this.setSkip(false);
+    if (this.finishTyping) return this.finishTyping();
+    sound.play('next');
+    this.advance();
+  }
+
+  private setAuto(on: boolean): void {
+    this.auto = on;
+    this.autoButton.ariaPressed = String(on);
+    if (on) { this.setSkip(false); if (!this.box.hidden && !this.finishTyping) void this.autoNext(this.turn, this.lastLine.length); }
+  }
+
+  private setSkip(on: boolean): void {
+    if (on && !this.box.hidden && !this.wasSeen) { this.say_('ข้ามได้เฉพาะบทที่เคยอ่านแล้ว'); on = false; }
+    this.skip = on;
+    this.skipButton.ariaPressed = String(on);
+    if (on) { this.setAuto(false); if (!this.box.hidden) { this.finishTyping?.(); this.advance(); } }
+  }
+
+  private wasSeen = false;
+
+  private say_(text: string): void {
+    this.toast.textContent = text;
+    this.toast.classList.add('on');
+    clearTimeout(this.toastTimer);
+    this.toastTimer = window.setTimeout(() => this.toast.classList.remove('on'), 3600);
+  }
+
+  private menu(): void {
+    openDialog('พักเดต', (close) => {
+      const item = (label: string, act: () => void) => h('button', { type: 'button', className: 'plain', onclick: () => { close(); act(); } }, label);
+      return [h('div', { className: 'menu' },
+        item('เล่นต่อ', () => {}),
+        item('บันทึก', () => this.save()),
+        item('โหลด', () => slotsDialog('load', (_slot, save) => { if (save) this.leave(() => new Game(this.root.parentElement!, this.onExit, save)); })),
+        item('ตั้งค่า', settingsDialog),
+        item('ซ่อนหน้าจอ', () => this.root.classList.add('bare')),
+        item('กลับหน้าแรก', () => this.leave(() => this.onExit(false)))),
+      h('p', { className: 'keys' }, 'Space ไปต่อ · 1-9 เลือกคำตอบ · A อัตโนมัติ · S ข้าม · L ประวัติ · H ซ่อน')];
+    }, 'small');
+  }
+
+  private snapshot(): Save {
+    const day = this.runner.scene.day;
+    return { version: 1, savedAt: Date.now(), title: [day && `วันที่ ${day}`, this.runner.scene.title].filter(Boolean).join(' · '), line: this.lastLine.slice(0, 60), look: this.look, state: this.runner.state };
+  }
+
+  private save(): void {
+    slotsDialog('save', (slot, existing) => {
+      const write = () => {
+        const ok = writeSave(slot, this.snapshot());
+        if (ok) sound.play('stamp');
+        this.say_(ok ? `บันทึกลงช่อง ${slot} แล้ว` : 'เบราว์เซอร์ไม่ยอมให้บันทึก ลองออกจากโหมดส่วนตัว');
+      };
+      if (existing) confirmDialog(`ช่อง ${slot} มีข้อมูลอยู่`, `${existing.title} จะถูกเขียนทับ`, 'เขียนทับ', write); else write();
+    });
+  }
+
+  private leave(then: () => void): void {
+    this.turn++;
+    this.listeners.abort();
+    clearTimeout(this.toastTimer);
+    sound.stopAll();
+    then();
   }
 
   private advance(): void {
@@ -51,136 +153,191 @@ export class Game {
     void this.show();
   }
 
-  /** She notices when the player stares at the clock, once per scene. */
+  /** She notices when the player looks at the clock, once per scene. */
   private notice(): void {
     const scene = this.runner.state.scene;
-    if (!this.onStage || this.glanced === scene) return;
+    if (!this.look.show || this.glanced === scene) return;
     this.glanced = scene;
     this.runner.state = applyEffects(this.runner.state, { heart: -1, item: { label: 'แอบดูนาฬิกา', note: 'เธอเห็น' } });
     sound.play('noticed');
-    this.whisper.textContent = GLANCE[this.onStage];
-    this.whisper.classList.add('on');
-    setTimeout(() => this.whisper.classList.remove('on'), 3600);
+    this.say_(GLANCE[this.look.show.who]);
+  }
+
+  private stage(step: Look, quiet = false): void {
+    if (step.bg) {
+      this.bg.style.backgroundImage = `url("${art(`bg/${step.bg}.webp`)}")`;
+      sound.scene(step.bg);
+      if (!quiet) sound.play('door');
+    }
+    if (step.music) sound.music(step.music);
+    if (step.show !== undefined) {
+      if (step.show && step.show.who !== this.look.show?.who && !quiet) sound.play('enter');
+      this.sprite.classList.toggle('on', !!step.show);
+      if (step.show) { this.sprite.src = art(`sprites/${step.show.who}.webp`); this.sprite.alt = NAMES[step.show.who]; }
+    }
+    const { bg, show, music, cg } = step as Stage;
+    this.look = { ...this.look, ...(bg && { bg }), ...(music && { music }), ...(show !== undefined && { show }), ...(cg !== undefined && { cg }) };
+    this.clock.hidden = !this.look.show;
   }
 
   private async show(): Promise<void> {
-    const step: Stop = this.runner.current();
+    const turn = ++this.turn;
+    const step = this.runner.current();
     this.layer.replaceChildren();
     this.box.hidden = step.kind !== 'say';
+    if (step.kind !== 'stage' && step.kind !== 'say') this.setSkip(false);
+    if (step.kind !== 'stage') writeSave('auto', this.snapshot());
     switch (step.kind) {
-      case 'stage': {
-        if (step.bg) {
-          this.bg.style.backgroundImage = `url("${art(`bg/${step.bg}.webp`)}")`;
-          sound.scene(step.bg);
-          sound.play('door');
-        }
-        if (step.music) sound.music(step.music);
-        if (step.show && step.show.who !== this.onStage) sound.play('enter');
-        if (step.show !== undefined) {
-          this.onStage = step.show?.who ?? null;
-          this.sprite.classList.toggle('on', !!step.show);
-          if (step.show) this.sprite.src = art(`sprites/${step.show.who}.webp`);
-        }
-        this.clock.hidden = !this.onStage;
-        return this.advance();
-      }
-      case 'say': return this.say(step);
-      case 'choice': return this.choice(step);
-      case 'chat': return this.chat(step.with, step.messages);
+      case 'stage': this.stage(step); return this.advance();
+      case 'say': return this.speak(step, turn);
+      case 'choice': return this.choice(step, turn);
+      case 'chat': return this.chat(step, turn);
       case 'plan': return this.plan(step.job);
-      case 'receipt': {
-        const s = this.runner.state;
-        const open = this.runner.state.heart >= (step.trueIf.heartMin ?? 0) && (step.trueIf.has ?? []).every((f) => s.facts.includes(f));
-        return this.receipt(step.title, NAMES[step.signed], open ? step.trueLine : step.line);
-      }
-      default:
-        sound.stopAll();
-        return this.onEnd();
+      case 'receipt': return this.receipt(step);
+      default: return this.leave(() => this.onExit(true));
     }
   }
 
-  private async say(step: Say): Promise<void> {
+  private async speak(step: Say, turn: number): Promise<void> {
     const text = h('p', { className: `text ${step.voice ?? ''}` });
-    this.box.replaceChildren(...(NAMES[step.who] ? [h('strong', { className: `name ${step.who}` }, NAMES[step.who])] : []), text);
-    this.box.dataset.voice = step.voice ?? '';
-    // Thai marks must stay with their base letter, so split by grapheme.
-    const letters = [...new Intl.Segmenter('th', { granularity: 'grapheme' }).segment(step.text)].map((s) => h('span', {}, s.segment));
     text.setAttribute('aria-label', step.text);
-    if (step.voice === 'true') { sound.play('slip'); sound.play('heart'); navigator.vibrate?.([35, 90, 35]); }
-    let skipped = calm();
-    this.skipTyping = () => { skipped = true; };
-    for (const [i, el] of letters.entries()) {
-      el.style.setProperty('--i', String(i));
-      text.append(el);
-      if (!skipped && i % 2 === 0 && el.textContent !== ' ') sound.play(step.voice === 'true' ? 'typeTrue' : 'type');
-      if (!skipped) await wait(step.voice === 'true' ? 46 : 24);
+    this.box.replaceChildren(...(NAMES[step.who] ? [h('strong', { className: `name ${step.who}` }, NAMES[step.who])] : []), text);
+    this.lastLine = step.text;
+    this.log.push({ who: step.who, text: step.text, voice: step.voice });
+    if (this.log.length > 300) this.log.shift();
+    const id = `${this.runner.state.scene}#${this.runner.state.step}`;
+    this.wasSeen = this.seen.has(id);
+    this.seen.add(id);
+    storeSeen(this.seen);
+    if (this.skip && !this.wasSeen) this.setSkip(false);
+    if (!dialogOpen()) this.box.focus({ preventScroll: true });
+    if (step.voice === 'true' && !this.skip) {
+      sound.play('slip');
+      sound.play('heart');
+      if (settings.vibrate) navigator.vibrate?.([35, 90, 35]);
     }
-    this.skipTyping = null;
+    let instant = calm() || this.skip || settings.textSpeed === 0;
+    this.finishTyping = () => { instant = true; };
+    // Thai marks must stay with their base letter, so split by grapheme.
+    let i = 0;
+    for (const { segment } of new Intl.Segmenter('th', { granularity: 'grapheme' }).segment(step.text)) {
+      const span = h('span', {}, segment);
+      span.style.setProperty('--i', String(i));
+      text.append(span);
+      if (!instant) {
+        if (i % 2 === 0 && segment !== ' ') sound.play(step.voice === 'true' ? 'typeTrue' : 'type');
+        await wait(settings.textSpeed * (step.voice === 'true' ? 1.8 : 1));
+        if (turn !== this.turn) return;
+      }
+      i++;
+    }
+    this.finishTyping = null;
+    this.box.classList.add('done');
+    if (this.skip) { await wait(45); if (turn === this.turn && this.skip) this.advance(); }
+    else if (this.auto) void this.autoNext(turn, step.text.length);
   }
 
-  private choice(step: Choice): void {
-    let done = false;
-    const answer = (act: () => void) => { if (!done) { done = true; clearTimeout(timer); clearInterval(beat); act(); void this.show(); } };
-    let timer = 0;
-    let beat = 0;
+  private async autoNext(turn: number, length: number): Promise<void> {
+    let left = settings.autoDelay * 1000 + length * 34;
+    while (left > 0) {
+      await wait(100);
+      if (turn !== this.turn || !this.auto) return;
+      if (!dialogOpen() && !document.hidden) left -= 100;
+    }
+    this.advance();
+  }
+
+  private choice(step: Choice, turn: number): void {
+    const answer = (o: Omit<Option, 'text'>, text: string, quiet: boolean) => {
+      if (turn !== this.turn) return;
+      sound.play(quiet ? 'silence' : 'pick');
+      this.log.push({ who: 'you', text });
+      this.runner.choose(o);
+      void this.show();
+    };
     sound.play('options');
     const list = h('div', { className: 'choices' }, ...this.runner.options().map((o) =>
-      h('button', { type: 'button', onclick: () => { sound.play('pick'); answer(() => this.runner.choose(o)); } }, o.text)));
-    if (step.timer) {
-      const bar = h('div', { className: 'silence' }, h('i'), h('span', {}, 'หรือไม่พูดอะไรเลย'));
-      bar.style.setProperty('--t', `${step.timer.seconds}s`);
-      list.append(bar);
-      beat = window.setInterval(() => sound.play('countdown'), 1000);
-      timer = window.setTimeout(() => { sound.play('silence'); answer(() => this.runner.staySilent()); }, step.timer.seconds * 1000);
-    }
+      h('button', { type: 'button', onclick: () => answer(o, o.text, false) }, o.text)));
     this.layer.replaceChildren(list);
-    list.querySelector('button')?.focus({ preventScroll: true });
+    if (!dialogOpen()) list.querySelector('button')?.focus({ preventScroll: true });
+    if (!step.timer) return;
+    const silence = step.timer.silence;
+    const stay = () => answer(silence, '(เงียบ)', true);
+    if (settings.timer === 'off') {
+      list.append(h('button', { type: 'button', className: 'quiet', onclick: stay }, '(ไม่พูดอะไรเลย)'));
+      return;
+    }
+    const bar = h('div', { className: 'silence' }, h('i'), h('span', {}, 'หรือไม่พูดอะไรเลย'));
+    list.append(bar);
+    void this.countdown(turn, bar, step.timer.seconds * (settings.timer === 'long' ? 2 : 1) * 1000, stay);
   }
 
-  private async chat(who: Heroine | 'jane', messages: { from: 'them' | 'you'; text: string; erased?: string }[]): Promise<void> {
+  /** The clock stops while a menu is open or the tab is hidden. */
+  private async countdown(turn: number, bar: HTMLElement, total: number, done: () => void): Promise<void> {
+    let left = total;
+    let last = performance.now();
+    while (left > 0) {
+      await wait(50);
+      if (turn !== this.turn) return;
+      const now = performance.now();
+      if (!dialogOpen() && !document.hidden) {
+        const before = Math.ceil(left / 1000);
+        left -= Math.min(now - last, 250);
+        if (left > 0 && Math.ceil(left / 1000) < before) sound.play('countdown');
+      }
+      last = now;
+      bar.style.setProperty('--left', String(Math.max(0, left / total)));
+    }
+    done();
+  }
+
+  private async chat(step: Chat, turn: number): Promise<void> {
     const log = h('div', { className: 'log', role: 'log' });
-    const draft = h('p', { className: 'draft' });
+    const draft = h('p', { className: 'draft', ariaHidden: 'true' });
     const next = h('button', { type: 'button', className: 'stamp', hidden: true, onclick: () => this.advance() }, 'วางมือถือ');
-    this.layer.replaceChildren(h('section', { className: 'phone' }, h('header', {}, NAMES[who]), log, draft, next));
-    const pace = calm() ? 0 : 1;
+    let fast = calm();
+    const phone = h('section', { className: 'phone', ariaLabel: `แชตกับ${NAMES[step.with]}`, onclick: () => { fast = true; } }, h('header', {}, NAMES[step.with]), log, draft, next);
+    this.layer.replaceChildren(phone);
     sound.play('phone');
-    for (const m of messages) {
-      if (m.from === 'them') {
-        if (m.erased) {
-          for (let i = 1; i <= m.erased.length; i++) { draft.textContent = `${m.erased.slice(0, i)}|`; sound.play('key'); await wait(55 * pace); }
-          await wait(650);
-          for (let i = m.erased.length; i >= 0; i--) { draft.textContent = `${m.erased.slice(0, i)}|`; if (i % 2) sound.play('erase'); await wait(28 * pace); }
-        } else draft.textContent = 'กำลังพิมพ์...';
-        await wait(700 * pace);
-        draft.textContent = '';
-      } else await wait(500 * pace);
+    const pause = async (ms: number) => { if (!fast) await wait(ms); return turn === this.turn; };
+    for (const m of step.messages) {
+      if (m.from === 'them' && m.erased) {
+        const n = m.erased.length;
+        for (let i = 1; i <= n; i++) { draft.textContent = `${m.erased.slice(0, i)}|`; if (!fast) sound.play('key'); if (!await pause(55)) return; }
+        if (!await pause(650)) return;
+        for (let i = n; i >= 0; i--) { draft.textContent = `${m.erased.slice(0, i)}|`; if (!fast && i % 2) sound.play('erase'); if (!await pause(28)) return; }
+      } else if (m.from === 'them') draft.textContent = 'กำลังพิมพ์...';
+      if (!await pause(650)) return;
+      draft.textContent = '';
       sound.play(m.from === 'them' ? 'receive' : 'send');
       log.append(h('p', { className: m.from }, m.text));
       log.scrollTop = log.scrollHeight;
+      this.log.push({ who: m.from === 'them' ? step.with : 'you', text: m.text });
     }
     next.hidden = false;
-    next.focus({ preventScroll: true });
+    if (!dialogOpen()) next.focus({ preventScroll: true });
   }
 
   private plan(id: string): void {
     const job = jobs[id];
     if (!job) throw new Error(`Unknown job: ${id}`);
     const picked: (PlanCard | null)[] = job.slots.map(() => null);
+    const total = (key: 'cost' | 'minutes') => picked.reduce((n, c) => n + (c?.[key] ?? 0), 0);
     const sum = h('p', { className: 'sum', role: 'status' });
-    const go = h('button', { type: 'button', className: 'stamp', disabled: true, onclick: () => {
+    const go = h('button', { type: 'button', className: 'stamp', onclick: () => {
       sound.play('stamp');
-      const cost = picked.reduce((n, c) => n + c!.cost, 0);
+      const cost = total('cost');
       for (const c of picked) this.runner.state = applyEffects(this.runner.state, c!.effects);
       this.runner.state = applyEffects(this.runner.state, { money: -cost, item: { label: picked.map((c) => c!.name).join(' · '), note: `${cost} บาท` } });
       this.advance();
     } }, 'ประทับตราแผน');
     const refresh = () => {
-      const cost = picked.reduce((n, c) => n + (c?.cost ?? 0), 0);
-      const min = picked.reduce((n, c) => n + (c?.minutes ?? 0), 0);
-      const over = cost > job.budget || min > job.minutes;
-      sum.textContent = `${cost}/${job.budget} บาท   ${min}/${job.minutes} นาที${over ? '   เกินแผน' : ''}`;
+      const over = total('cost') > job.budget || total('minutes') > job.minutes;
+      const missing = picked.filter((c) => !c).length;
+      sum.replaceChildren(h('b', {}, `${total('cost')} / ${job.budget} บาท`), h('b', {}, `${total('minutes')} / ${job.minutes} นาที`),
+        h('span', {}, over ? 'เกินแผน ลองเปลี่ยนการ์ด' : missing ? `เลือกอีก ${missing} อย่าง` : 'พร้อมออกเดต'));
       sum.classList.toggle('over', over);
-      go.disabled = over || picked.includes(null);
+      go.disabled = over || missing > 0;
     };
     const slots = job.slots.map((slot, i) => {
       const cards = slot.cards.map((card) => h('button', { type: 'button', className: 'card', ariaPressed: 'false', onclick: () => {
@@ -188,23 +345,27 @@ export class Game {
         picked[i] = card;
         cards.forEach((el, k) => { el.ariaPressed = String(slot.cards[k] === card); });
         refresh();
-      } }, h('b', {}, card.name), h('span', {}, card.note), h('small', {}, `${card.cost} บาท · ${card.minutes} นาที`)));
+      } }, h('b', {}, card.name), h('span', {}, card.note), h('small', {}, `${card.cost ? `${card.cost} บาท` : 'ฟรี'} · ${card.minutes} นาที`)));
       return h('fieldset', {}, h('legend', {}, slot.name), h('div', { className: 'cards' }, ...cards));
     });
-    this.layer.replaceChildren(h('section', { className: 'plan' }, h('h2', {}, job.title), h('p', {}, job.brief), ...slots, h('footer', {}, sum, go)));
+    this.layer.replaceChildren(h('section', { className: 'plan' }, h('div', { className: 'scroll' }, h('h2', {}, job.title), h('p', {}, job.brief), ...slots), h('footer', {}, sum, go)));
     refresh();
   }
 
-  private receipt(title: string, signed: string, line: string): void {
-    const canvas = drawReceipt({ title, signed, line, day: this.runner.scene.day ?? 1, items: this.runner.state.items });
+  private receipt(step: Receipt): void {
+    const { items } = this.runner.state;
+    const day = this.runner.scene.day ?? 1;
+    const line = meets(this.runner.state, step.trueIf) ? step.trueLine : step.line;
+    const canvas = drawReceipt({ title: step.title, signed: NAMES[step.signed], line, day, items });
     canvas.setAttribute('role', 'img');
-    canvas.setAttribute('aria-label', `ใบเสร็จ ${title}: ${this.runner.state.items.map((i) => `${i.label} ${i.note}`).join(', ')} ${line}`);
+    canvas.setAttribute('aria-label', `ใบเสร็จ ${step.title}: ${items.map((i) => `${i.label} ${i.note}`).join(', ')} ${line}`);
     sound.play('print');
-    const save = h('button', { type: 'button', onclick: () => {
+    const save = h('button', { type: 'button', className: 'plain', onclick: () => {
       sound.play('shutter');
-      h('a', { href: canvas.toDataURL('image/png'), download: `receipt-day${this.runner.scene.day ?? 1}.png` }).click();
+      h('a', { href: canvas.toDataURL('image/png'), download: `receipt-day${day}.png` }).click();
     } }, 'เก็บเป็นรูป');
     const next = h('button', { type: 'button', className: 'stamp', onclick: () => { sound.play('stamp'); this.runner.closeReceipt(); void this.show(); } }, 'ปิดวัน');
     this.layer.replaceChildren(h('section', { className: 'slip' }, canvas, h('footer', {}, save, next)));
+    next.focus({ preventScroll: true });
   }
 }
