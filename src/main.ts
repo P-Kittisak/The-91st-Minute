@@ -3,7 +3,7 @@ import { sound } from './audio';
 import { readSave, type Save } from './engine/saves';
 import { story } from './story';
 import { dial } from './ui/dial';
-import { applyLook, confirmDialog, endingsDialog, settingsDialog, slotsDialog } from './ui/dialogs';
+import { applyLook, confirmDialog, endingsDialog, galleryDialog, settingsDialog, slotsDialog } from './ui/dialogs';
 import { h } from './ui/dom';
 import { Game } from './ui/game';
 
@@ -27,6 +27,7 @@ function title(note = 'เดตรับจ้างเก้าสิบนา
       ...(last ? [item('เล่นต่อ', () => play(last), true), item('เริ่มใหม่', fresh)] : [item('เริ่มงานวันแรก', fresh, true)]),
       item('โหลด', () => slotsDialog('load', (_slot, save) => { if (save) play(save); })),
       item('ตอนจบ', endingsDialog),
+      item('แกลเลอรี', galleryDialog),
       item('ตั้งค่า', settingsDialog)),
     h('small', {}, 'ภาพในเกมสร้างด้วย AI')));
 }

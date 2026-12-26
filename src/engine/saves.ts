@@ -41,7 +41,7 @@ export function writeFork(save: Save): void {
   try { localStorage.setItem(FORK, JSON.stringify(save)); } catch { /* the player can still use a normal save */ }
 }
 
-type Shelf = 'seen' | 'endings';
+type Shelf = 'seen' | 'endings' | 'pictures';
 export function loadSet(name: Shelf): Set<string> {
   try {
     const list: unknown = JSON.parse(localStorage.getItem(`minute91.${name}`) ?? '[]');

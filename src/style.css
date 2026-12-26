@@ -113,7 +113,7 @@ button:focus-visible { outline: 3px solid var(--brass); outline-offset: 2px; }
 .tools button { min-height: 2.75rem; padding: .3rem .85rem; background: #fbf7ecdd; border: 0; border-radius: 4px; }
 .tools button:hover { background: var(--paper); }
 .tools [aria-pressed="true"] { background: var(--accent); color: #fff; }
-.game.bare > :not(.bg, .sprite) { visibility: hidden; }
+.game.bare > :not(.bg, .sprite, .cg) { visibility: hidden; }
 .choices .quiet { background: #dfe6ef; }
 
 .sheet { width: min(26rem, calc(100vw - 1.5rem)); max-height: calc(100dvh - 1.5rem); padding: 0; border: 0; border-radius: 8px; background: var(--paper); color: var(--ink); overflow: hidden; }
@@ -156,6 +156,17 @@ button:focus-visible { outline: 3px solid var(--brass); outline-offset: 2px; }
 .history .true { font-style: italic; }
 .still .text.true span { animation: none; }
 
+.cg { position: absolute; inset: 0; background: center / cover; opacity: 0; transition: opacity 1.1s; pointer-events: none; }
+.cg.on { opacity: 1; }
+.gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: .7rem; }
+.gallery button { display: grid; gap: .3rem; padding: 0 0 .45rem; text-align: left; background: #fff; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.gallery button:disabled { background: none; color: #6b7589; cursor: default; }
+.gallery :is(img, i) { display: block; width: 100%; aspect-ratio: 7 / 4; object-fit: cover; background: #ccd3de; }
+.gallery span { padding: 0 .7rem; }
+.sheet.photo { width: min(80rem, calc(100vw - 1.5rem)); }
+.photo .body { padding: 0; }
+.photo img { display: block; width: 100%; max-height: calc(100dvh - 6.5rem); object-fit: contain; }
+
 .finale { width: min(36rem, 100%); padding: 2rem 2.2rem; background: var(--paper); border-radius: 6px; animation: print .9s cubic-bezier(.2, .8, .3, 1); }
 .finale h2 { margin: .2rem 0 .4rem; font-size: clamp(1.9rem, 5vw, 2.8rem); line-height: 1.3; }
 .finale p { margin: 0; font-size: 1.15rem; }
@@ -194,6 +205,7 @@ button:focus-visible { outline: 3px solid var(--brass); outline-offset: 2px; }
   .row { grid-template-columns: 1fr 4rem; gap: 0 .6rem; }
   .row input[type="range"] { grid-column: 1 / -1; grid-row: 2; }
   .slots { grid-template-columns: 1fr; }
+  .gallery { grid-template-columns: 1fr 1fr; }
 }
 @media (max-height: 480px) {
   .box { min-height: 6.5rem; padding: .6rem 1.1rem; }

@@ -3,6 +3,7 @@ import { loadSet, readSave, SLOTS, type Save, type Slot } from '../engine/saves'
 import { changeSettings, DEFAULTS, settings, type Settings } from '../engine/settings';
 import type { Say } from '../engine/types';
 import { story } from '../story';
+import { PICTURES } from '../story/art';
 import { h } from './dom';
 
 export const NAMES: Record<Say['who'], string> = { rin: 'ริน', mina: 'มีนา', jane: 'เจน', you: 'คุณ', narrator: '', client: 'ลูกค้า' };
@@ -122,6 +123,17 @@ export function endingsDialog(): void {
     const got = found.has(e.id);
     return h('div', { className: `slot ending ${e.tone} ${got ? 'got' : ''}` }, h('b', {}, got ? e.title : 'ยังไม่พบ'),
       h('span', {}, `${NAMES[e.heroine]} · ${TONES[e.tone]}`), h('small', {}, got ? e.summary : ''));
+  }))], 'wide');
+}
+
+export function galleryDialog(): void {
+  const found = loadSet('pictures');
+  const count = PICTURES.filter((p) => found.has(p.id)).length;
+  const file = (id: string) => `${import.meta.env.BASE_URL}art/cg/${id}.webp`;
+  openDialog(`แกลเลอรี ${count} / ${PICTURES.length}`, () => [h('div', { className: 'gallery' }, ...PICTURES.map((p) => {
+    const got = found.has(p.id);
+    return h('button', { type: 'button', disabled: !got, onclick: () => openDialog(p.title, () => [h('img', { src: file(p.id), alt: p.title })], 'photo') },
+      got ? h('img', { src: file(p.id), alt: '', loading: 'lazy' }) : h('i', {}), h('span', {}, got ? p.title : 'ยังไม่พบ'));
   }))], 'wide');
 }
 

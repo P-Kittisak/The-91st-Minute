@@ -21,3 +21,8 @@ export function spriteFile(who: Heroine, outfit: Outfit, face: Face): string {
   if (!pick) throw new Error(`No sprite for ${who}`);
   return `sprites/${who}-${dressed}-${pick}.webp`;
 }
+
+export interface Picture { id: string; title: string }
+
+/** Full-screen pictures in public/art/cg, in gallery order. */
+export const PICTURES: Picture[] = [];

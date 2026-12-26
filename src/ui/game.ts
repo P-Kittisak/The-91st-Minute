@@ -5,7 +5,7 @@ import { settings } from '../engine/settings';
 import { applyEffects, meets } from '../engine/state';
 import type { Chat, Choice, Heroine, Option, Receipt, Say, Stage } from '../engine/types';
 import { story } from '../story';
-import { spriteFile } from '../story/art';
+import { PICTURES, spriteFile } from '../story/art';
 import { jobs, type PlanCard } from '../story/plans';
 import { confirmDialog, dialogOpen, endingsDialog, logDialog, NAMES, openDialog, settingsDialog, slotsDialog, type LogLine } from './dialogs';
 import { h, wait } from './dom';
@@ -21,6 +21,7 @@ export class Game {
   private readonly sprite = h('img', { alt: '' });
   private readonly lids = h('img', { className: 'lids', alt: '' });
   private readonly actor = h('div', { className: 'sprite' }, this.sprite, this.lids);
+  private readonly cg = h('div', { className: 'cg', role: 'img' });
   private readonly box = h('button', { className: 'box', type: 'button' });
   private readonly layer = h('div', { className: 'layer' });
   private readonly clock = h('button', { className: 'clock', type: 'button', ariaLabel: 'มองนาฬิกา' }, h('i'));
@@ -29,7 +30,7 @@ export class Game {
   private readonly skipButton = this.tool('ข้าม', 'S', () => this.setSkip(!this.skip));
   private readonly tools = h('nav', { className: 'tools', ariaLabel: 'เครื่องมือ' },
     this.tool('เมนู', 'Esc', () => this.menu()), this.tool('ประวัติ', 'L', () => logDialog(this.log)), this.autoButton, this.skipButton);
-  private readonly root = h('main', { className: 'game' }, this.bg, this.actor, this.clock, this.toast, this.box, this.layer, this.tools);
+  private readonly root = h('main', { className: 'game' }, this.bg, this.actor, this.cg, this.clock, this.toast, this.box, this.layer, this.tools);
   private readonly runner: Runner;
   private readonly seen = loadSet('seen');
   private readonly log: LogLine[] = [];
@@ -191,9 +192,20 @@ export class Game {
       this.actor.classList.toggle('on', !!step.show);
       if (step.show) { this.sprite.src = art(spriteFile(step.show.who, step.show.outfit, step.show.face)); this.sprite.alt = NAMES[step.show.who]; this.lids.src = art(`lids-${step.show.who}.webp`); }
     }
+    if (step.cg !== undefined) {
+      this.cg.classList.toggle('on', !!step.cg);
+      if (step.cg) {
+        this.cg.style.backgroundImage = `url("${art(`cg/${step.cg}.webp`)}")`;
+        this.cg.ariaLabel = PICTURES.find((p) => p.id === step.cg)?.title ?? '';
+        const found = loadSet('pictures');
+        found.add(step.cg);
+        storeSet('pictures', found);
+        if (!quiet) sound.play('shutter');
+      }
+    }
     const { bg, show, music, cg } = step as Stage;
     this.look = { ...this.look, ...(bg && { bg }), ...(music && { music }), ...(show !== undefined && { show }), ...(cg !== undefined && { cg }) };
-    this.clock.hidden = !this.look.show;
+    this.clock.hidden = !this.look.show || !!this.look.cg;
   }
 
   private async show(): Promise<void> {
