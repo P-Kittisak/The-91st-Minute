@@ -1,0 +1,53 @@
+{
+  "engine": "anima",
+  "master": "output/rin-work-takes/blink-2.png",
+  "output": "output/rin-blink",
+  "crop": [
+    298,
+    120,
+    256
+  ],
+  "face": [
+    [
+      350,
+      232
+    ],
+    [
+      400,
+      222
+    ],
+    [
+      448,
+      214
+    ],
+    [
+      498,
+      222
+    ],
+    [
+      500,
+      262
+    ],
+    [
+      450,
+      268
+    ],
+    [
+      400,
+      278
+    ],
+    [
+      352,
+      274
+    ]
+  ],
+  "feather": 3,
+  "seed": 71,
+  "denoise": 0.82,
+  "character": "masterpiece, best quality, newest, safe, 1girl, solo, adult woman, extreme close-up of the eyes and nose, original character with light sky blue chin-length bob hair, side-swept bangs, two slim brass hair clips, both eyes fully closed, a single small mole under her left eye, white shirt collar, navy apron straps, thin clean lineart, soft two-tone cel shading, plain light grey background.",
+  "negative": "worst quality, low quality, blurry, artist name, text, watermark, multiple moles, hair ribbon, hairband, child, nsfw, 3d, realistic, thick lips, lipstick, sweatdrop, tears, red eyeliner, red mark, large nose shadow, dark nose, forehead mark, bindi, open eyes, iris, pupil, visible eyeball",
+  "expressions": {
+    "blink": "Eyes shut, closed eyelids drawn as two simple downward-curved dark lash lines, smooth skin on the eyelids, calm sleeping eyes."
+  },
+  "takes": 4
+}

@@ -1,9 +1,11 @@
 import type { Face, Heroine, Outfit } from '../engine/types';
 
+const ALL: Face[] = ['neutral', 'smile', 'shy', 'sad', 'surprised', 'annoyed', 'laugh', 'serious'];
+
 /** Which finished sprites exist in public/art/sprites, as who-outfit-face.webp. */
 export const SPRITES: Record<Heroine, Partial<Record<Outfit, Face[]>>> = {
-  rin: { work: ['neutral', 'smile'] },
-  mina: { work: ['smile'] },
+  rin: { work: ALL },
+  mina: { work: ALL },
 };
 
 /** The nearest picture to stand in while a face is not drawn yet. */

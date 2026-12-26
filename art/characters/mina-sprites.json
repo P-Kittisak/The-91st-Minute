@@ -1,0 +1,70 @@
+{
+  "headBottom": 440,
+  "face": [
+    [
+      372,
+      290
+    ],
+    [
+      410,
+      272
+    ],
+    [
+      450,
+      280
+    ],
+    [
+      515,
+      268
+    ],
+    [
+      528,
+      295
+    ],
+    [
+      526,
+      345
+    ],
+    [
+      503,
+      390
+    ],
+    [
+      465,
+      416
+    ],
+    [
+      425,
+      402
+    ],
+    [
+      384,
+      358
+    ]
+  ],
+  "faces": {
+    "neutral": "output/mina-work-takes/neutral-2.png",
+    "smile": "output/mina-work-takes/smile-2.png",
+    "shy": "output/mina-work-takes/shy-2.png",
+    "sad": "output/mina-work-takes/sad-2.png",
+    "surprised": "output/mina-work-takes/surprised-2.png",
+    "annoyed": "output/mina-work-takes/annoyed-2.png",
+    "laugh": "output/mina-work-takes/laugh-2.png",
+    "serious": "output/mina-work-takes/serious-2.png"
+  },
+  "outfits": {
+    "work": {
+      "image": "output/mina-v2/mina-v2-260101.png",
+      "gaps": [
+        [
+          265,
+          790
+        ],
+        [
+          436,
+          1290
+        ]
+      ]
+    }
+  }
+}

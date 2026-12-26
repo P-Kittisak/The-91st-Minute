@@ -1,0 +1,53 @@
+{
+  "engine": "anima",
+  "master": "output/mina-work-takes/neutral-2.png",
+  "output": "output/mina-blink",
+  "crop": [
+    322,
+    190,
+    256
+  ],
+  "face": [
+    [
+      372,
+      300
+    ],
+    [
+      420,
+      295
+    ],
+    [
+      470,
+      280
+    ],
+    [
+      522,
+      285
+    ],
+    [
+      522,
+      330
+    ],
+    [
+      470,
+      335
+    ],
+    [
+      420,
+      350
+    ],
+    [
+      374,
+      348
+    ]
+  ],
+  "feather": 3,
+  "seed": 71,
+  "denoise": 0.82,
+  "character": "masterpiece, best quality, newest, safe, 1girl, solo, adult woman, extreme close-up of the eyes and nose, original character with warm coral orange hair in a high messy ponytail with a teal elastic, short choppy bangs, tanned skin, both eyes fully closed, coral and white track jacket collar, thin clean lineart, soft two-tone cel shading, plain light grey background.",
+  "negative": "worst quality, low quality, blurry, artist name, text, watermark, mole, hair ribbon, hairband, child, nsfw, 3d, realistic, thick lips, lipstick, sweatdrop, tears, red eyeliner, red mark, large nose shadow, dark nose, forehead mark, bindi, open eyes, iris, pupil, visible eyeball",
+  "expressions": {
+    "blink": "Eyes shut, closed eyelids drawn as two simple downward-curved dark lash lines, smooth skin on the eyelids, calm sleeping eyes."
+  },
+  "takes": 4
+}

@@ -1,0 +1,68 @@
+{
+  "headBottom": 385,
+  "face": [
+    [
+      352,
+      214
+    ],
+    [
+      400,
+      204
+    ],
+    [
+      440,
+      172
+    ],
+    [
+      488,
+      184
+    ],
+    [
+      500,
+      215
+    ],
+    [
+      500,
+      290
+    ],
+    [
+      480,
+      335
+    ],
+    [
+      436,
+      366
+    ],
+    [
+      388,
+      336
+    ],
+    [
+      354,
+      285
+    ]
+  ],
+  "mole": {
+    "from": "output/rin-work/neutral.png",
+    "at": [
+      495,
+      264,
+      7
+    ]
+  },
+  "faces": {
+    "neutral": "output/rin-work-takes/blink-2.png",
+    "smile": "output/rin-work-takes/smile-2.png",
+    "shy": "output/rin-work-takes/shy-2.png",
+    "sad": "output/rin-work-takes/sad-2.png",
+    "surprised": "output/rin-work-takes/surprised-2.png",
+    "annoyed": "output/rin-work-takes/annoyed-2.png",
+    "laugh": "output/rin-work-takes/laugh-2.png",
+    "serious": "output/rin-work-takes/serious-2.png"
+  },
+  "outfits": {
+    "work": {
+      "image": "output/rin-work/neutral.png"
+    }
+  }
+}
