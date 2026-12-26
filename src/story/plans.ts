@@ -4,6 +4,46 @@ export interface PlanCard { name: string; note: string; cost: number; minutes: n
 export interface Job { title: string; brief: string; budget: number; minutes: number; slots: { name: string; cards: PlanCard[] }[] }
 
 export const jobs: Record<string, Job> = {
+  'repair-rin': {
+    title: 'คืนซ่อมเรือนที่ยี่สิบ', brief: 'เธอจ้างให้มานั่งอยู่ด้วย เตรียมอะไรไปบ้าง', budget: 400, minutes: 90,
+    slots: [
+      { name: 'ของที่ถือไป', cards: [
+        { name: 'ข้าวกล่องสองชุด', note: 'เผื่อเธอลืมกินอีก', cost: 140, minutes: 20, effects: { heart: 4 } },
+        { name: 'ชุดเครื่องมือใหม่', note: 'เธอมีของที่ดีกว่านี้อยู่แล้ว', cost: 390, minutes: 10, effects: { role: 4, pressure: 3 } },
+        { name: 'มือเปล่า', note: 'แค่ไปให้ตรงเวลา', cost: 0, minutes: 10, effects: { heart: 2 } },
+      ] },
+      { name: 'ที่นั่ง', cards: [
+        { name: 'ข้างโคมไฟ', note: 'ช่วยส่องได้ ไม่บังมือ', cost: 0, minutes: 30, effects: { heart: 4 } },
+        { name: 'ตรงข้ามเธอ', note: 'เห็นหน้าชัด เธอก็เห็นคุณ', cost: 0, minutes: 30, effects: { role: 3, pressure: 3 } },
+        { name: 'หน้าร้าน', note: 'เผื่อมีลูกค้า', cost: 0, minutes: 30, effects: { role: 3 } },
+      ] },
+      { name: 'ถ้าเธอเงียบ', cards: [
+        { name: 'เงียบด้วย', note: 'ร้านนี้มีเสียงพอแล้ว', cost: 0, minutes: 30, effects: { heart: 5 } },
+        { name: 'ชวนคุยเรื่องลูกค้า', note: 'ปลอดภัย', cost: 0, minutes: 30, effects: { role: 4 } },
+        { name: 'ถามเรื่องพ่อ', note: 'เธออาจยังไม่พร้อม', cost: 0, minutes: 40, effects: { heart: 1, pressure: 7 } },
+      ] },
+    ],
+  },
+  'stakeout-rin': {
+    title: 'แผนดักรอวันพุธ', brief: 'หาคำตอบโดยไม่ทำให้ใครตกใจ', budget: 500, minutes: 90,
+    slots: [
+      { name: 'จุดเฝ้า', cards: [
+        { name: 'รถรางเที่ยวแรก', note: 'คนส่งต้องผ่านทางนี้', cost: 40, minutes: 40, effects: { heart: 3 } },
+        { name: 'หน้าตู้ไปรษณีย์', note: 'ชัดเจน แต่ถูกเห็นง่าย', cost: 0, minutes: 40, effects: { role: 4 } },
+        { name: 'ติดกล้องในร้าน', note: 'เธอต้องทำงานใต้กล้อง', cost: 450, minutes: 20, effects: { role: 3, pressure: 8 } },
+      ] },
+      { name: 'เสบียง', cards: [
+        { name: 'ขนมไข่กับชาร้อน', note: 'กลิ่นเดียวกับในกล่อง', cost: 90, minutes: 10, effects: { heart: 5 } },
+        { name: 'กาแฟกระป๋อง', note: 'ตาสว่างแน่นอน', cost: 60, minutes: 10, effects: { role: 3 } },
+        { name: 'ไม่ต้องเตรียม', note: 'นักสืบตัวจริงไม่หิว', cost: 0, minutes: 0, effects: { pressure: 2, role: 2 } },
+      ] },
+      { name: 'ถ้าเจอตัว', cards: [
+        { name: 'ให้รินตัดสินใจ', note: 'เรื่องนี้เป็นของเธอ', cost: 0, minutes: 30, effects: { heart: 5 } },
+        { name: 'เข้าไปถามทันที', note: 'เร็วและตรง', cost: 0, minutes: 20, effects: { role: 3, pressure: 5 } },
+        { name: 'ตามไปห่างๆ', note: 'ได้ข้อมูลครบก่อน', cost: 0, minutes: 40, effects: { role: 4, heart: 1 } },
+      ] },
+    ],
+  },
   'festival-rin': {
     title: 'แผนคืนงานเรือกระดาษ', brief: 'วางให้ครบทุกข้อ ส่วนจะเป็นไปตามนี้ไหมเป็นอีกเรื่อง', budget: 900, minutes: 90,
     slots: [
