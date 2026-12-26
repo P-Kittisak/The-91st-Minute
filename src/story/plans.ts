@@ -64,6 +64,66 @@ export const jobs: Record<string, Job> = {
       ] },
     ],
   },
+  'coach-jane': {
+    title: 'ตารางฝึกเจ้านาย', brief: 'หกคิว หนึ่งวัน นักเรียนหนึ่งคน', budget: 500, minutes: 90,
+    slots: [
+      { name: 'บทเรียน', cards: [
+        { name: 'ถามแล้วรอฟัง', note: 'ห้ามจดตัวเลข', cost: 0, minutes: 30, effects: { heart: 4 } },
+        { name: 'ท่องประโยคหวาน', note: 'เธอจะท่องแม่นมาก', cost: 0, minutes: 30, effects: { role: 5 } },
+        { name: 'ยิ้มค้างสามวินาที', note: 'น่ากลัวกว่าที่คิด', cost: 0, minutes: 20, effects: { role: 3, pressure: 2 } },
+      ] },
+      { name: 'พักกลางวัน', cards: [
+        { name: 'ข้าวแกงร้านประจำ', note: 'ป้าให้ไข่เจนเพิ่มเสมอ', cost: 90, minutes: 20, effects: { heart: 4 } },
+        { name: 'ร้านดาดฟ้าโรงแรม', note: 'เธอจะตรวจบิลสองรอบ', cost: 460, minutes: 40, effects: { role: 4, pressure: 3 } },
+        { name: 'กินไปประชุมไป', note: 'แบบที่เธอทำทุกวัน', cost: 40, minutes: 20, effects: { role: 3 } },
+      ] },
+      { name: 'ถ้าเธอพลาด', cards: [
+        { name: 'หัวเราะด้วยกัน', note: 'ไม่ใช่หัวเราะเยาะ', cost: 0, minutes: 10, effects: { heart: 5 } },
+        { name: 'จดข้อผิดพลาดให้', note: 'เธอขอเอง', cost: 0, minutes: 20, effects: { role: 4, heart: 1 } },
+        { name: 'ให้ซ้อมซ้ำสิบรอบ', note: 'เข้มไปนิด', cost: 0, minutes: 40, effects: { pressure: 8 } },
+      ] },
+    ],
+  },
+  'closing-jane': {
+    title: 'วันปิดบัญชี', brief: 'เป็นพยานหนึ่งคน ให้เธอไม่ต้องอยู่ลำพัง', budget: 400, minutes: 90,
+    slots: [
+      { name: 'ที่นัด', cards: [
+        { name: 'คาเฟ่ริมรถราง', note: 'เป็นกลาง คนไม่เยอะ', cost: 160, minutes: 30, effects: { heart: 4 } },
+        { name: 'ที่บริษัท', note: 'ทุกมุมมีความทรงจำ', cost: 0, minutes: 30, effects: { pressure: 6 } },
+        { name: 'สำนักงานทนาย', note: 'จบเร็ว เย็นชา', cost: 300, minutes: 20, effects: { role: 5 } },
+      ] },
+      { name: 'ที่นั่งของคุณ', cards: [
+        { name: 'ข้างเธอ', note: 'ไม่ต้องพูดอะไร', cost: 0, minutes: 20, effects: { heart: 5 } },
+        { name: 'โต๊ะถัดไป', note: 'เห็นกันตลอด', cost: 0, minutes: 20, effects: { heart: 3, role: 1 } },
+        { name: 'ตรงข้ามเขา', note: 'ดูเหมือนมาหาเรื่อง', cost: 0, minutes: 20, effects: { pressure: 5 } },
+      ] },
+      { name: 'หลังเซ็นเสร็จ', cards: [
+        { name: 'เดินเลียบทะเลเงียบๆ', note: 'ไกลเท่าที่เธออยากเดิน', cost: 0, minutes: 40, effects: { heart: 5 } },
+        { name: 'กลับไปทำงานต่อ', note: 'เธอจะเสนอเอง', cost: 0, minutes: 10, effects: { role: 4 } },
+        { name: 'ฉลอง', note: 'ยังเร็วไปไหม', cost: 220, minutes: 40, effects: { role: 2, pressure: 4 } },
+      ] },
+    ],
+  },
+  'ledger-jane': {
+    title: 'ไล่บัญชีห้าปี', brief: 'หาลูกค้าคนแรก จากตัวเลขที่ไม่มีใครดู', budget: 300, minutes: 90,
+    slots: [
+      { name: 'เริ่มจาก', cards: [
+        { name: 'ค่าเช่าตึก', note: 'น่าเบื่อที่สุด เลยไม่มีใครเช็ก', cost: 0, minutes: 30, effects: { heart: 3, role: 2 } },
+        { name: 'สมุดนัดเล่มแรก', note: 'ลายมือเธอตอนยังมีหวัง', cost: 0, minutes: 30, effects: { heart: 5 } },
+        { name: 'จ้างนักสืบ', note: 'แพงและเสียงดัง', cost: 290, minutes: 20, effects: { role: 2, pressure: 6 } },
+      ] },
+      { name: 'กลางดึก', cards: [
+        { name: 'ข้าวต้มสองถ้วย', note: 'เธอลืมกินตั้งแต่เที่ยง', cost: 100, minutes: 20, effects: { heart: 5 } },
+        { name: 'กาแฟดำแก้วที่สี่', note: 'เธอขอมา', cost: 60, minutes: 10, effects: { role: 4 } },
+        { name: 'ปิดไฟไล่เธอกลับ', note: 'ได้ผล แต่เธอไม่ชอบ', cost: 0, minutes: 0, effects: { pressure: 6 } },
+      ] },
+      { name: 'ถ้าเจอชื่อ', cards: [
+        { name: 'บอกเธอเบาๆ', note: 'แล้วรอ', cost: 0, minutes: 20, effects: { heart: 5 } },
+        { name: 'ทำสรุปหนึ่งหน้า', note: 'รูปแบบที่เธอคุ้น', cost: 0, minutes: 30, effects: { role: 5 } },
+        { name: 'ไปหาเขาก่อนคนเดียว', note: 'ข้ามหน้าเธอ', cost: 0, minutes: 30, effects: { pressure: 7 } },
+      ] },
+    ],
+  },
   'lonely-khwankhao': {
     title: 'การทดลองข้อสอง', brief: 'ทำคนเดียว โดยมีคุณอยู่ห่างสามโต๊ะ', budget: 500, minutes: 90,
     slots: [
