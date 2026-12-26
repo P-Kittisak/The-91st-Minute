@@ -60,7 +60,7 @@ def attached(solid):
     return seen
 
 
-def background(image, face, head_bottom, gaps, head=None, master=None):
+def background(image, face, head_bottom, gaps, head=None, master=None, pale_hair=False):
     """True where the backdrop shows. Loose strands are cleared above head_bottom, never inside the face.
 
     With head and master, everything inside the head outline is cut exactly like the master
@@ -71,7 +71,15 @@ def background(image, face, head_bottom, gaps, head=None, master=None):
     strands = np.zeros(near.shape, bool)
     source = np.asarray(master).astype(int) if master else a
     clean = np.abs(source - source[5, 5]).max(-1) < 14
-    strands[:head_bottom] = clean[:head_bottom]
+    gap = clean
+    if pale_hair:
+        # Shine on pale hair is almost the backdrop's brightness, but violet-white instead of green-grey.
+        close = np.abs(source - source[5, 5]).max(-1) < 9
+        tint = Image.fromarray(((close & (source[..., 0] < source[..., 1])) * 255).astype("uint8"))
+        # Opening removes single stray pixels, so only real gaps between strands are left.
+        gap = np.asarray(tint.filter(ImageFilter.MinFilter(3)).filter(ImageFilter.MaxFilter(5))) > 0
+        gap &= clean
+    strands[:head_bottom] = gap[:head_bottom]
     if head:
         zone = inside(image.size, head)
         near = np.where(zone, clean, near)
@@ -104,7 +112,7 @@ def main():
         base = Image.open(ART / o["image"]).convert("RGB")
         # The cut-out comes from the outfit alone, so the outline is identical for every face.
         master = Image.open(ART / cfg["outfits"]["work"]["image"]).convert("RGB")
-        cut = background(base, cfg["face"], cfg["headBottom"], o.get("gaps", []), cfg["head"] if outfit != "work" else None, master)
+        cut = background(base, cfg["face"], cfg["headBottom"], o.get("gaps", []), cfg["head"] if outfit != "work" else None, master, cfg.get("paleHair", False))
         alpha = Image.fromarray(np.where(cut, 0, 255).astype("uint8")).filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(0.7))
         area = Image.new("L", base.size, 0)
         ImageDraw.Draw(area).polygon([tuple(p) for p in cfg["face"]], fill=255)

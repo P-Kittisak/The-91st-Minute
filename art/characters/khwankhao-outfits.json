@@ -1,7 +1,7 @@
 {
   "master": "output/khwankhao/khwankhao-270001.png",
   "output": "output/khwankhao-outfits",
-  "seed": 51,
+  "seed": 61,
   "takes": 3,
   "denoise": 0.94,
   "head": [
@@ -76,5 +76,9 @@
   "outfits": {
     "date": "She wears a soft cream knit sweater under a long olive green pinafore dress reaching below the knee, with a small canvas book bag on one shoulder.",
     "festival": "She wears a modest long-sleeved sage green Thai cotton blouse with a round collar and wooden buttons, and a long brown wrap skirt with a simple woven border. She holds a small paper lantern."
+  },
+  "hair": {
+    "below": 400,
+    "colour": "wheat"
   }
 }

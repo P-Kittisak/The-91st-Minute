@@ -8,7 +8,7 @@ export const SPRITES: Record<Heroine, Partial<Record<Outfit, Face[]>>> = {
   mina: { work: ALL, date: ALL, festival: ALL },
   khwankhao: {},
   jane: {},
-  nuan: {},
+  nuan: { work: ALL, date: ALL, festival: ALL },
 };
 
 /** The nearest picture to stand in while a face is not drawn yet. */

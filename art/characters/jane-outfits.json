@@ -1,7 +1,7 @@
 {
   "master": "output/jane/jane-280002.png",
   "output": "output/jane-outfits",
-  "seed": 51,
+  "seed": 61,
   "takes": 3,
   "denoise": 0.94,
   "head": [
@@ -68,5 +68,9 @@
   "outfits": {
     "date": "She wears a long camel wool coat open over a high-necked black knit dress reaching the ankles, with a thin leather belt. Her hands rest in the coat pockets.",
     "festival": "She wears a modest long-sleeved deep wine red Thai silk blouse with a high collar, and a long charcoal wrap skirt with a thin gold border."
+  },
+  "hair": {
+    "below": 372,
+    "colour": "wine"
   }
 }

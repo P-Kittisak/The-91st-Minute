@@ -1,0 +1,234 @@
+{
+  "headBottom": 370,
+  "face": [
+    [
+      366,
+      222
+    ],
+    [
+      400,
+      214
+    ],
+    [
+      450,
+      222
+    ],
+    [
+      480,
+      200
+    ],
+    [
+      530,
+      205
+    ],
+    [
+      544,
+      240
+    ],
+    [
+      530,
+      290
+    ],
+    [
+      495,
+      330
+    ],
+    [
+      442,
+      352
+    ],
+    [
+      400,
+      325
+    ],
+    [
+      370,
+      280
+    ]
+  ],
+  "head": [
+    [
+      230,
+      0
+    ],
+    [
+      660,
+      0
+    ],
+    [
+      660,
+      330
+    ],
+    [
+      560,
+      370
+    ],
+    [
+      495,
+      375
+    ],
+    [
+      480,
+      362
+    ],
+    [
+      442,
+      400
+    ],
+    [
+      400,
+      365
+    ],
+    [
+      395,
+      372
+    ],
+    [
+      340,
+      378
+    ],
+    [
+      260,
+      330
+    ]
+  ],
+  "faces": {
+    "neutral": "output/nuan-work-takes/neutral-1.png",
+    "smile": "output/nuan-work-takes/smile-1.png",
+    "shy": "output/nuan-work-takes/shy-1.png",
+    "sad": "output/nuan-work-takes/sad-1.png",
+    "surprised": "output/nuan-work-takes/surprised-1.png",
+    "annoyed": "output/nuan-work-takes/annoyed-1.png",
+    "laugh": "output/nuan-work-takes/laugh-1.png",
+    "serious": "output/nuan-work-takes/serious-1.png"
+  },
+  "outfits": {
+    "work": {
+      "image": "output/nuan/nuan-290003.png"
+    },
+    "date": {
+      "image": "output/nuan-outfits/date-1.png"
+    },
+    "festival": {
+      "image": "output/nuan-outfits/festival-1.png"
+    }
+  },
+  "lashColor": [
+    44,
+    28,
+    52
+  ],
+  "lids": [
+    {
+      "skin": [
+        410,
+        285
+      ],
+      "outward": -1,
+      "cover": [
+        [
+          374,
+          232
+        ],
+        [
+          386,
+          218
+        ],
+        [
+          404,
+          215
+        ],
+        [
+          420,
+          222
+        ],
+        [
+          424,
+          240
+        ],
+        [
+          414,
+          252
+        ],
+        [
+          394,
+          254
+        ],
+        [
+          380,
+          248
+        ]
+      ],
+      "lash": [
+        [
+          376,
+          240
+        ],
+        [
+          398,
+          256
+        ],
+        [
+          424,
+          243
+        ]
+      ]
+    },
+    {
+      "skin": [
+        492,
+        285
+      ],
+      "outward": 1,
+      "cover": [
+        [
+          474,
+          240
+        ],
+        [
+          484,
+          228
+        ],
+        [
+          504,
+          226
+        ],
+        [
+          522,
+          232
+        ],
+        [
+          532,
+          246
+        ],
+        [
+          524,
+          260
+        ],
+        [
+          506,
+          264
+        ],
+        [
+          486,
+          258
+        ]
+      ],
+      "lash": [
+        [
+          476,
+          250
+        ],
+        [
+          500,
+          267
+        ],
+        [
+          532,
+          250
+        ]
+      ]
+    }
+  ],
+  "paleHair": true
+}

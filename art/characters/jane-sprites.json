@@ -1,0 +1,128 @@
+{
+  "headBottom": 430,
+  "face": [
+    [
+      384,
+      205
+    ],
+    [
+      430,
+      196
+    ],
+    [
+      500,
+      186
+    ],
+    [
+      532,
+      200
+    ],
+    [
+      540,
+      240
+    ],
+    [
+      534,
+      290
+    ],
+    [
+      505,
+      330
+    ],
+    [
+      462,
+      357
+    ],
+    [
+      420,
+      335
+    ],
+    [
+      388,
+      295
+    ],
+    [
+      374,
+      250
+    ]
+  ],
+  "head": [
+    [
+      230,
+      0
+    ],
+    [
+      660,
+      0
+    ],
+    [
+      660,
+      440
+    ],
+    [
+      560,
+      440
+    ],
+    [
+      525,
+      400
+    ],
+    [
+      512,
+      375
+    ],
+    [
+      462,
+      392
+    ],
+    [
+      415,
+      378
+    ],
+    [
+      405,
+      440
+    ],
+    [
+      400,
+      560
+    ],
+    [
+      385,
+      620
+    ],
+    [
+      330,
+      610
+    ],
+    [
+      290,
+      520
+    ],
+    [
+      250,
+      440
+    ]
+  ],
+  "faces": {
+    "neutral": "output/jane-work-takes/neutral-2.png",
+    "smile": "output/jane-work-takes/smile-2.png",
+    "shy": "output/jane-work-takes/shy-2.png",
+    "sad": "output/jane-work-takes/sad-2.png",
+    "surprised": "output/jane-work-takes/surprised-2.png",
+    "annoyed": "output/jane-work-takes/annoyed-2.png",
+    "laugh": "output/jane-work-takes/laugh-2.png",
+    "serious": "output/jane-work-takes/serious-2.png"
+  },
+  "outfits": {
+    "work": {
+      "image": "output/jane/jane-280002.png"
+    }
+  },
+  "lashColor": [
+    34,
+    20,
+    26
+  ],
+  "lids": []
+}

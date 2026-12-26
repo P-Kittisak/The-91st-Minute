@@ -10,9 +10,27 @@ import sys
 import time
 from pathlib import Path
 
+import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
 from expressions import run, upload
+
+
+def hair_only(master, keep, rule):
+    """Long hair falls over the clothes. Below rule["below"], keep only hair-coloured pixels,
+    so no scrap of the old outfit survives beside a braid or a curl."""
+    a = np.asarray(master).astype(int)
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    if rule["colour"] == "wheat":
+        hair = (r - b > 46) & (r > g + 14) & (r < 236)
+    elif rule["colour"] == "wine":
+        hair = (a.max(-1) < 135) & (r > g + 10)
+    else:
+        raise SystemExit(f"unknown hair colour: {rule['colour']}")
+    hair = Image.fromarray((hair * 255).astype("uint8")).filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.MinFilter(5)).filter(ImageFilter.MedianFilter(5))
+    k = np.asarray(keep) > 0
+    low = np.arange(a.shape[0])[:, None] >= rule["below"]
+    return Image.fromarray(((k & (~low | (np.asarray(hair) > 0))) * 255).astype("uint8"))
 
 
 def workflow(image_name, mask_name, prompt, negative, seed, denoise):
@@ -47,9 +65,13 @@ def main():
     # White is repainted; the head outline is kept.
     mask = Image.new("L", master.size, 255)
     ImageDraw.Draw(mask).polygon([tuple(p) for p in cfg["head"]], fill=0)
+    if "hair" in cfg:
+        kept = hair_only(master, Image.eval(mask, lambda v: 255 - v), cfg["hair"])
+        mask = Image.eval(kept, lambda v: 255 - v)
+    mask.save(out / "mask.png")
     image_name = upload(master, f"{config_path.stem}.png")
     mask_name = upload(mask.convert("RGB"), f"{config_path.stem}-mask.png")
-    blend = mask.filter(ImageFilter.GaussianBlur(3))
+    blend = mask.filter(ImageFilter.GaussianBlur(1.2 if "hair" in cfg else 3))
 
     for key in sys.argv[2:] or cfg["outfits"]:
         for take in range(cfg.get("takes", 3)):
