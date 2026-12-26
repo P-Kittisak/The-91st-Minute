@@ -1,0 +1,87 @@
+:root {
+  --ink: #16243f; --paper: #fbf7ec; --line: #16243f33; --accent: #2a5fb0; --brass: #b98a35;
+  font-family: "IBM Plex Sans Thai", "Leelawadee UI", "Sukhumvit Set", Thonburi, sans-serif;
+  color: var(--ink); background: var(--ink); line-height: 1.6;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible { outline: 3px solid var(--brass); outline-offset: 2px; }
+[hidden] { display: none !important; }
+.stamp { background: var(--accent); color: #fff; border: 0; border-radius: 4px; padding: .65rem 1.4rem; font-weight: 600; }
+.stamp:disabled { background: #8a93a5; cursor: not-allowed; }
+
+.title { min-height: 100dvh; display: grid; align-content: center; justify-items: start; gap: 1rem; padding: clamp(1.5rem, 8vw, 7rem);
+  background: linear-gradient(100deg, var(--paper) 55%, #a9d3ee 55.2%); }
+.title h1 { font-size: clamp(3rem, 11vw, 7rem); line-height: 1.15; margin: 0; }
+.title p { margin: 0; font-size: 1.15rem; }
+
+.game { position: relative; height: 100dvh; overflow: hidden; user-select: none; }
+.bg { position: absolute; inset: -3%; background: #2b3c5e center / cover; translate: calc(var(--px, 0) * -14px) calc(var(--py, 0) * -8px); transition: background-image .5s; }
+.sprite { position: absolute; left: 50%; bottom: 0; height: 94%; max-width: none; opacity: 0; transform-origin: bottom;
+  translate: calc(-50% + var(--px, 0) * 12px) 0; transition: opacity .45s; animation: breathe 4.6s ease-in-out infinite; pointer-events: none; }
+.sprite.on { opacity: 1; }
+@keyframes breathe { 50% { transform: scaleY(1.006); } }
+
+.clock { position: absolute; top: 1rem; right: 1rem; width: 3.4rem; aspect-ratio: 1; border-radius: 50%; border: 4px solid var(--brass); background: var(--paper); }
+.clock i { position: absolute; left: 50%; bottom: 50%; width: 2px; height: 36%; background: var(--ink); transform-origin: bottom; animation: tick 60s steps(60) infinite; }
+@keyframes tick { to { transform: rotate(1turn); } }
+.whisper { position: absolute; top: 5rem; right: 1rem; max-width: 17rem; margin: 0; padding: .5rem .9rem; background: var(--paper); border-radius: 4px; opacity: 0; transition: opacity .3s; pointer-events: none; }
+.whisper.on { opacity: 1; }
+
+.box { position: absolute; left: 50%; bottom: max(1rem, env(safe-area-inset-bottom)); translate: -50%; width: min(56rem, calc(100% - 2rem)); min-height: 9.2rem;
+  padding: 1.1rem 1.5rem; text-align: left; background: var(--paper); border: 0; border-radius: 6px; box-shadow: 0 8px 30px #0b152a55; display: flex; flex-direction: column; }
+.box[data-voice="true"] { background: #fffdf6; border-radius: 6px 22px 6px 18px; }
+.name { font-size: 1.05rem; color: var(--accent); }
+.text { margin: .15rem 0 0; font-size: clamp(1.1rem, 2.3vw, 1.35rem); }
+.text.true span { display: inline-block; white-space: pre; animation: tremble 2.6s ease-in-out infinite; animation-delay: calc(var(--i) * -.21s); }
+@keyframes tremble { 30% { transform: translateY(-1px) rotate(-.7deg); } 70% { transform: translateY(1px) rotate(.7deg); } }
+
+.layer { position: absolute; inset: 0; display: grid; place-items: center; padding: 1rem; pointer-events: none; }
+.layer > * { pointer-events: auto; }
+.choices { align-self: end; margin-bottom: 2rem; width: min(40rem, 100%); display: grid; gap: .6rem; }
+.choices button { padding: .85rem 1.2rem; text-align: left; background: var(--paper); border: 0; border-radius: 6px; font-size: 1.1rem; box-shadow: 0 4px 16px #0b152a44; }
+.choices button:hover { background: #dcecf8; }
+.silence { position: relative; padding: .5rem 1.2rem; color: #fff; background: #16243fcc; border-radius: 6px; overflow: hidden; }
+.silence i { position: absolute; inset: 0; background: var(--accent); transform-origin: left; animation: drain var(--t) linear forwards; }
+.silence span { position: relative; }
+@keyframes drain { to { transform: scaleX(0); } }
+
+.phone { width: min(23rem, 100%); height: min(38rem, 90dvh); display: flex; flex-direction: column; background: #eef3f8; border: 10px solid var(--ink); border-radius: 30px; overflow: hidden; }
+.phone header { padding: .7rem 1rem; background: #fff; font-weight: 600; }
+.phone .stamp { margin: .7rem; }
+.log { flex: 1; overflow-y: auto; padding: 1rem; display: flex; flex-direction: column; gap: .5rem; }
+.log p { margin: 0; padding: .5rem .85rem; max-width: 82%; border-radius: 14px; background: #fff; align-self: start; }
+.log .you { align-self: end; background: var(--accent); color: #fff; }
+.draft { min-height: 2.6rem; margin: 0; padding: .5rem 1rem; color: #56627a; }
+
+.plan { width: min(60rem, 100%); max-height: 94dvh; overflow-y: auto; padding: 1.3rem 1.6rem; background: var(--paper); border-radius: 6px; }
+.plan h2, .plan p { margin: 0; }
+.plan fieldset { border: 0; border-top: 1px dashed var(--line); margin: .8rem 0 0; padding: .5rem 0 0; }
+.plan legend { font-weight: 600; padding: 0 .6rem 0 0; }
+.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6rem; }
+.card { display: grid; gap: .1rem; align-content: start; text-align: left; padding: .7rem .9rem; background: #fff; border: 2px solid var(--line); border-radius: 6px; }
+.card[aria-pressed="true"] { border-color: var(--accent); background: #e4f0fa; }
+.card small { color: #56627a; }
+.plan footer, .slip footer { display: flex; gap: 1rem; align-items: center; justify-content: space-between; margin-top: 1rem; }
+.sum.over { color: #b3261e; font-weight: 600; }
+
+.slip { display: grid; justify-items: center; animation: print .9s cubic-bezier(.2, .8, .3, 1); }
+.slip canvas { max-width: min(26rem, 92vw); max-height: 78dvh; }
+.slip footer button:first-child { background: var(--paper); border: 0; border-radius: 4px; padding: .65rem 1.2rem; }
+@keyframes print { from { transform: translateY(-70%); opacity: 0; } }
+
+@media (max-width: 640px) {
+  .cards { grid-template-columns: 1fr; }
+  .sprite { height: 82%; bottom: 7rem; }
+  .plan { padding: 1rem; }
+}
+@media (prefers-reduced-motion: reduce) { .sprite, .text.true span, .slip { animation: none; } }
+
+.title { position: relative; overflow: hidden; }
+.title > :not(.cover) { position: relative; }
+.cover { position: absolute; right: 6%; bottom: -22%; height: 118%; }
+@media (max-width: 640px) {
+  .title { align-content: start; background: linear-gradient(170deg, var(--paper) 50%, #a9d3ee 50.2%); }
+  .cover { right: 50%; translate: 50%; bottom: -24%; height: 74%; }
+}
