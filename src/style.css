@@ -85,3 +85,9 @@ button:focus-visible { outline: 3px solid var(--brass); outline-offset: 2px; }
   .title { align-content: start; background: linear-gradient(170deg, var(--paper) 50%, #a9d3ee 50.2%); }
   .cover { right: 50%; translate: 50%; bottom: -24%; height: 74%; }
 }
+
+.sound { position: absolute; top: 1rem; left: 1rem; z-index: 2; }
+.sound > button { padding: .45rem 1rem; background: var(--paper); border: 0; border-radius: 4px; }
+.mixer { margin-top: .5rem; padding: .8rem 1rem; display: grid; gap: .5rem; background: var(--paper); border-radius: 6px; box-shadow: 0 6px 20px #0b152a55; }
+.mixer label { display: grid; grid-template-columns: 5.5rem 9rem; align-items: center; }
+.mixer input { width: 100%; accent-color: var(--accent); }

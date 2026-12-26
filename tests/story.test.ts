@@ -2,6 +2,8 @@ import { expect, it } from 'vitest';
 import { Runner } from '../src/engine/runner';
 import { validateStory } from '../src/engine/validate';
 import { story } from '../src/story';
+import { AMBIENCE } from '../src/audio/ambience';
+import { MUSIC } from '../src/audio/music';
 
 it('has no dead ends, broken links or unknown facts', () => expect(validateStory(story)).toEqual([]));
 
@@ -33,4 +35,12 @@ it('can be finished with every combination of answers, and reaches every scene',
   const { scenes, finished } = explore();
   expect(finished).toBe(3 * 3 * 4);
   expect([...scenes].sort()).toEqual(story.scenes.map((s) => s.id).sort());
+});
+
+it('has sound for every scene and every piece of music the story asks for', () => {
+  for (const step of story.scenes.flatMap((s) => s.steps)) {
+    if (step.kind !== 'stage') continue;
+    if (step.bg) expect(AMBIENCE).toHaveProperty(step.bg);
+    if (step.music) expect(MUSIC).toHaveProperty(step.music);
+  }
 });

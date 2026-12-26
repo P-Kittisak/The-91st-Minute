@@ -10,7 +10,7 @@
 ## เฟส 0
 - [x] ติดตั้ง ComfyUI, Krita, Audacity, FFmpeg, Anima
 - [x] เลือกต้นแบบริน: rin-blue-240201
-- [ ] โหลด Qwen-Image-Edit 2511 (Q4 GGUF, text encoder fp8, Lightning 4 steps) ลง E:\AI-Models\ComfyUI แล้วตรวจ sha256
+- [x] โหลด Qwen-Image-Edit 2511 (Q4 GGUF, text encoder fp8, Lightning 4 steps) ลง E:\AI-Models\ComfyUI แล้วตรวจ sha256
 - [x] ติดตั้ง ComfyUI-GGUF และแพ็กเกจ gguf
 - [ ] ริน 4 อารมณ์: ปกติ ยิ้ม เขิน เศร้า
 - [ ] แยกตาและเปลือกตาให้กะพริบและมองตามได้
@@ -36,3 +36,6 @@
 - ตัดพื้นหลังตัวละครด้วย `art/tools/cutout.py`
 - ทดสอบเกม: `npx vite --port 5191 --strictPort --host 127.0.0.1`
 - ถัดไปตามลำดับ: (1) ตรวจผลโหลด Qwen (2) ทำริน 4 อารมณ์ (3) สลับสีหน้าในเกมตาม `face` (4) กะพริบตาและมองตาม (5) ตรวจเฟส 1 ให้จบ
+- ระบบเสียงเสร็จ: `src/audio` สังเคราะห์เองทั้งหมด บรรยากาศ 10 ฉาก เพลง 6 เพลง เอฟเฟกต์ 22 เสียง ฉากหรือเพลงใหม่ในบทต้องมีชื่อใน AMBIENCE หรือ MUSIC (มีเทสต์ตรวจ)
+- ผู้ใช้ย้ำ: ทุกฉากต้องมีเสียงประกอบและเอฟเฟกต์
+- ริน 4 อารมณ์กำลังสร้าง ผลอยู่ใน `art/output/rin-work`

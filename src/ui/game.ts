@@ -3,8 +3,10 @@ import { Runner, type Stop } from '../engine/runner';
 import type { Choice, Heroine, Say } from '../engine/types';
 import { story } from '../story';
 import { jobs, type PlanCard } from '../story/plans';
+import { sound } from '../audio';
 import { h, wait } from './dom';
 import { drawReceipt } from './receipt';
+import { soundButton } from './sound-panel';
 
 const NAMES: Record<Say['who'], string> = { rin: 'ริน', mina: 'มีนา', jane: 'เจน', you: 'คุณ', narrator: '', client: 'ลูกค้า' };
 const GLANCE: Record<Heroine, string> = { rin: 'มองนาฬิกาอยู่เหรอคะ ...ปกติคนที่มองคือฉัน', mina: 'เฮ้ ฉันอยู่ทางนี้ ไม่ได้อยู่ในนาฬิกา' };
@@ -18,7 +20,7 @@ export class Game {
   private readonly layer = h('div', { className: 'layer' });
   private readonly clock = h('button', { className: 'clock', type: 'button', ariaLabel: 'นาฬิกา' }, h('i'));
   private readonly whisper = h('p', { className: 'whisper', role: 'status' });
-  private readonly root = h('main', { className: 'game' }, this.bg, this.sprite, this.clock, this.whisper, this.box, this.layer);
+  private readonly root = h('main', { className: 'game' }, this.bg, this.sprite, this.clock, this.whisper, this.box, this.layer, soundButton());
   private readonly runner = new Runner(story);
   private onStage: Heroine | null = null;
   private glanced = '';
@@ -26,7 +28,11 @@ export class Game {
 
   constructor(host: HTMLElement, private readonly onEnd: () => void) {
     host.replaceChildren(this.root);
-    this.box.addEventListener('click', () => (this.skipTyping ? this.skipTyping() : this.advance()));
+    this.box.addEventListener('click', () => {
+      if (this.skipTyping) return this.skipTyping();
+      sound.play('next');
+      this.advance();
+    });
     this.root.addEventListener('pointermove', (e) => {
       const dx = e.clientX / innerWidth - 0.5;
       const dy = e.clientY / innerHeight - 0.5;
@@ -51,6 +57,7 @@ export class Game {
     if (!this.onStage || this.glanced === scene) return;
     this.glanced = scene;
     this.runner.state = applyEffects(this.runner.state, { heart: -1, item: { label: 'แอบดูนาฬิกา', note: 'เธอเห็น' } });
+    sound.play('noticed');
     this.whisper.textContent = GLANCE[this.onStage];
     this.whisper.classList.add('on');
     setTimeout(() => this.whisper.classList.remove('on'), 3600);
@@ -62,7 +69,13 @@ export class Game {
     this.box.hidden = step.kind !== 'say';
     switch (step.kind) {
       case 'stage': {
-        if (step.bg) this.bg.style.backgroundImage = `url("${art(`bg/${step.bg}.webp`)}")`;
+        if (step.bg) {
+          this.bg.style.backgroundImage = `url("${art(`bg/${step.bg}.webp`)}")`;
+          sound.scene(step.bg);
+          sound.play('door');
+        }
+        if (step.music) sound.music(step.music);
+        if (step.show && step.show.who !== this.onStage) sound.play('enter');
         if (step.show !== undefined) {
           this.onStage = step.show?.who ?? null;
           this.sprite.classList.toggle('on', !!step.show);
@@ -80,7 +93,9 @@ export class Game {
         const open = this.runner.state.heart >= (step.trueIf.heartMin ?? 0) && (step.trueIf.has ?? []).every((f) => s.facts.includes(f));
         return this.receipt(step.title, NAMES[step.signed], open ? step.trueLine : step.line);
       }
-      default: return this.onEnd();
+      default:
+        sound.stopAll();
+        return this.onEnd();
     }
   }
 
@@ -91,11 +106,13 @@ export class Game {
     // Thai marks must stay with their base letter, so split by grapheme.
     const letters = [...new Intl.Segmenter('th', { granularity: 'grapheme' }).segment(step.text)].map((s) => h('span', {}, s.segment));
     text.setAttribute('aria-label', step.text);
+    if (step.voice === 'true') { sound.play('slip'); sound.play('heart'); navigator.vibrate?.([35, 90, 35]); }
     let skipped = calm();
     this.skipTyping = () => { skipped = true; };
     for (const [i, el] of letters.entries()) {
       el.style.setProperty('--i', String(i));
       text.append(el);
+      if (!skipped && i % 2 === 0 && el.textContent !== ' ') sound.play(step.voice === 'true' ? 'typeTrue' : 'type');
       if (!skipped) await wait(step.voice === 'true' ? 46 : 24);
     }
     this.skipTyping = null;
@@ -103,15 +120,18 @@ export class Game {
 
   private choice(step: Choice): void {
     let done = false;
-    const answer = (act: () => void) => { if (!done) { done = true; clearTimeout(timer); act(); void this.show(); } };
+    const answer = (act: () => void) => { if (!done) { done = true; clearTimeout(timer); clearInterval(beat); act(); void this.show(); } };
     let timer = 0;
+    let beat = 0;
+    sound.play('options');
     const list = h('div', { className: 'choices' }, ...this.runner.options().map((o) =>
-      h('button', { type: 'button', onclick: () => answer(() => this.runner.choose(o)) }, o.text)));
+      h('button', { type: 'button', onclick: () => { sound.play('pick'); answer(() => this.runner.choose(o)); } }, o.text)));
     if (step.timer) {
       const bar = h('div', { className: 'silence' }, h('i'), h('span', {}, 'หรือไม่พูดอะไรเลย'));
       bar.style.setProperty('--t', `${step.timer.seconds}s`);
       list.append(bar);
-      timer = window.setTimeout(() => answer(() => this.runner.staySilent()), step.timer.seconds * 1000);
+      beat = window.setInterval(() => sound.play('countdown'), 1000);
+      timer = window.setTimeout(() => { sound.play('silence'); answer(() => this.runner.staySilent()); }, step.timer.seconds * 1000);
     }
     this.layer.replaceChildren(list);
     list.querySelector('button')?.focus({ preventScroll: true });
@@ -123,16 +143,18 @@ export class Game {
     const next = h('button', { type: 'button', className: 'stamp', hidden: true, onclick: () => this.advance() }, 'วางมือถือ');
     this.layer.replaceChildren(h('section', { className: 'phone' }, h('header', {}, NAMES[who]), log, draft, next));
     const pace = calm() ? 0 : 1;
+    sound.play('phone');
     for (const m of messages) {
       if (m.from === 'them') {
         if (m.erased) {
-          for (let i = 1; i <= m.erased.length; i++) { draft.textContent = `${m.erased.slice(0, i)}|`; await wait(55 * pace); }
+          for (let i = 1; i <= m.erased.length; i++) { draft.textContent = `${m.erased.slice(0, i)}|`; sound.play('key'); await wait(55 * pace); }
           await wait(650);
-          for (let i = m.erased.length; i >= 0; i--) { draft.textContent = `${m.erased.slice(0, i)}|`; await wait(28 * pace); }
+          for (let i = m.erased.length; i >= 0; i--) { draft.textContent = `${m.erased.slice(0, i)}|`; if (i % 2) sound.play('erase'); await wait(28 * pace); }
         } else draft.textContent = 'กำลังพิมพ์...';
         await wait(700 * pace);
         draft.textContent = '';
       } else await wait(500 * pace);
+      sound.play(m.from === 'them' ? 'receive' : 'send');
       log.append(h('p', { className: m.from }, m.text));
       log.scrollTop = log.scrollHeight;
     }
@@ -146,6 +168,7 @@ export class Game {
     const picked: (PlanCard | null)[] = job.slots.map(() => null);
     const sum = h('p', { className: 'sum', role: 'status' });
     const go = h('button', { type: 'button', className: 'stamp', disabled: true, onclick: () => {
+      sound.play('stamp');
       const cost = picked.reduce((n, c) => n + c!.cost, 0);
       for (const c of picked) this.runner.state = applyEffects(this.runner.state, c!.effects);
       this.runner.state = applyEffects(this.runner.state, { money: -cost, item: { label: picked.map((c) => c!.name).join(' · '), note: `${cost} บาท` } });
@@ -161,6 +184,7 @@ export class Game {
     };
     const slots = job.slots.map((slot, i) => {
       const cards = slot.cards.map((card) => h('button', { type: 'button', className: 'card', ariaPressed: 'false', onclick: () => {
+        sound.play('card');
         picked[i] = card;
         cards.forEach((el, k) => { el.ariaPressed = String(slot.cards[k] === card); });
         refresh();
@@ -175,10 +199,12 @@ export class Game {
     const canvas = drawReceipt({ title, signed, line, day: this.runner.scene.day ?? 1, items: this.runner.state.items });
     canvas.setAttribute('role', 'img');
     canvas.setAttribute('aria-label', `ใบเสร็จ ${title}: ${this.runner.state.items.map((i) => `${i.label} ${i.note}`).join(', ')} ${line}`);
+    sound.play('print');
     const save = h('button', { type: 'button', onclick: () => {
+      sound.play('shutter');
       h('a', { href: canvas.toDataURL('image/png'), download: `receipt-day${this.runner.scene.day ?? 1}.png` }).click();
     } }, 'เก็บเป็นรูป');
-    const next = h('button', { type: 'button', className: 'stamp', onclick: () => { this.runner.closeReceipt(); void this.show(); } }, 'ปิดวัน');
+    const next = h('button', { type: 'button', className: 'stamp', onclick: () => { sound.play('stamp'); this.runner.closeReceipt(); void this.show(); } }, 'ปิดวัน');
     this.layer.replaceChildren(h('section', { className: 'slip' }, canvas, h('footer', {}, save, next)));
   }
 }
