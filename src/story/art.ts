@@ -1,0 +1,21 @@
+import type { Face, Heroine, Outfit } from '../engine/types';
+
+/** Which finished sprites exist in public/art/sprites, as who-outfit-face.webp. */
+export const SPRITES: Record<Heroine, Partial<Record<Outfit, Face[]>>> = {
+  rin: { work: ['neutral', 'smile'] },
+  mina: { work: ['smile'] },
+};
+
+/** The nearest picture to stand in while a face is not drawn yet. */
+const NEAR: Record<Face, Face[]> = {
+  neutral: ['serious', 'smile'], smile: ['laugh', 'neutral'], shy: ['smile', 'neutral'], sad: ['serious', 'neutral'],
+  surprised: ['neutral', 'smile'], annoyed: ['serious', 'neutral'], laugh: ['smile', 'neutral'], serious: ['neutral', 'smile'],
+};
+
+export function spriteFile(who: Heroine, outfit: Outfit, face: Face): string {
+  const dressed = SPRITES[who][outfit] ? outfit : 'work';
+  const faces = SPRITES[who][dressed] ?? [];
+  const pick = [face, ...NEAR[face]].find((f) => faces.includes(f)) ?? faces[0];
+  if (!pick) throw new Error(`No sprite for ${who}`);
+  return `sprites/${who}-${dressed}-${pick}.webp`;
+}

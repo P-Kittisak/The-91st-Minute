@@ -20,7 +20,7 @@ function title(note = 'เดตรับจ้างเก้าสิบนา
   const fresh = () => (last ? confirmDialog('เริ่มใหม่ตั้งแต่วันแรก', 'เซฟอัตโนมัติจะถูกแทนที่ ส่วนเซฟ 6 ช่องยังอยู่ครบ', 'เริ่มใหม่', () => play()) : play());
   const item = (label: string, act: () => void, main = false) => h('button', { type: 'button', className: main ? 'stamp' : 'link', onclick: act }, label);
   app.replaceChildren(h('main', { className: 'title' }, dial(),
-    h('img', { src: `${import.meta.env.BASE_URL}art/sprites/rin.webp`, alt: 'ริน ช่างซ่อมนาฬิกา', className: 'cover' }),
+    h('img', { src: `${import.meta.env.BASE_URL}art/sprites/rin-work-smile.webp`, alt: 'ริน ช่างซ่อมนาฬิกา', className: 'cover' }),
     h('h1', {}, 'นาทีที่', h('br'), 'เก้าสิบเอ็ด'),
     h('p', {}, note),
     h('nav', { className: 'start' },

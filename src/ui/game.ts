@@ -5,10 +5,12 @@ import { settings } from '../engine/settings';
 import { applyEffects, meets } from '../engine/state';
 import type { Chat, Choice, Heroine, Option, Receipt, Say, Stage } from '../engine/types';
 import { story } from '../story';
+import { spriteFile } from '../story/art';
 import { jobs, type PlanCard } from '../story/plans';
 import { confirmDialog, dialogOpen, logDialog, NAMES, openDialog, settingsDialog, slotsDialog, type LogLine } from './dialogs';
 import { h, wait } from './dom';
 import { drawReceipt } from './receipt';
+import { anyRoute, routePicker } from './route-picker';
 
 const GLANCE: Record<Heroine, string> = { rin: 'มองนาฬิกาอยู่เหรอคะ ...ปกติคนที่มองคือฉัน', mina: 'เฮ้ ฉันอยู่ทางนี้ ไม่ได้อยู่ในนาฬิกา' };
 const art = (path: string) => `${import.meta.env.BASE_URL}art/${path}`;
@@ -173,7 +175,7 @@ export class Game {
     if (step.show !== undefined) {
       if (step.show && step.show.who !== this.look.show?.who && !quiet) sound.play('enter');
       this.sprite.classList.toggle('on', !!step.show);
-      if (step.show) { this.sprite.src = art(`sprites/${step.show.who}.webp`); this.sprite.alt = NAMES[step.show.who]; }
+      if (step.show) { this.sprite.src = art(spriteFile(step.show.who, step.show.outfit, step.show.face)); this.sprite.alt = NAMES[step.show.who]; }
     }
     const { bg, show, music, cg } = step as Stage;
     this.look = { ...this.look, ...(bg && { bg }), ...(music && { music }), ...(show !== undefined && { show }), ...(cg !== undefined && { cg }) };
@@ -194,6 +196,10 @@ export class Game {
       case 'chat': return this.chat(step, turn);
       case 'plan': return this.plan(step.job);
       case 'receipt': return this.receipt(step);
+      case 'pickRoute':
+        if (!anyRoute()) return this.leave(() => this.onExit(true));
+        this.layer.replaceChildren(routePicker((who, tone) => { this.runner.startRoute(who, tone); void this.show(); }));
+        return;
       default: return this.leave(() => this.onExit(true));
     }
   }
@@ -202,6 +208,8 @@ export class Game {
     const text = h('p', { className: `text ${step.voice ?? ''}` });
     text.setAttribute('aria-label', step.text);
     this.box.replaceChildren(...(NAMES[step.who] ? [h('strong', { className: `name ${step.who}` }, NAMES[step.who])] : []), text);
+    const on = this.look.show;
+    if (step.face && on && on.who === step.who) this.stage({ show: { ...on, face: step.face } }, true);
     this.lastLine = step.text;
     this.log.push({ who: step.who, text: step.text, voice: step.voice });
     if (this.log.length > 300) this.log.shift();

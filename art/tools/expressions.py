@@ -73,6 +73,26 @@ def workflow(image_name, prompt, seed):
     }
 
 
+def redraw(image_name, prompt, negative, seed, denoise):
+    """The fast way: Anima repaints the enlarged face; denoise sets how far it may drift."""
+    def node(kind, **inputs):
+        return {"class_type": kind, "inputs": inputs}
+
+    return {
+        "unet": node("UNETLoader", unet_name="anima-aesthetic-v1.1.safetensors", weight_dtype="default"),
+        "clip": node("CLIPLoader", clip_name="qwen_3_06b_base.safetensors", type="stable_diffusion", device="default"),
+        "vae": node("VAELoader", vae_name="qwen_image_vae.safetensors"),
+        "image": node("LoadImage", image=image_name),
+        "pos": node("CLIPTextEncode", clip=["clip", 0], text=prompt),
+        "neg": node("CLIPTextEncode", clip=["clip", 0], text=negative),
+        "latent": node("VAEEncode", pixels=["image", 0], vae=["vae", 0]),
+        "sample": node("KSampler", model=["unet", 0], positive=["pos", 0], negative=["neg", 0], latent_image=["latent", 0],
+                       seed=seed, steps=30, cfg=4.5, sampler_name="er_sde", scheduler="simple", denoise=denoise),
+        "decode": node("VAEDecode", samples=["sample", 0], vae=["vae", 0]),
+        "save": node("SaveImage", images=["decode", 0], filename_prefix="date-receipt/face"),
+    }
+
+
 def run(graph):
     body = json.dumps({"prompt": graph}).encode()
     try:
@@ -99,7 +119,9 @@ def main():
 
     x, y, size = cfg["crop"]
     crop = master.crop((x, y, x + size, y + size))
-    name = upload(crop.resize((EDIT_SIZE, EDIT_SIZE), Image.LANCZOS), f"{config_path.stem}-head.png")
+    fast = cfg.get("engine") == "anima"
+    big = 1024 if fast else EDIT_SIZE
+    name = upload(crop.resize((big, big), Image.LANCZOS), f"{config_path.stem}-head.png")
 
     mask = Image.new("L", crop.size, 0)
     ImageDraw.Draw(mask).polygon([(px - x, py - y) for px, py in cfg["face"]], fill=255)
@@ -108,7 +130,14 @@ def main():
 
     for key in sys.argv[2:] or cfg["expressions"]:
         started = time.time()
-        edited = run(workflow(name, cfg["expressions"][key] + KEEP, cfg.get("seed", 1)))
+        what = cfg["expressions"][key]
+        if fast:
+            what = what if isinstance(what, dict) else {"prompt": what}
+            graph = redraw(name, f'{cfg["character"]} {what["prompt"]}', cfg["negative"] + ", " + what.get("avoid", ""),
+                           what.get("seed", cfg.get("seed", 1)), what.get("denoise", cfg.get("denoise", 0.55)))
+        else:
+            graph = workflow(name, what + KEEP, cfg.get("seed", 1))
+        edited = run(graph)
         edited = edited.resize(crop.size, Image.LANCZOS)
         edited.save(out / f"{key}-raw.png")
         drift = np.abs(np.asarray(edited, np.float32) - np.asarray(crop, np.float32)).mean(-1)[outside].mean()

@@ -153,7 +153,29 @@ button:focus-visible { outline: 3px solid var(--brass); outline-offset: 2px; }
 .history .true { font-style: italic; }
 .still .text.true span { animation: none; }
 
+.picker { width: min(66rem, 100%); max-height: calc(100dvh - 5.5rem); margin-top: 3rem; overflow-y: auto; padding: 1.2rem 1.5rem 1.5rem; background: var(--paper); border-radius: 6px; }
+.picker h2 { margin: 0 0 .9rem; }
+.people { display: grid; grid-template-columns: 1.5fr 1.5fr 1fr 1fr; gap: .8rem; }
+.person { display: grid; align-content: end; min-height: 24rem; padding: 1rem; position: relative; overflow: hidden; text-align: left; border: 0; border-radius: 6px; background: #a9d3ee; }
+.person.mina { background: #ffc7b0; }
+.person img { position: absolute; left: 50%; top: 4%; height: 150%; translate: -50%; }
+.person :is(b, span, small) { position: relative; background: var(--paper); padding: .1rem .7rem; }
+.person b { font-size: 1.3rem; border-radius: 4px 4px 0 0; padding-top: .45rem; }
+.person span { padding-bottom: .5rem; }
+.person.soon { background: #ccd3de; }
+.person.soon i { position: absolute; left: 50%; top: 14%; width: 8.5rem; height: 130%; translate: -50%; background: #8d99ad; border-radius: 45% 45% 30% 30% / 22% 22% 10% 10%; }
+.person small { color: var(--accent); font-weight: 600; padding-bottom: .5rem; }
+.folders { display: grid; grid-template-columns: repeat(3, 1fr); gap: .8rem; margin-bottom: 1rem; }
+.folder { display: grid; gap: .3rem; align-content: end; min-height: 13rem; padding: 1.1rem; text-align: left; border: 0; border-radius: 4px 14px 6px 6px; color: #fff; }
+.folder b { font-size: 1.35rem; }
+.folder.pink { background: #a93a63; } .folder.blue { background: #2a5fb0; } .folder.black { background: #1b1f2a; }
+.folder:disabled { opacity: .5; cursor: default; }
+
 @media (max-width: 640px) {
+  .people { grid-template-columns: 1fr 1fr; }
+  .person { min-height: 17rem; }
+  .folders { grid-template-columns: 1fr; }
+  .folder { min-height: 7rem; }
   .tools button { padding: .3rem .6rem; font-size: .92rem; }
   .row { grid-template-columns: 1fr 4rem; gap: 0 .6rem; }
   .row input[type="range"] { grid-column: 1 / -1; grid-row: 2; }
