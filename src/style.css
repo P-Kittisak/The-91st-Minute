@@ -19,8 +19,11 @@ button:focus-visible { outline: 3px solid var(--brass); outline-offset: 2px; }
 .game { position: relative; height: 100dvh; overflow: hidden; user-select: none; }
 .bg { position: absolute; inset: -3%; background: #2b3c5e center / cover; translate: calc(var(--px, 0) * -14px) calc(var(--py, 0) * -8px); transition: background-image .5s; }
 .sprite { position: absolute; left: 50%; bottom: 0; height: 94%; max-width: none; opacity: 0; transform-origin: bottom;
-  translate: calc(-50% + var(--px, 0) * 12px) 0; transition: opacity .45s; animation: breathe 4.6s ease-in-out infinite; pointer-events: none; }
+  translate: calc(-50% + var(--px, 0) * 12px) 0; rotate: calc(var(--px, 0) * 1.1deg); transition: opacity .45s, rotate .5s ease-out; animation: breathe 4.6s ease-in-out infinite; pointer-events: none; }
 .sprite.on { opacity: 1; }
+.sprite img { display: block; height: 100%; max-width: none; }
+.sprite .lids { position: absolute; inset: 0; visibility: hidden; }
+.sprite.blink .lids { visibility: visible; }
 @keyframes breathe { 50% { transform: scaleY(1.006); } }
 
 .clock { position: absolute; top: 1rem; right: 1rem; width: 3.4rem; aspect-ratio: 1; border-radius: 50%; border: 4px solid var(--brass); background: var(--paper); }

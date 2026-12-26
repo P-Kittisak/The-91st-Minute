@@ -18,7 +18,9 @@ const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export class Game {
   private readonly bg = h('div', { className: 'bg' });
-  private readonly sprite = h('img', { className: 'sprite', alt: '' });
+  private readonly sprite = h('img', { alt: '' });
+  private readonly lids = h('img', { className: 'lids', alt: '' });
+  private readonly actor = h('div', { className: 'sprite' }, this.sprite, this.lids);
   private readonly box = h('button', { className: 'box', type: 'button' });
   private readonly layer = h('div', { className: 'layer' });
   private readonly clock = h('button', { className: 'clock', type: 'button', ariaLabel: 'มองนาฬิกา' }, h('i'));
@@ -27,7 +29,7 @@ export class Game {
   private readonly skipButton = this.tool('ข้าม', 'S', () => this.setSkip(!this.skip));
   private readonly tools = h('nav', { className: 'tools', ariaLabel: 'เครื่องมือ' },
     this.tool('เมนู', 'Esc', () => this.menu()), this.tool('ประวัติ', 'L', () => logDialog(this.log)), this.autoButton, this.skipButton);
-  private readonly root = h('main', { className: 'game' }, this.bg, this.sprite, this.clock, this.toast, this.box, this.layer, this.tools);
+  private readonly root = h('main', { className: 'game' }, this.bg, this.actor, this.clock, this.toast, this.box, this.layer, this.tools);
   private readonly runner: Runner;
   private readonly seen = loadSet('seen');
   private readonly log: LogLine[] = [];
@@ -58,7 +60,19 @@ export class Game {
     this.clock.addEventListener('click', () => this.notice());
     this.root.addEventListener('click', (e) => { if (this.root.classList.contains('bare')) { e.stopPropagation(); this.root.classList.remove('bare'); } }, { capture: true });
     document.addEventListener('keydown', (e) => this.key(e), { signal });
+    if (!calm()) this.blink();
     void this.show();
+  }
+
+  /** Blinks at uneven intervals, now and then twice in a row, like people do. */
+  private blink(): void {
+    const close = () => { this.actor.classList.add('blink'); setTimeout(() => this.actor.classList.remove('blink'), 120); };
+    const timer = window.setTimeout(() => {
+      close();
+      if (Math.random() < 0.2) setTimeout(close, 260);
+      this.blink();
+    }, 2200 + Math.random() * 3800);
+    this.listeners.signal.addEventListener('abort', () => clearTimeout(timer), { once: true });
   }
 
   private tool(label: string, key: string, act: () => void): HTMLButtonElement {
@@ -174,8 +188,8 @@ export class Game {
     if (step.music) sound.music(step.music);
     if (step.show !== undefined) {
       if (step.show && step.show.who !== this.look.show?.who && !quiet) sound.play('enter');
-      this.sprite.classList.toggle('on', !!step.show);
-      if (step.show) { this.sprite.src = art(spriteFile(step.show.who, step.show.outfit, step.show.face)); this.sprite.alt = NAMES[step.show.who]; }
+      this.actor.classList.toggle('on', !!step.show);
+      if (step.show) { this.sprite.src = art(spriteFile(step.show.who, step.show.outfit, step.show.face)); this.sprite.alt = NAMES[step.show.who]; this.lids.src = art(`lids-${step.show.who}.webp`); }
     }
     const { bg, show, music, cg } = step as Stage;
     this.look = { ...this.look, ...(bg && { bg }), ...(music && { music }), ...(show !== undefined && { show }), ...(cg !== undefined && { cg }) };
