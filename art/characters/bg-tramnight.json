@@ -1,0 +1,8 @@
+{
+  "width": 1344,
+  "height": 768,
+  "positive": "masterpiece, best quality, newest, highres, safe, scenery, no humans, background, night. Interior of a vintage blue tram at night, warm yellow ceiling lamps glowing, wooden seats, hanging hand straps, dark windows showing a black sea with moonlight and distant harbor lights, soft lamp reflections on the floor and glass. Scenic television anime background painting, hand-painted look, soft detailed brushwork, clear perspective, eye level view, empty open space in the center foreground, no people.",
+  "negative": "worst quality, low quality, blurry, jpeg artifacts, people, person, 1girl, 1boy, animal, text, letters, signboard text, logo, watermark, signature, 3d render, photo, distorted perspective, daytime, daylight, blue sky, sunlight, bright windows",
+  "init": "reference/tram-day.png",
+  "denoise": 0.72
+}
