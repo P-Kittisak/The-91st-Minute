@@ -10,8 +10,8 @@ const PEOPLE: { id: Heroine; name: string; line: string }[] = [
   { id: 'mina', name: 'มีนา', line: 'ครูสอนว่ายน้ำที่ไม่เคยลงน้ำ' },
 ];
 const SOON = [
-  { name: 'ขวัญข้าว', line: 'เธอจดทุกอย่าง ยกเว้นเรื่องตัวเอง' },
-  { name: 'เจน', line: 'คนตั้งกฎ ย่อมมีเหตุผลที่ต้องตั้ง' },
+  { id: 'khwankhao', name: 'ขวัญข้าว', line: 'เธอจดทุกอย่าง ยกเว้นเรื่องตัวเอง' },
+  { id: 'jane', name: 'เจน', line: 'คนตั้งกฎ ย่อมมีเหตุผลที่ต้องตั้ง' },
 ];
 const FOLDERS: { id: Tone; name: string; genre: string; line: string }[] = [
   { id: 'pink', name: 'แฟ้มชมพู', genre: 'โรแมนติกคอมเมดี้', line: 'แผนเดตจะพังทุกข้อ และนั่นอาจเป็นข้อดี' },
@@ -28,7 +28,7 @@ export function routePicker(done: (heroine: Heroine, tone: Tone) => void): HTMLE
     host.replaceChildren(h('h2', {}, 'เลือกคนที่จะทำงานด้วย'), h('div', { className: 'people' },
       ...PEOPLE.map((p) => h('button', { type: 'button', className: `person ${p.id}`, onclick: () => { sound.play('pick'); folders(p.id); } },
         h('img', { src: art(spriteFile(p.id, 'work', 'smile')), alt: '' }), h('b', {}, p.name), h('span', {}, p.line))),
-      ...SOON.map((p) => h('div', { className: 'person soon' }, h('i', { ariaHidden: 'true' }), h('b', {}, p.name), h('span', {}, p.line), h('small', {}, 'Coming soon')))));
+      ...SOON.map((p) => h('div', { className: 'person soon' }, h('img', { src: art(`soon/${p.id}.webp`), alt: '' }), h('b', {}, p.name), h('span', {}, p.line), h('small', {}, 'Coming soon')))));
     host.querySelector('button')?.focus({ preventScroll: true });
   };
   const folders = (who: Heroine) => {

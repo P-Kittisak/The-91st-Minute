@@ -63,6 +63,62 @@
   "outfits": {
     "work": {
       "image": "output/rin-work/neutral.png"
+    },
+    "date": {
+      "image": "output/rin-outfits/date-3.png"
+    },
+    "festival": {
+      "image": "output/rin-outfits/festival-1.png"
     }
-  }
+  },
+  "head": [
+    [
+      230,
+      0
+    ],
+    [
+      650,
+      0
+    ],
+    [
+      650,
+      395
+    ],
+    [
+      585,
+      398
+    ],
+    [
+      545,
+      372
+    ],
+    [
+      520,
+      350
+    ],
+    [
+      500,
+      372
+    ],
+    [
+      440,
+      392
+    ],
+    [
+      410,
+      378
+    ],
+    [
+      385,
+      405
+    ],
+    [
+      350,
+      412
+    ],
+    [
+      230,
+      400
+    ]
+  ]
 }

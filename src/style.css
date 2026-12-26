@@ -174,7 +174,7 @@ button:focus-visible { outline: 3px solid var(--brass); outline-offset: 2px; }
 .person b { font-size: 1.3rem; border-radius: 4px 4px 0 0; padding-top: .45rem; }
 .person span { padding-bottom: .5rem; }
 .person.soon { background: #ccd3de; }
-.person.soon i { position: absolute; left: 50%; top: 14%; width: 8.5rem; height: 130%; translate: -50%; background: #8d99ad; border-radius: 45% 45% 30% 30% / 22% 22% 10% 10%; }
+.person.soon img { height: 118%; top: 5%; filter: grayscale(.75) brightness(.82); }
 .person small { color: var(--accent); font-weight: 600; padding-bottom: .5rem; }
 .folders { display: grid; grid-template-columns: repeat(3, 1fr); gap: .8rem; margin-bottom: 1rem; }
 .folder { display: grid; gap: .3rem; align-content: end; min-height: 13rem; padding: 1.1rem; text-align: left; border: 0; border-radius: 4px 14px 6px 6px; color: #fff; }

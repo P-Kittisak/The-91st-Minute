@@ -4,8 +4,8 @@ const ALL: Face[] = ['neutral', 'smile', 'shy', 'sad', 'surprised', 'annoyed', '
 
 /** Which finished sprites exist in public/art/sprites, as who-outfit-face.webp. */
 export const SPRITES: Record<Heroine, Partial<Record<Outfit, Face[]>>> = {
-  rin: { work: ALL },
-  mina: { work: ALL },
+  rin: { work: ALL, date: ALL, festival: ALL },
+  mina: { work: ALL, date: ALL, festival: ALL },
 };
 
 /** The nearest picture to stand in while a face is not drawn yet. */
