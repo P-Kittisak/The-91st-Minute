@@ -3,7 +3,7 @@ import { sound } from './audio';
 import { readSave, type Save } from './engine/saves';
 import { story } from './story';
 import { dial } from './ui/dial';
-import { applyLook, confirmDialog, settingsDialog, slotsDialog } from './ui/dialogs';
+import { applyLook, confirmDialog, endingsDialog, settingsDialog, slotsDialog } from './ui/dialogs';
 import { h } from './ui/dom';
 import { Game } from './ui/game';
 
@@ -12,7 +12,7 @@ const app = document.querySelector<HTMLElement>('#app')!;
 function play(save?: Save): void {
   sound.unlock();
   sound.play('stamp');
-  new Game(app, (finished) => title(finished ? 'จบบทร่วมแล้ว เส้นทางของแต่ละคนกำลังมา' : undefined), save);
+  new Game(app, (finished) => title(finished ? 'ขอบคุณที่ใช้บริการ ยังมีแฟ้มอื่นรออยู่บนโต๊ะ' : undefined), save);
 }
 
 function title(note = 'เดตรับจ้างเก้าสิบนาที และหนึ่งนาทีที่ไม่มีใครจ้าง'): void {
@@ -26,6 +26,7 @@ function title(note = 'เดตรับจ้างเก้าสิบนา
     h('nav', { className: 'start' },
       ...(last ? [item('เล่นต่อ', () => play(last), true), item('เริ่มใหม่', fresh)] : [item('เริ่มงานวันแรก', fresh, true)]),
       item('โหลด', () => slotsDialog('load', (_slot, save) => { if (save) play(save); })),
+      item('ตอนจบ', endingsDialog),
       item('ตั้งค่า', settingsDialog)),
     h('small', {}, 'ภาพในเกมสร้างด้วย AI')));
 }

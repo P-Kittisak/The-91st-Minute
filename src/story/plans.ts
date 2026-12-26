@@ -4,6 +4,26 @@ export interface PlanCard { name: string; note: string; cost: number; minutes: n
 export interface Job { title: string; brief: string; budget: number; minutes: number; slots: { name: string; cards: PlanCard[] }[] }
 
 export const jobs: Record<string, Job> = {
+  'festival-rin': {
+    title: 'แผนคืนงานเรือกระดาษ', brief: 'วางให้ครบทุกข้อ ส่วนจะเป็นไปตามนี้ไหมเป็นอีกเรื่อง', budget: 900, minutes: 90,
+    slots: [
+      { name: 'ชุดเข้าคู่', cards: [
+        { name: 'ชุดผ้าทอสีคราม', note: 'เข้ากับนาฬิกาพกของเธอ', cost: 400, minutes: 20, effects: { role: 4, heart: 2 } },
+        { name: 'เสื้อยืดงานวัด', note: 'ถูกและลุยได้', cost: 160, minutes: 10, effects: { heart: 3 } },
+        { name: 'ชุดเต็มยศ', note: 'สวยมาก ขยับไม่ได้', cost: 650, minutes: 40, effects: { role: 7, pressure: 5 } },
+      ] },
+      { name: 'ก่อนขึ้นเวที', cards: [
+        { name: 'ซ้อมคำตอบรอบสุดท้าย', note: 'แม่นยำทุกวินาที', cost: 0, minutes: 30, effects: { role: 6, pressure: 3 } },
+        { name: 'กินขนมไข่', note: 'ซื้อสองถุง เผื่อพ่อเธอด้วย', cost: 80, minutes: 20, effects: { heart: 5 } },
+        { name: 'เดินดูเรือของคนอื่น', note: 'สืบราชการลับ', cost: 0, minutes: 20, effects: { heart: 3, role: 2 } },
+      ] },
+      { name: 'กระดาษทำเรือ', cards: [
+        { name: 'ใบเสร็จเก่า', note: 'มีเหลือเยอะ จมไวแน่', cost: 0, minutes: 20, effects: { heart: 5 } },
+        { name: 'กระดาษไขอย่างดี', note: 'กันน้ำ ตามตำรา', cost: 120, minutes: 20, effects: { role: 4 } },
+        { name: 'ให้ช่างทำให้', note: 'สวย แต่ไม่ใช่ของเรา', cost: 300, minutes: 10, effects: { role: 5, pressure: 2 } },
+      ] },
+    ],
+  },
   'practice-mina': {
     title: 'ซ้อมเดต: มีนา', brief: 'ตลาดกลางคืนริมทะเล ไม่ให้เกินงบและเวลา', budget: 700, minutes: 90,
     slots: [

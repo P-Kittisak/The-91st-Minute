@@ -1,7 +1,7 @@
 {
   "engine": "anima",
   "master": "output/rin-work/neutral.png",
-  "output": "output/rin-work-fast",
+  "output": "output/rin-work-takes",
   "crop": [
     186,
     0,
@@ -10,42 +10,42 @@
   "face": [
     [
       352,
-      212
+      214
     ],
     [
       400,
-      200
+      204
     ],
     [
       440,
-      168
+      172
+    ],
+    [
+      488,
+      184
     ],
     [
       500,
-      178
-    ],
-    [
-      512,
       215
     ],
     [
-      512,
+      500,
       290
     ],
     [
-      490,
+      480,
       335
     ],
     [
       436,
-      368
+      366
     ],
     [
-      385,
-      338
+      388,
+      336
     ],
     [
-      352,
+      354,
       285
     ]
   ],
@@ -53,7 +53,7 @@
   "seed": 11,
   "denoise": 0.55,
   "character": "masterpiece, best quality, newest, safe, 1girl, solo, adult woman, close-up portrait, original character with light sky blue chin-length bob hair, side-swept bangs, two slim brass hair clips, large golden amber eyes, a single small mole under her left eye, white shirt collar, navy apron straps, thin clean lineart, soft two-tone cel shading, plain light grey background.",
-  "negative": "worst quality, low quality, blurry, artist name, text, watermark, multiple moles, hair ribbon, hairband, child, nsfw, 3d, realistic, thick lips, lipstick, sweatdrop, tears",
+  "negative": "worst quality, low quality, blurry, artist name, text, watermark, multiple moles, hair ribbon, hairband, child, nsfw, 3d, realistic, thick lips, lipstick, sweatdrop, tears, red eyeliner, red mark, large nose shadow, dark nose, forehead mark, bindi",
   "expressions": {
     "smile": "Gentle happy closed-mouth smile, soft light blush, eyes open looking at viewer.",
     "shy": {
@@ -73,13 +73,19 @@
       "avoid": "smile, shouting"
     },
     "laugh": {
-      "prompt": "Laughing softly, eyes closed in happy arcs, open smiling mouth, light blush.",
+      "prompt": "Laughing softly with both eyes closed in happy upward arcs, open smiling mouth, light blush.",
       "avoid": "sad, open eyes",
       "denoise": 0.62
     },
     "serious": {
       "prompt": "Serious and focused, level eyebrows slightly lowered, steady gaze at viewer, firm closed mouth.",
       "avoid": "smile, blush"
+    },
+    "blink": {
+      "prompt": "Calm neutral face with both eyes gently closed, relaxed eyebrows, small closed mouth.",
+      "avoid": "open eyes, smile",
+      "denoise": 0.6
     }
-  }
+  },
+  "takes": 3
 }

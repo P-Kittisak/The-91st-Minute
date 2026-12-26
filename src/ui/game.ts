@@ -1,13 +1,13 @@
 import { sound } from '../audio';
 import { Runner } from '../engine/runner';
-import { loadSeen, storeSeen, writeSave, type Look, type Save } from '../engine/saves';
+import { loadSet, readFork, storeSet, writeFork, writeSave, type Look, type Save } from '../engine/saves';
 import { settings } from '../engine/settings';
 import { applyEffects, meets } from '../engine/state';
 import type { Chat, Choice, Heroine, Option, Receipt, Say, Stage } from '../engine/types';
 import { story } from '../story';
 import { spriteFile } from '../story/art';
 import { jobs, type PlanCard } from '../story/plans';
-import { confirmDialog, dialogOpen, logDialog, NAMES, openDialog, settingsDialog, slotsDialog, type LogLine } from './dialogs';
+import { confirmDialog, dialogOpen, endingsDialog, logDialog, NAMES, openDialog, settingsDialog, slotsDialog, type LogLine } from './dialogs';
 import { h, wait } from './dom';
 import { drawReceipt } from './receipt';
 import { anyRoute, routePicker } from './route-picker';
@@ -29,7 +29,7 @@ export class Game {
     this.tool('เมนู', 'Esc', () => this.menu()), this.tool('ประวัติ', 'L', () => logDialog(this.log)), this.autoButton, this.skipButton);
   private readonly root = h('main', { className: 'game' }, this.bg, this.sprite, this.clock, this.toast, this.box, this.layer, this.tools);
   private readonly runner: Runner;
-  private readonly seen = loadSeen();
+  private readonly seen = loadSet('seen');
   private readonly log: LogLine[] = [];
   private readonly listeners = new AbortController();
   private look: Look = {};
@@ -198,9 +198,10 @@ export class Game {
       case 'receipt': return this.receipt(step);
       case 'pickRoute':
         if (!anyRoute()) return this.leave(() => this.onExit(true));
+        writeFork(this.snapshot());
         this.layer.replaceChildren(routePicker((who, tone) => { this.runner.startRoute(who, tone); void this.show(); }));
         return;
-      default: return this.leave(() => this.onExit(true));
+      default: return this.ending(step.id);
     }
   }
 
@@ -216,7 +217,7 @@ export class Game {
     const id = `${this.runner.state.scene}#${this.runner.state.step}`;
     this.wasSeen = this.seen.has(id);
     this.seen.add(id);
-    storeSeen(this.seen);
+    storeSet('seen', this.seen);
     if (this.skip && !this.wasSeen) this.setSkip(false);
     if (!dialogOpen()) this.box.focus({ preventScroll: true });
     if (step.voice === 'true' && !this.skip) {
@@ -358,6 +359,26 @@ export class Game {
     });
     this.layer.replaceChildren(h('section', { className: 'plan' }, h('div', { className: 'scroll' }, h('h2', {}, job.title), h('p', {}, job.brief), ...slots), h('footer', {}, sum, go)));
     refresh();
+  }
+
+  private ending(id: string): void {
+    const end = story.endings.find((e) => e.id === id);
+    if (!end) throw new Error(`Unknown ending: ${id}`);
+    const found = loadSet('endings');
+    const isNew = !found.has(id);
+    found.add(id);
+    storeSet('endings', found);
+    this.stage({ show: null }, true);
+    sound.play(end.good ? 'slip' : 'door');
+    const fork = readFork(story);
+    const again = h('button', { type: 'button', className: 'stamp', onclick: () => {
+      if (fork) this.leave(() => new Game(this.root.parentElement!, this.onExit, fork)); else this.leave(() => this.onExit(true));
+    } }, fork ? 'เปิดแฟ้มอื่น' : 'กลับหน้าแรก');
+    this.layer.replaceChildren(h('section', { className: `finale ${end.good ? 'good' : ''}` },
+      h('small', {}, isNew ? 'ตอนจบใหม่' : 'ตอนจบ'), h('h2', {}, end.title), h('p', {}, end.summary),
+      h('footer', {}, again, h('button', { type: 'button', className: 'plain', onclick: endingsDialog }, 'ดูตอนจบทั้งหมด'),
+        ...(fork ? [h('button', { type: 'button', className: 'plain', onclick: () => this.leave(() => this.onExit(true)) }, 'กลับหน้าแรก')] : []))));
+    again.focus({ preventScroll: true });
   }
 
   private receipt(step: Receipt): void {

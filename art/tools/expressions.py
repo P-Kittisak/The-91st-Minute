@@ -128,23 +128,27 @@ def main():
     mask = mask.filter(ImageFilter.GaussianBlur(cfg.get("feather", 4)))
     outside = np.asarray(mask) == 0
 
-    for key in sys.argv[2:] or cfg["expressions"]:
+    # Several takes per expression are saved as <name>-1, <name>-2 ... to choose from.
+    takes = cfg.get("takes", 1)
+    jobs = [(k, t) for k in (sys.argv[2:] or cfg["expressions"]) for t in range(takes)]
+    for key, take in jobs:
         started = time.time()
+        label = f"{key}-{take + 1}" if takes > 1 else key
         what = cfg["expressions"][key]
         if fast:
             what = what if isinstance(what, dict) else {"prompt": what}
             graph = redraw(name, f'{cfg["character"]} {what["prompt"]}', cfg["negative"] + ", " + what.get("avoid", ""),
-                           what.get("seed", cfg.get("seed", 1)), what.get("denoise", cfg.get("denoise", 0.55)))
+                           what.get("seed", cfg.get("seed", 1)) + take * 100, what.get("denoise", cfg.get("denoise", 0.55)))
         else:
             graph = workflow(name, what + KEEP, cfg.get("seed", 1))
         edited = run(graph)
         edited = edited.resize(crop.size, Image.LANCZOS)
-        edited.save(out / f"{key}-raw.png")
+        edited.save(out / f"{label}-raw.png")
         drift = np.abs(np.asarray(edited, np.float32) - np.asarray(crop, np.float32)).mean(-1)[outside].mean()
         result = master.copy()
         result.paste(Image.composite(edited, crop, mask), (x, y))
-        result.save(out / f"{key}.png")
-        print(f"{key}: {time.time() - started:.1f} s, drift outside the face {drift:.2f}/255", flush=True)
+        result.save(out / f"{label}.png")
+        print(f"{label}: {time.time() - started:.1f} s, drift outside the face {drift:.2f}/255", flush=True)
 
 
 if __name__ == "__main__":

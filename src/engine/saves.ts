@@ -32,10 +32,22 @@ export function writeSave(slot: Slot, save: Save): boolean {
   try { localStorage.setItem(key(slot), JSON.stringify(save)); return true; } catch { return false; }
 }
 
-const SEEN = 'minute91.seen';
-export function loadSeen(): Set<string> {
-  try { return new Set(JSON.parse(localStorage.getItem(SEEN) ?? '[]') as string[]); } catch { return new Set(); }
+/** Where the story splits, kept so another folder can be opened without replaying the start. */
+const FORK = 'minute91.fork';
+export function readFork(story: Story): Save | null {
+  try { return parseSave(localStorage.getItem(FORK), story); } catch { return null; }
 }
-export function storeSeen(seen: Set<string>): void {
-  try { localStorage.setItem(SEEN, JSON.stringify([...seen])); } catch { /* skipping simply stays off */ }
+export function writeFork(save: Save): void {
+  try { localStorage.setItem(FORK, JSON.stringify(save)); } catch { /* the player can still use a normal save */ }
+}
+
+type Shelf = 'seen' | 'endings';
+export function loadSet(name: Shelf): Set<string> {
+  try {
+    const list: unknown = JSON.parse(localStorage.getItem(`minute91.${name}`) ?? '[]');
+    return new Set(Array.isArray(list) ? list : []);
+  } catch { return new Set(); }
+}
+export function storeSet(name: Shelf, set: Set<string>): void {
+  try { localStorage.setItem(`minute91.${name}`, JSON.stringify([...set])); } catch { /* kept for this visit only */ }
 }

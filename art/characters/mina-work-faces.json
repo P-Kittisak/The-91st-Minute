@@ -1,0 +1,92 @@
+{
+  "engine": "anima",
+  "master": "output/mina-v2/mina-v2-260101.png",
+  "output": "output/mina-work-takes",
+  "crop": [
+    210,
+    60,
+    512
+  ],
+  "face": [
+    [
+      372,
+      290
+    ],
+    [
+      410,
+      272
+    ],
+    [
+      450,
+      280
+    ],
+    [
+      515,
+      268
+    ],
+    [
+      528,
+      295
+    ],
+    [
+      526,
+      345
+    ],
+    [
+      503,
+      390
+    ],
+    [
+      465,
+      416
+    ],
+    [
+      425,
+      402
+    ],
+    [
+      384,
+      358
+    ]
+  ],
+  "feather": 4,
+  "seed": 11,
+  "denoise": 0.55,
+  "character": "masterpiece, best quality, newest, safe, 1girl, solo, adult woman, close-up portrait, original character with warm coral orange hair in a high messy ponytail with a teal elastic, short choppy bangs, tanned skin, large teal eyes, coral and white track jacket collar, thin clean lineart, soft two-tone cel shading, plain light grey background.",
+  "negative": "worst quality, low quality, blurry, artist name, text, watermark, mole, hair ribbon, hairband, child, nsfw, 3d, realistic, thick lips, lipstick, sweatdrop, tears, red eyeliner, red mark, large nose shadow, dark nose, forehead mark, bindi",
+  "expressions": {
+    "neutral": "Relaxed neutral expression, small closed mouth, eyes open looking at viewer.",
+    "smile": "Gentle happy closed-mouth smile, soft light blush, eyes open looking at viewer.",
+    "shy": {
+      "prompt": "Shy and flustered, light pink blush on her cheeks, eyebrows raised together, small wavy closed mouth, eyes looking away to the side.",
+      "avoid": "angry, red face, heavy blush"
+    },
+    "sad": {
+      "prompt": "Quiet sadness, inner eyebrows raised, lowered eyelids, eyes looking down, small downturned closed mouth.",
+      "avoid": "crying, teardrop, smile"
+    },
+    "surprised": {
+      "prompt": "Surprised, eyes wide open, raised eyebrows, small round open mouth.",
+      "avoid": "smile, screaming"
+    },
+    "annoyed": {
+      "prompt": "Mildly annoyed, slightly furrowed eyebrows, half-lidded flat stare, small pouting closed mouth.",
+      "avoid": "smile, shouting"
+    },
+    "laugh": {
+      "prompt": "Laughing softly with both eyes closed in happy upward arcs, open smiling mouth, light blush.",
+      "avoid": "sad, open eyes",
+      "denoise": 0.62
+    },
+    "serious": {
+      "prompt": "Serious and focused, level eyebrows slightly lowered, steady gaze at viewer, firm closed mouth.",
+      "avoid": "smile, blush"
+    },
+    "blink": {
+      "prompt": "Calm neutral face with both eyes gently closed, relaxed eyebrows, small closed mouth.",
+      "avoid": "open eyes, smile",
+      "denoise": 0.6
+    }
+  },
+  "takes": 2
+}

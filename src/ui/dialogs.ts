@@ -1,5 +1,5 @@
 import { sound } from '../audio';
-import { readSave, SLOTS, type Save, type Slot } from '../engine/saves';
+import { loadSet, readSave, SLOTS, type Save, type Slot } from '../engine/saves';
 import { changeSettings, DEFAULTS, settings, type Settings } from '../engine/settings';
 import type { Say } from '../engine/types';
 import { story } from '../story';
@@ -110,6 +110,18 @@ export function slotsDialog(mode: 'save' | 'load', pick: (slot: Slot, existing: 
     const name = slot === 'auto' ? 'อัตโนมัติ' : `ช่อง ${slot}`;
     return h('button', { type: 'button', className: 'slot', disabled: mode === 'load' && !save, onclick: () => { close(); pick(slot, save); } },
       h('b', {}, name), h('span', {}, save ? save.title : 'ว่าง'), h('small', {}, save ? `${when(save.savedAt)} · ${save.line}` : ''));
+  }))], 'wide');
+}
+
+const TONES = { pink: 'แฟ้มชมพู', blue: 'แฟ้มน้ำเงิน', black: 'แฟ้มดำ' } as const;
+
+export function endingsDialog(): void {
+  const found = loadSet('endings');
+  const count = story.endings.filter((e) => found.has(e.id)).length;
+  openDialog(`ตอนจบที่พบ ${count} / ${story.endings.length}`, () => [h('div', { className: 'slots' }, ...story.endings.map((e) => {
+    const got = found.has(e.id);
+    return h('div', { className: `slot ending ${e.tone} ${got ? 'got' : ''}` }, h('b', {}, got ? e.title : 'ยังไม่พบ'),
+      h('span', {}, `${NAMES[e.heroine]} · ${TONES[e.tone]}`), h('small', {}, got ? e.summary : ''));
   }))], 'wide');
 }
 

@@ -78,7 +78,7 @@ button:focus-visible { outline: 3px solid var(--brass); outline-offset: 2px; }
   .plan .scroll { padding: 1rem 1rem .5rem; }
   .plan footer { padding: .7rem 1rem; }
 }
-@media (prefers-reduced-motion: reduce) { .sprite, .text.true span, .slip { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .sprite, .text.true span, .slip, .finale { animation: none; } }
 
 .title { position: relative; overflow: hidden; }
 .title > :not(.cover, .dial) { position: relative; }
@@ -152,6 +152,17 @@ button:focus-visible { outline: 3px solid var(--brass); outline-offset: 2px; }
 .history b { display: block; color: var(--accent); font-size: .95rem; }
 .history .true { font-style: italic; }
 .still .text.true span { animation: none; }
+
+.finale { width: min(36rem, 100%); padding: 2rem 2.2rem; background: var(--paper); border-radius: 6px; animation: print .9s cubic-bezier(.2, .8, .3, 1); }
+.finale h2 { margin: .2rem 0 .4rem; font-size: clamp(1.9rem, 5vw, 2.8rem); line-height: 1.3; }
+.finale p { margin: 0; font-size: 1.15rem; }
+.finale small { color: var(--accent); font-weight: 600; }
+.finale.good { box-shadow: 0 0 0 3px var(--brass), 0 12px 50px #0b152a88; }
+.finale footer { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.4rem; }
+.ending { min-height: 5.2rem; color: #6b7589; background: none; }
+.ending.got { color: var(--ink); background: #fff; }
+.ending.got.pink b { color: #a93a63; } .ending.got.blue b { color: #2a5fb0; }
+.ending small { white-space: normal; }
 
 .picker { width: min(66rem, 100%); max-height: calc(100dvh - 5.5rem); margin-top: 3rem; overflow-y: auto; padding: 1.2rem 1.5rem 1.5rem; background: var(--paper); border-radius: 6px; }
 .picker h2 { margin: 0 0 .9rem; }
