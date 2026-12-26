@@ -88,3 +88,4 @@
 - นวล 6 ตอนจบเล่นถึงจริงในเบราว์เซอร์แล้ว / ฉากรถรางเป็นกลางวันแต่เรื่องนวลเกิดตอนดึก จึงวาด `bg-tramnight` seed 960-962 (วาดทับจากภาพกลางวัน) แล้วต้องใช้แทน `tram` ในบทนวล และเพิ่มใน AMBIENCE
 - **ขวัญข้าวและเจนเข้าเกมแล้ว** ชุด khwankhao date-3 festival-1 / jane date-1 festival-3 สไปรต์ครบ 5 คน x 3 ชุด x 8 สีหน้า = 120 ภาพ เหลือเฟส 7: ภาพพิเศษ 9 ภาพ และฉาก tramnight แล้วเล่นตรวจรอบสุดท้าย
 - เพิ่มเสียง `tramnight` โหลดสีหน้าล่วงหน้า และ README แล้ว เหลือ: คัดภาพพิเศษ 9 ภาพ (seed 950-952) ใส่ `cg` ที่ฉาก hp/hb/hk/jp/jb/jk/np/nb/nk-love และ PICTURES, คัด bg-tramnight แล้วเปลี่ยน `tram` เป็น `tramnight` ใน nuan.ts, ตรวจรอบสุดท้าย
+- ภาพพิเศษเข้าเกมเพิ่ม 5 ภาพ (jane x3, khwankhao-black, nuan-pink) รวม 11 จาก 15 / วาดใหม่ seed 970-973: khwankhao-pink, khwankhao-blue (หน้าม้าหาย), nuan-blue, nuan-black (สีผมเพี้ยน)

@@ -267,7 +267,7 @@ const black: Scene[] = [
     { kind: 'branch', when: [{ if: { has: ['hk-said'], heartMin: 60, pressureMax: 39 }, goto: 'hk-love' }], otherwise: 'hk-part' },
   ] },
   { id: 'hk-love', title: 'นาทีที่เก้าสิบเอ็ด', day: 21, steps: [
-    { kind: 'stage', music: 'minute91' },
+    { kind: 'stage', music: 'minute91', cg: 'khwankhao-black' },
     say('เธอเขียนช้าๆ บรรทัดแรก "ยังเหงาอยู่บ้าง" บรรทัดที่สอง "แต่ตอนนี้มีคนรู้แล้ว"'),
     khaoTrue('ฉันวิจัยเรื่องนี้มาสามปี เพราะอยากเจอเขา แล้วเขาก็นั่งอยู่ในเก้าอี้ฉันมาตลอด', 'neutral'),
     you('ยินดีที่ได้รู้จักครับ หมายเลขเจ็ด'),

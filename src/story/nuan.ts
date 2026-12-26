@@ -86,7 +86,7 @@ const pink: Scene[] = [
     { kind: 'branch', when: [{ if: { has: ['np-said'], heartMin: 60, pressureMax: 39 }, goto: 'np-love' }], otherwise: 'np-part' },
   ] },
   { id: 'np-love', title: 'นาทีที่เก้าสิบเอ็ด', day: 21, steps: [
-    { kind: 'stage', music: 'minute91' },
+    { kind: 'stage', music: 'minute91', cg: 'nuan-pink' },
     nuanTrue('ครั้งแรกก็ซ่อมเสร็จตั้งแต่ตีสองค่ะ', 'shy'),
     you('ผมได้ยินเสียงมอเตอร์ติดอยู่'),
     nuanTrue('แล้วทำไมไม่บอก', 'surprised'),

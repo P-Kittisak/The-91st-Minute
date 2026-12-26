@@ -85,7 +85,7 @@ const pink: Scene[] = [
     { kind: 'branch', when: [{ if: { has: ['jp-said'], heartMin: 60, pressureMax: 39 }, goto: 'jp-love' }], otherwise: 'jp-part' },
   ] },
   { id: 'jp-love', title: 'นาทีที่เก้าสิบเอ็ด', day: 14, steps: [
-    { kind: 'stage', music: 'minute91' },
+    { kind: 'stage', music: 'minute91', cg: 'jane-pink' },
     janeTrue('มีกฎอยู่ข้อหนึ่งนะ ฉันเป็นคนพิมพ์เอง ฟอนต์ใหญ่มาก', 'shy'),
     you('ผมเห็นครับ อยู่ข้างเครื่องถ่ายเอกสาร'),
     janeTrue('มันเขียนว่าห้ามพนักงานรักกันเอง ...ไม่ได้เขียนเรื่องเจ้าของไว้ ฉันเพิ่งรู้ตัวว่าร่างเอกสารไม่รัดกุม', 'laugh'),
@@ -175,7 +175,7 @@ const blue: Scene[] = [
     { kind: 'branch', when: [{ if: { has: ['jb-said'], heartMin: 60, pressureMax: 39 }, goto: 'jb-love' }], otherwise: 'jb-part' },
   ] },
   { id: 'jb-love', title: 'นาทีที่เก้าสิบเอ็ด', day: 26, steps: [
-    { kind: 'stage', music: 'minute91' },
+    { kind: 'stage', music: 'minute91', cg: 'jane-blue' },
     say('ไขควงหยุดหมุน เธอมองลงมาจากบันไดขั้นที่สาม หน้าแดงเท่ากับไฟเครื่องถ่ายเอกสาร'),
     janeTrue('พูดแบบนั้นกับคนที่ยืนอยู่บนที่สูง มันอันตรายนะคะ', 'shy'),
     you('ผมจับบันไดอยู่ครับ'),
@@ -269,7 +269,7 @@ const black: Scene[] = [
     { kind: 'branch', when: [{ if: { has: ['jk-said'], heartMin: 60, pressureMax: 39 }, goto: 'jk-love' }], otherwise: 'jk-part' },
   ] },
   { id: 'jk-love', title: 'นาทีที่เก้าสิบเอ็ด', day: 27, steps: [
-    { kind: 'stage', music: 'minute91' },
+    { kind: 'stage', music: 'minute91', cg: 'jane-black' },
     say('คุณลากเก้าอี้มานั่งข้างโต๊ะเธอ ไม่ได้พูดอะไร เธอปะกระดาษต่อจนเสร็จ แล้วก็ยังไม่ลุก'),
     janeTrue('ฉันเปิดบริษัทนี้เพราะบ่ายวันนั้นค่ะ ฉันเพิ่งนึกออก ฉันอยากขายการนั่งข้างๆ ไม่ใช่การแสดง', 'neutral'),
     you('แล้วตอนนี้ขายไหมครับ'),

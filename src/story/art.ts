@@ -35,4 +35,9 @@ export const PICTURES: Picture[] = [
   { id: 'mina-pink', title: 'ดาดฟ้ากับถ้วยขวัญใจคนดู' },
   { id: 'mina-blue', title: 'ลึกแค่ข้อเท้า' },
   { id: 'mina-black', title: 'หลังเจ็ดวินาทีสุดท้าย' },
+  { id: 'khwankhao-black', title: 'กาแฟกับหมายเลขเจ็ด' },
+  { id: 'jane-pink', title: 'ใบลาที่ต้องมีคนเซ็น' },
+  { id: 'jane-blue', title: 'แก้กฎด้วยดินสอ' },
+  { id: 'jane-black', title: 'ใบเสร็จที่ปะด้วยเทปใส' },
+  { id: 'nuan-pink', title: 'รถไม่ได้เสียแล้ว' },
 ];
