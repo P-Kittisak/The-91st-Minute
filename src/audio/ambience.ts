@@ -32,6 +32,7 @@ export const AMBIENCE: Record<string, Ambience> = {
   pool: { beds: [{ filter: 'bandpass', freq: 850, q: 0.7, gain: 0.035, swell: { every: 5, depth: 0.5 } }], events: [{ every: 2.6, play: lap }, { every: 3.8, play: drip }, { every: 8, play: chirp }] },
   beach: { beds: [{ ...sea, gain: 0.22 }], events: [{ every: 14, play: gull }] },
   tram: { beds: [{ freq: 130, gain: 0.3 }], events: [{ every: 1.4, steady: true, play: rail }, { every: 26, play: tramBell }] },
+  tramnight: { beds: [{ freq: 115, gain: 0.24 }, farSea], events: [{ every: 1.9, steady: true, play: rail }, { every: 9, play: creak }, { every: 40, play: tramBell }] },
   rooftop: { beds: [farSea, { filter: 'bandpass', freq: 330, q: 1, gain: 0.05, swell: { every: 6, depth: 0.7 } }], events: [{ every: 1.7, play: cricket }] },
   pavilion: { beds: [{ filter: 'highpass', freq: 1500, gain: 0.045, swell: { every: 8, depth: 0.25 } }], events: [{ every: 0.7, play: drip }, { every: 15, play: chirp }] },
 };

@@ -3,9 +3,9 @@ import { Runner } from '../engine/runner';
 import { loadSet, readFork, storeSet, writeFork, writeSave, type Look, type Save } from '../engine/saves';
 import { settings } from '../engine/settings';
 import { applyEffects, meets } from '../engine/state';
-import type { Chat, Choice, Heroine, Option, Receipt, Say, Stage } from '../engine/types';
+import type { Chat, Choice, Heroine, Option, Outfit, Receipt, Say, Stage } from '../engine/types';
 import { story } from '../story';
-import { PICTURES, spriteFile } from '../story/art';
+import { PICTURES, SPRITES, spriteFile } from '../story/art';
 import { jobs, type PlanCard } from '../story/plans';
 import { confirmDialog, dialogOpen, endingsDialog, logDialog, NAMES, openDialog, settingsDialog, slotsDialog, type LogLine } from './dialogs';
 import { h, wait } from './dom';
@@ -45,6 +45,7 @@ export class Game {
   /** Changes whenever the screen moves on, so older waits know to stop. */
   private turn = 0;
   private finishTyping: (() => void) | null = null;
+  private readonly fetched = new Map<string, HTMLImageElement>();
 
   constructor(host: HTMLElement, private readonly onExit: (finished: boolean) => void, save?: Save) {
     host.replaceChildren(this.root);
@@ -181,6 +182,16 @@ export class Game {
     this.say_(GLANCE[this.look.show.who]);
   }
 
+  private preload(who: Heroine, outfit: Outfit): void {
+    for (const face of SPRITES[who][outfit] ?? []) {
+      const src = art(spriteFile(who, outfit, face));
+      if (this.fetched.has(src)) continue;
+      const img = new Image();
+      img.src = src;
+      this.fetched.set(src, img);
+    }
+  }
+
   private stage(step: Look, quiet = false): void {
     if (step.bg) {
       this.bg.style.backgroundImage = `url("${art(`bg/${step.bg}.webp`)}")`;
@@ -191,6 +202,7 @@ export class Game {
     if (step.show !== undefined) {
       if (step.show && step.show.who !== this.look.show?.who && !quiet) sound.play('enter');
       this.actor.classList.toggle('on', !!step.show);
+      if (step.show) this.preload(step.show.who, step.show.outfit);
       if (step.show) { this.sprite.src = art(spriteFile(step.show.who, step.show.outfit, step.show.face)); this.sprite.alt = NAMES[step.show.who]; this.lids.src = art(`lids-${step.show.who}.webp`); }
     }
     if (step.cg !== undefined) {
