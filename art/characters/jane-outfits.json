@@ -1,0 +1,72 @@
+{
+  "master": "output/jane/jane-280002.png",
+  "output": "output/jane-outfits",
+  "seed": 51,
+  "takes": 3,
+  "denoise": 0.94,
+  "head": [
+    [
+      230,
+      0
+    ],
+    [
+      660,
+      0
+    ],
+    [
+      660,
+      440
+    ],
+    [
+      560,
+      440
+    ],
+    [
+      525,
+      400
+    ],
+    [
+      512,
+      375
+    ],
+    [
+      462,
+      392
+    ],
+    [
+      415,
+      378
+    ],
+    [
+      405,
+      440
+    ],
+    [
+      400,
+      560
+    ],
+    [
+      385,
+      620
+    ],
+    [
+      330,
+      610
+    ],
+    [
+      290,
+      520
+    ],
+    [
+      250,
+      440
+    ]
+  ],
+  "character": "masterpiece, best quality, newest, highres, safe, 1girl, solo, adult woman, original character, a 28-year-old company founder with long wavy dark wine red hair parted at the side, slate grey eyes and pearl drop earrings.",
+  "scene": "She stands facing the viewer, relaxed natural pose. Cowboy shot, front view, looking at viewer. Very thin delicate lineart, soft two-tone cel shading, television anime key visual quality. Plain flat light grey background, simple background.",
+  "negative": "worst quality, low quality, blurry, jpeg artifacts, artist name, signature, watermark, text, logo, white outline, sticker, thick outline, swimsuit, bare midriff, bare shoulders, cleavage, tight clothes, short skirt, extra fingers, missing fingers, fused fingers, bad hands, extra arms, multiple girls, child, loli, nsfw, sensitive, school uniform, 3d, realistic, glasses",
+  "outfits": {
+    "date": "She wears a long camel wool coat open over a high-necked black knit dress reaching the ankles, with a thin leather belt. Her hands rest in the coat pockets.",
+    "festival": "She wears a modest long-sleeved deep wine red Thai silk blouse with a high collar, and a long charcoal wrap skirt with a thin gold border."
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "master": "output/nuan/nuan-290003.png",
+  "output": "output/nuan-outfits",
+  "seed": 51,
+  "takes": 3,
+  "denoise": 0.94,
+  "head": [
+    [
+      230,
+      0
+    ],
+    [
+      660,
+      0
+    ],
+    [
+      660,
+      330
+    ],
+    [
+      560,
+      370
+    ],
+    [
+      495,
+      375
+    ],
+    [
+      480,
+      362
+    ],
+    [
+      442,
+      400
+    ],
+    [
+      400,
+      365
+    ],
+    [
+      395,
+      372
+    ],
+    [
+      340,
+      378
+    ],
+    [
+      260,
+      330
+    ]
+  ],
+  "character": "masterpiece, best quality, newest, highres, safe, 1girl, solo, adult woman, original character, a 27-year-old night tram driver with very short tousled ash-lavender hair with a longer fringe falling to one side, deep violet eyes and a silver ear cuff.",
+  "scene": "She stands facing the viewer, relaxed natural pose. Cowboy shot, front view, looking at viewer. Very thin delicate lineart, soft two-tone cel shading, television anime key visual quality. Plain flat light grey background, simple background.",
+  "negative": "worst quality, low quality, blurry, jpeg artifacts, artist name, signature, watermark, text, logo, white outline, sticker, thick outline, swimsuit, bare midriff, bare shoulders, cleavage, tight clothes, short skirt, extra fingers, missing fingers, fused fingers, bad hands, extra arms, multiple girls, child, loli, nsfw, sensitive, school uniform, 3d, realistic, glasses, long hair",
+  "outfits": {
+    "date": "She wears an oversized plum bomber jacket over a plain light grey hooded sweatshirt and loose black trousers, one hand in her pocket.",
+    "festival": "She wears a modest long-sleeved violet Thai cotton shirt with a small stand collar and silver buttons, and loose dark fisherman trousers with a cloth sash."
+  }
+}

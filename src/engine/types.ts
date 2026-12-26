@@ -1,6 +1,6 @@
-export type Heroine = 'rin' | 'mina';
+export type Heroine = 'rin' | 'mina' | 'khwankhao' | 'jane' | 'nuan';
 export type Tone = 'pink' | 'blue' | 'black';
-export type Speaker = Heroine | 'jane' | 'you' | 'narrator' | 'client';
+export type Speaker = Heroine | 'you' | 'narrator' | 'client';
 export type Face = 'neutral' | 'smile' | 'shy' | 'sad' | 'surprised' | 'annoyed' | 'laugh' | 'serious';
 export type Outfit = 'work' | 'date' | 'festival';
 
@@ -60,7 +60,7 @@ export interface Choice {
 
 export interface Chat {
   kind: 'chat';
-  with: Heroine | 'jane';
+  with: Heroine;
   /** erased is typed and deleted on screen before text is sent. */
   messages: { from: 'them' | 'you'; text: string; erased?: string }[];
 }

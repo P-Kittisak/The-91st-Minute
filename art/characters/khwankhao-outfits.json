@@ -1,0 +1,80 @@
+{
+  "master": "output/khwankhao/khwankhao-270001.png",
+  "output": "output/khwankhao-outfits",
+  "seed": 51,
+  "takes": 3,
+  "denoise": 0.94,
+  "head": [
+    [
+      240,
+      0
+    ],
+    [
+      670,
+      0
+    ],
+    [
+      670,
+      470
+    ],
+    [
+      615,
+      470
+    ],
+    [
+      605,
+      600
+    ],
+    [
+      585,
+      645
+    ],
+    [
+      560,
+      640
+    ],
+    [
+      535,
+      560
+    ],
+    [
+      520,
+      440
+    ],
+    [
+      500,
+      415
+    ],
+    [
+      480,
+      405
+    ],
+    [
+      452,
+      440
+    ],
+    [
+      415,
+      420
+    ],
+    [
+      395,
+      440
+    ],
+    [
+      350,
+      445
+    ],
+    [
+      260,
+      420
+    ]
+  ],
+  "character": "masterpiece, best quality, newest, highres, safe, 1girl, solo, adult woman, original character, a 23-year-old graduate student with honey-wheat blonde hair in a loose low side braid over one shoulder, soft curtain bangs, thin round gold-rimmed glasses and warm hazel eyes.",
+  "scene": "She stands facing the viewer, relaxed natural pose. Cowboy shot, front view, looking at viewer. Very thin delicate lineart, soft two-tone cel shading, television anime key visual quality. Plain flat light grey background, simple background.",
+  "negative": "worst quality, low quality, blurry, jpeg artifacts, artist name, signature, watermark, text, logo, white outline, sticker, thick outline, swimsuit, bare midriff, bare shoulders, cleavage, tight clothes, short skirt, extra fingers, missing fingers, fused fingers, bad hands, extra arms, multiple girls, child, loli, nsfw, sensitive, school uniform, 3d, realistic, no glasses, sunglasses",
+  "outfits": {
+    "date": "She wears a soft cream knit sweater under a long olive green pinafore dress reaching below the knee, with a small canvas book bag on one shoulder.",
+    "festival": "She wears a modest long-sleeved sage green Thai cotton blouse with a round collar and wooden buttons, and a long brown wrap skirt with a simple woven border. She holds a small paper lantern."
+  }
+}

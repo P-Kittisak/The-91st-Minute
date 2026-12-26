@@ -64,6 +64,66 @@ export const jobs: Record<string, Job> = {
       ] },
     ],
   },
+  'lonely-khwankhao': {
+    title: 'การทดลองข้อสอง', brief: 'ทำคนเดียว โดยมีคุณอยู่ห่างสามโต๊ะ', budget: 500, minutes: 90,
+    slots: [
+      { name: 'กิจกรรม', cards: [
+        { name: 'ดูหนังเรื่องเศร้า', note: 'ที่นั่งคนละแถว', cost: 180, minutes: 40, effects: { heart: 3 } },
+        { name: 'คาราโอเกะห้องเล็ก', note: 'ห้องติดกัน ผนังบาง', cost: 200, minutes: 40, effects: { heart: 4, role: 1 } },
+        { name: 'นั่งในสวนเฉยๆ', note: 'ข้อมูลน้อยไปหน่อย', cost: 0, minutes: 30, effects: { heart: 2, role: 2 } },
+      ] },
+      { name: 'สัญญาณฉุกเฉิน', cards: [
+        { name: 'โบกมือ', note: 'ไม่ผิดระเบียบ', cost: 0, minutes: 10, effects: { heart: 5 } },
+        { name: 'ข้อความตัวเลข 1-10', note: 'เป็นวิทยาศาสตร์ดี', cost: 0, minutes: 10, effects: { role: 4 } },
+        { name: 'ไม่มีสัญญาณ', note: 'ผลจะแม่นที่สุด', cost: 0, minutes: 0, effects: { role: 2, pressure: 4 } },
+      ] },
+      { name: 'หลังทดลอง', cards: [
+        { name: 'ให้เธอเล่าก่อน', note: 'ยังไม่ต้องสรุป', cost: 0, minutes: 30, effects: { heart: 5 } },
+        { name: 'กรอกแบบฟอร์มทันที', note: 'ความจำยังสด', cost: 0, minutes: 20, effects: { role: 5 } },
+        { name: 'ถามว่ารู้สึกยังไงทุกห้านาที', note: 'ละเอียดเกินไป', cost: 0, minutes: 40, effects: { pressure: 8 } },
+      ] },
+    ],
+  },
+  'tape-khwankhao': {
+    title: 'บ่ายฟังเทป', brief: 'ฟังเสียงยายโดยไม่พูดทับ', budget: 300, minutes: 90,
+    slots: [
+      { name: 'ที่ฟัง', cards: [
+        { name: 'ครัวบ้านยาย', note: 'กระทะยังแขวนอยู่', cost: 0, minutes: 30, effects: { heart: 5 } },
+        { name: 'ห้องสมุด', note: 'ต้องใช้หูฟังคนละข้าง', cost: 0, minutes: 30, effects: { role: 3, heart: 2 } },
+        { name: 'สตูดิโออัดเสียง', note: 'เสียงชัดมาก บรรยากาศไม่มี', cost: 280, minutes: 30, effects: { role: 4, pressure: 3 } },
+      ] },
+      { name: 'ของกิน', cards: [
+        { name: 'ผัดผักบุ้งตามเสียงในเทป', note: 'ยายบอกสูตรไว้ม้วนห้า', cost: 80, minutes: 30, effects: { heart: 5 } },
+        { name: 'ขนมซื้อจากตลาด', note: 'ง่ายดี', cost: 100, minutes: 10, effects: { heart: 2 } },
+        { name: 'ไม่กินอะไร', note: 'กลัวเปื้อนเทป', cost: 0, minutes: 0, effects: { role: 3 } },
+      ] },
+      { name: 'ถ้าเธอร้องไห้', cards: [
+        { name: 'กดหยุดเทป แล้วรอ', note: 'ให้เธอเป็นคนกดต่อ', cost: 0, minutes: 20, effects: { heart: 5 } },
+        { name: 'เปลี่ยนไปม้วนตลกๆ', note: 'ม้วนสามยายด่าไก่', cost: 0, minutes: 20, effects: { heart: 4 } },
+        { name: 'ชวนคุยเรื่องวิทยานิพนธ์', note: 'เธอจะเก่งขึ้นมาทันที', cost: 0, minutes: 20, effects: { role: 5, pressure: 3 } },
+      ] },
+    ],
+  },
+  'archive-khwankhao': {
+    title: 'ตามหาหมายเลขเจ็ด', brief: 'ค้นโดยไม่ทำให้เจ้าของคำตอบอับอาย', budget: 300, minutes: 90,
+    slots: [
+      { name: 'แหล่งข้อมูล', cards: [
+        { name: 'กล่องโครงการนำร่อง', note: 'ฝุ่นหนามาก', cost: 0, minutes: 40, effects: { heart: 3, role: 1 } },
+        { name: 'ถามอาจารย์ที่ปรึกษา', note: 'ต้องนัดล่วงหน้า', cost: 0, minutes: 30, effects: { role: 4 } },
+        { name: 'ติดประกาศตามหา', note: 'ทุกคนจะเห็น', cost: 120, minutes: 20, effects: { pressure: 8 } },
+      ] },
+      { name: 'ระหว่างค้น', cards: [
+        { name: 'นับบันไดหอสมุดไปด้วยกัน', note: 'สี่สิบเอ็ดขั้น', cost: 0, minutes: 20, effects: { heart: 5 } },
+        { name: 'แบ่งกันคนละกล่อง', note: 'เร็วเป็นสองเท่า', cost: 0, minutes: 20, effects: { role: 4 } },
+        { name: 'ซื้อกาแฟมาฝาก', note: 'ร้านหน้าหอสมุด', cost: 120, minutes: 10, effects: { heart: 4 } },
+      ] },
+      { name: 'ถ้าเจอชื่อ', cards: [
+        { name: 'ให้ขวัญข้าวอ่านก่อน', note: 'เธอเริ่มเรื่องนี้', cost: 0, minutes: 20, effects: { heart: 5 } },
+        { name: 'ติดต่อเจ้าตัวทันที', note: 'ไม่รอช้า', cost: 0, minutes: 20, effects: { role: 3, pressure: 4 } },
+        { name: 'ปิดซองไว้ก่อน', note: 'คิดดีๆ แล้วค่อยเปิด', cost: 0, minutes: 10, effects: { heart: 3, role: 1 } },
+      ] },
+    ],
+  },
   'repair-rin': {
     title: 'คืนซ่อมเรือนที่ยี่สิบ', brief: 'เธอจ้างให้มานั่งอยู่ด้วย เตรียมอะไรไปบ้าง', budget: 400, minutes: 90,
     slots: [

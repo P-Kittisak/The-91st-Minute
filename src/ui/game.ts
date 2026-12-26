@@ -12,7 +12,8 @@ import { h, wait } from './dom';
 import { drawReceipt } from './receipt';
 import { anyRoute, routePicker } from './route-picker';
 
-const GLANCE: Record<Heroine, string> = { rin: 'มองนาฬิกาอยู่เหรอคะ ...ปกติคนที่มองคือฉัน', mina: 'เฮ้ ฉันอยู่ทางนี้ ไม่ได้อยู่ในนาฬิกา' };
+const GLANCE: Record<Heroine, string> = { rin: 'มองนาฬิกาอยู่เหรอคะ ...ปกติคนที่มองคือฉัน', mina: 'เฮ้ ฉันอยู่ทางนี้ ไม่ได้อยู่ในนาฬิกา',
+  khwankhao: 'คุณดูนาฬิกาครั้งที่สองแล้วค่ะ ...ฉันจดไว้', jane: 'เวลาเป็นเงินเป็นทอง แต่มองฉันไม่คิดเงิน', nuan: 'ไม่ต้องรีบ เที่ยวสุดท้ายรอคนเสมอ' };
 const art = (path: string) => `${import.meta.env.BASE_URL}art/${path}`;
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 

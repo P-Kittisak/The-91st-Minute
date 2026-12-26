@@ -6,6 +6,9 @@ const ALL: Face[] = ['neutral', 'smile', 'shy', 'sad', 'surprised', 'annoyed', '
 export const SPRITES: Record<Heroine, Partial<Record<Outfit, Face[]>>> = {
   rin: { work: ALL, date: ALL, festival: ALL },
   mina: { work: ALL, date: ALL, festival: ALL },
+  khwankhao: {},
+  jane: {},
+  nuan: {},
 };
 
 /** The nearest picture to stand in while a face is not drawn yet. */

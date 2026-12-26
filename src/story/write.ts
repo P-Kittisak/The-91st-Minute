@@ -12,7 +12,12 @@ export const rin = line('rin', 'role');
 export const rinTrue = line('rin', 'true');
 export const mina = line('mina', 'role');
 export const minaTrue = line('mina', 'true');
-export const jane = line('jane');
+export const jane = line('jane', 'role');
+export const janeTrue = line('jane', 'true');
+export const khao = line('khwankhao', 'role');
+export const khaoTrue = line('khwankhao', 'true');
+export const nuan = line('nuan', 'role');
+export const nuanTrue = line('nuan', 'true');
 
 export const at = (bg: string, music?: string): Stage => ({ kind: 'stage', bg, music, show: null, cg: null });
 export const enter = (who: Heroine, outfit: Outfit, face: Face = 'neutral'): Stage => ({ kind: 'stage', show: { who, outfit, face } });

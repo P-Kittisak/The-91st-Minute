@@ -1,18 +1,21 @@
 import { sound } from '../audio';
 import type { Heroine, Tone } from '../engine/types';
 import { story } from '../story';
-import { spriteFile } from '../story/art';
+import { SPRITES, spriteFile } from '../story/art';
 import { h } from './dom';
 
 const art = (path: string) => `${import.meta.env.BASE_URL}art/${path}`;
-const PEOPLE: { id: Heroine; name: string; line: string }[] = [
-  { id: 'rin', name: 'ริน', line: 'ช่างซ่อมนาฬิกาที่จบเดตตรงวินาที' },
-  { id: 'mina', name: 'มีนา', line: 'ครูสอนว่ายน้ำที่ไม่เคยลงน้ำ' },
+const ALL_PEOPLE: { id: Heroine; name: string; line: string; soon: string }[] = [
+  { id: 'rin', name: 'ริน', line: 'ช่างซ่อมนาฬิกาที่จบเดตตรงวินาที', soon: '' },
+  { id: 'mina', name: 'มีนา', line: 'ครูสอนว่ายน้ำที่ไม่เคยลงน้ำ', soon: '' },
+  { id: 'khwankhao', name: 'ขวัญข้าว', line: 'นักวิจัยความเหงาที่ไม่เคยถูกถาม', soon: 'เธอจดทุกอย่าง ยกเว้นเรื่องตัวเอง' },
+  { id: 'jane', name: 'เจน', line: 'เจ้าของกฎที่เขียนไว้ห้ามตัวเอง', soon: 'คนตั้งกฎ ย่อมมีเหตุผลที่ต้องตั้ง' },
+  { id: 'nuan', name: 'นวล', line: 'คนขับรถรางที่ไม่เคยลงป้ายสุดท้าย', soon: 'เธอจำได้ว่าทุกคนลงป้ายไหน' },
 ];
-const SOON = [
-  { id: 'khwankhao', name: 'ขวัญข้าว', line: 'เธอจดทุกอย่าง ยกเว้นเรื่องตัวเอง' },
-  { id: 'jane', name: 'เจน', line: 'คนตั้งกฎ ย่อมมีเหตุผลที่ต้องตั้ง' },
-];
+/** A partner opens once her pictures and at least one story are in the game. */
+const isReady = (id: Heroine) => !!SPRITES[id].work && Object.keys(story.routes).some((r) => r.startsWith(`${id}-`));
+const PEOPLE = ALL_PEOPLE.filter((p) => isReady(p.id));
+const SOON = ALL_PEOPLE.filter((p) => !isReady(p.id) && p.id !== 'nuan').map((p) => ({ ...p, line: p.soon }));
 const FOLDERS: { id: Tone; name: string; genre: string; line: string }[] = [
   { id: 'pink', name: 'แฟ้มชมพู', genre: 'โรแมนติกคอมเมดี้', line: 'แผนเดตจะพังทุกข้อ และนั่นอาจเป็นข้อดี' },
   { id: 'blue', name: 'แฟ้มน้ำเงิน', genre: 'ดราม่า', line: 'เรื่องเก่าที่เธอไม่เคยเล่า' },
