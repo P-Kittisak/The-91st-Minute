@@ -91,7 +91,7 @@ export const rinBlue: Scene[] = [
     { kind: 'branch', when: [{ if: { has: ['rb-said'], heartMin: 60, pressureMax: 39 }, goto: 'rb-love' }], otherwise: 'rb-part' },
   ] },
   { id: 'rb-love', title: 'นาทีที่เก้าสิบเอ็ด', day: 24, steps: [
-    { kind: 'stage', music: 'minute91' },
+    { kind: 'stage', music: 'minute91', cg: 'rin-blue' },
     say('เธอหยิบเฟืองตัวเล็กจากกระเป๋าเสื้อ ตัวที่พ่อถอดออก เธอหาเจอตั้งแต่สามวันก่อน'),
     rinTrue('ฉันจะไม่ใส่กลับค่ะ เรือนนี้พ่ออยากให้มันหยุด ฉันจะฟังพ่อสักครั้ง', 'neutral'),
     rinTrue('แต่ฉันไม่อยากให้วันนี้หยุดตรงนี้', 'shy'),

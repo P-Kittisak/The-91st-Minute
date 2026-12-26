@@ -95,7 +95,7 @@ export const rinBlack: Scene[] = [
     { kind: 'branch', when: [{ if: { has: ['rk-said'], heartMin: 60, pressureMax: 39 }, goto: 'rk-love' }], otherwise: 'rk-part' },
   ] },
   { id: 'rk-love', title: 'นาทีที่เก้าสิบเอ็ด', day: 29, steps: [
-    { kind: 'stage', music: 'minute91' },
+    { kind: 'stage', music: 'minute91', cg: 'rin-black' },
     say('คุณเดินออกไปนอกร้าน ปิดประตู รอ แล้วเคาะสามครั้งตอนสี่โมงห้าสิบสองพอดี'),
     rinTrue('ตรงเวลานะคะ', 'smile'),
     you('ไม่เคยเร็ว ไม่เคยช้า'),

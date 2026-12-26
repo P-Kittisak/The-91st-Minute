@@ -26,6 +26,9 @@ export interface Picture { id: string; title: string }
 
 /** Full-screen pictures in public/art/cg, in gallery order. */
 export const PICTURES: Picture[] = [
+  { id: 'rin-pink', title: 'ก๋วยเตี๋ยวหลังแผนพัง' },
+  { id: 'rin-blue', title: 'สิบเก้าเรือนที่เดินไม่ตรงกัน' },
+  { id: 'rin-black', title: 'ประตูตอนสี่โมงห้าสิบสอง' },
   { id: 'mina-pink', title: 'ดาดฟ้ากับถ้วยขวัญใจคนดู' },
   { id: 'mina-blue', title: 'ลึกแค่ข้อเท้า' },
   { id: 'mina-black', title: 'หลังเจ็ดวินาทีสุดท้าย' },

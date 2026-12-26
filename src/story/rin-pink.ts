@@ -94,7 +94,7 @@ export const rinPink: Scene[] = [
     { kind: 'branch', when: [{ if: { has: ['rp-said'], heartMin: 60, pressureMax: 39 }, goto: 'rp-love' }], otherwise: 'rp-part' },
   ] },
   { id: 'rp-love', title: 'นาทีที่เก้าสิบเอ็ด', day: 17, steps: [
-    { kind: 'stage', music: 'minute91' },
+    { kind: 'stage', music: 'minute91', cg: 'rin-pink' },
     say('รินปิดฝานาฬิกาพก เสียงคลิกเบากว่าทุกครั้ง แล้วเธอวางมันลงในมือคุณ'),
     rinTrue('ถือไว้ค่ะ ถ้าอยู่กับฉัน ฉันจะดู', 'shy'),
     rinTrue('ฉันเว้นช่องว่างไว้ในตารางหนึ่งช่อง ตั้งแต่วันแรก ฉันแค่ไม่รู้ว่ามันมีไว้ทำอะไร', 'neutral'),
