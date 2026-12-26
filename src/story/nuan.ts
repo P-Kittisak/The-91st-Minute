@@ -13,7 +13,7 @@ export const nuanEndings: Ending[] = [
 
 const pink: Scene[] = [
   { id: 'np1', title: 'แฟ้มชมพู: เที่ยวสุดท้าย', day: 7, steps: [
-    at('tram', 'pink'),
+    at('tramnight', 'pink'),
     say('แฟ้มชมพูมีตั๋วรถรางใบเดียว เที่ยวห้าทุ่มสี่สิบ บนรถมีคุณคนเดียว กับคนขับที่ฮัมเพลงผิดคีย์'),
     enter('nuan', 'work', 'smile'),
     nuan('คุณลงป้ายท่าเรือ ใช่ไหม ขึ้นหน้า นั่งแถวสาม ชอบหลับตอนผ่านโค้งโรงน้ำแข็ง', 'smile'),
@@ -30,7 +30,7 @@ const pink: Scene[] = [
     go('np2'),
   ] },
   { id: 'np2', title: 'กลางสะพาน', day: 7, steps: [
-    at('tram', 'night'),
+    at('tramnight', 'night'),
     enter('nuan', 'work', 'neutral'),
     nuan('ฟิวส์ค่ะ ช่างมาเช้าหกโมง เดินกลับก็ได้นะ สองกิโล ลมแรงหน่อย', 'neutral'),
     ask(
@@ -53,7 +53,7 @@ const pink: Scene[] = [
     go('np3'),
   ] },
   { id: 'np3', title: 'ซ้อมเดตบนราง', day: 14, steps: [
-    at('tram', 'pink'),
+    at('tramnight', 'pink'),
     enter('nuan', 'date', 'smile'),
     say('คืนซ้อมจริง ลูกค้าไม่มา รถวิ่งเปล่าทั้งสาย นวลใส่แจ็กเก็ตตัวโคร่งแทนเครื่องแบบ และขับช้ากว่าตารางหกนาที'),
     nuan('ป้ายหน้า ตลาดกลางคืน ประตูเปิดด้านขวา ท่านที่จะบอกรัก กรุณาจับราวให้แน่น', 'laugh'),
@@ -74,7 +74,7 @@ const pink: Scene[] = [
     go('np4'),
   ] },
   { id: 'np4', title: 'ฟิวส์ตัวที่สอง', day: 21, steps: [
-    at('tram', 'night'),
+    at('tramnight', 'night'),
     enter('nuan', 'date', 'neutral'),
     say('คืนสุดท้ายของสัญญา รถจอดกลางสะพานที่เดิม ไฟกะพริบสองที เหมือนเดิมทุกอย่าง ยกเว้นฟิวส์อยู่ในมือนวล'),
     nuan('รถเสียค่ะ', 'neutral'),
@@ -108,7 +108,7 @@ const pink: Scene[] = [
 
 const blue: Scene[] = [
   { id: 'nb1', title: 'แฟ้มน้ำเงิน: ป้ายที่ไม่จอด', day: 7, steps: [
-    at('tram', 'blue'),
+    at('tramnight', 'blue'),
     say('แฟ้มน้ำเงินเป็นแผนที่สายรถราง ป้ายสุดท้ายชื่อ "บ้านปลายราง" ถูกขีดเส้นใต้ด้วยปากกาม่วงจนกระดาษเกือบทะลุ'),
     enter('nuan', 'work', 'neutral'),
     nuan('ป้ายนั้นฉันไม่จอดค่ะ ไม่มีคนขึ้นลงอยู่แล้ว', 'neutral'),
@@ -146,7 +146,7 @@ const blue: Scene[] = [
     go('nb3'),
   ] },
   { id: 'nb3', title: 'คืนที่ไฟดับ', day: 19, steps: [
-    at('tram', 'blue'),
+    at('tramnight', 'blue'),
     enter('nuan', 'work', 'surprised'),
     say('คืนวันพฤหัส รถผ่านบ้านไม้หลังนั้น หน้าต่างมืดสนิท ไม่มีไฟ'),
     nuanTrue('ไม่เคยดับเลย ไม่เคยเลย', 'sad'),
@@ -166,7 +166,7 @@ const blue: Scene[] = [
     go('nb4'),
   ] },
   { id: 'nb4', title: 'บ้านปลายราง', day: 26, steps: [
-    at('tram', 'night'),
+    at('tramnight', 'night'),
     enter('nuan', 'date', 'neutral'),
     say('เที่ยวสุดท้ายของวันหยุด เธอไม่ได้ขับ เธอนั่งแถวสามข้างคุณ ในฐานะผู้โดยสารเป็นครั้งแรกในรอบหกปี ข้างหน้าคือไฟหน้าบ้านดวงเดิม'),
     nuanTrue('ฉันไม่รู้ว่าลงแล้วต้องพูดอะไร', 'sad'),
@@ -202,7 +202,7 @@ const blue: Scene[] = [
 /** Answer: the passenger is the depot's retired mechanic, who rides in to sleep there because he misses the trams. */
 const black: Scene[] = [
   { id: 'nk1', title: 'แฟ้มดำ: ขึ้นแต่ไม่ลง', day: 7, steps: [
-    at('tram', 'black'),
+    at('tramnight', 'black'),
     say('แฟ้มดำคือบันทึกการเดินรถสามเดือน ทุกคืนช่อง "ขึ้น" มากกว่าช่อง "ลง" อยู่หนึ่งคนเสมอ'),
     enter('nuan', 'work', 'serious'),
     nuan('ฉันนับไม่เคยพลาดค่ะ ขึ้นที่ป้ายตลาด ใส่หมวก นั่งหลังสุด พอถึงอู่ รถว่าง', 'serious'),
@@ -217,7 +217,7 @@ const black: Scene[] = [
     go('nk2'),
   ] },
   { id: 'nk2', title: 'แถวหลังสุด', day: 10, steps: [
-    at('tram', 'black'),
+    at('tramnight', 'black'),
     enter('nuan', 'work', 'neutral'),
     say('คุณนั่งแถวหลังสุดก่อนใคร ป้ายตลาด ชายสวมหมวกขึ้นมา เห็นว่าที่ประจำมีคนนั่ง เขาชะงัก แล้วนั่งลงข้างๆ อย่างเกรงใจ'),
     say('มือเขามีรอยน้ำมันเครื่องเก่าๆ ฝังอยู่ในลายนิ้ว ทุกครั้งที่รถเข้าโค้ง เขาเอียงหูฟังเหมือนหมอ'),
@@ -240,7 +240,7 @@ const black: Scene[] = [
     go('nk3'),
   ] },
   { id: 'nk3', title: 'อู่หลังเที่ยงคืน', day: 17, steps: [
-    at('tram', 'black'),
+    at('tramnight', 'black'),
     enter('nuan', 'date', 'serious'),
     say('อู่ตอนตีหนึ่ง ในรถรางเก่าคันที่ปลดระวางแล้วมีที่นอนปูเรียบร้อย กระติกน้ำร้อน และวิทยุเปิดเบาๆ'),
     say('"ลุงชื่อเทิด" ชายสวมหมวกยกมือไหว้ "ซ่อมรถอยู่ที่นี่สามสิบเอ็ดปี เกษียณแล้วนอนที่บ้านไม่หลับ มันเงียบเกินไป"'),
@@ -260,7 +260,7 @@ const black: Scene[] = [
     go('nk4'),
   ] },
   { id: 'nk4', title: 'ช่อง "ลง"', day: 24, steps: [
-    at('tram', 'black'),
+    at('tramnight', 'black'),
     enter('nuan', 'work', 'neutral'),
     say('บริษัทรถรางจ้างลุงเทิดกลับมาเป็นยามอู่กะดึก มีเตียงจริง มีรถให้ฟังทั้งคืน บันทึกการเดินรถคืนนี้ ขึ้นกับลงเท่ากันเป็นครั้งแรก'),
     nuanTrue('ครบแล้ว ควรจะดีใจนะ แต่มันแปลกๆ พอนับครบก็ไม่มีใครเหลือบนรถเลย', 'sad'),
