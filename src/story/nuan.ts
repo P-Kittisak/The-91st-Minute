@@ -178,7 +178,7 @@ const blue: Scene[] = [
     { kind: 'branch', when: [{ if: { has: ['nb-said'], heartMin: 60, pressureMax: 39 }, goto: 'nb-love' }], otherwise: 'nb-part' },
   ] },
   { id: 'nb-love', title: 'นาทีที่เก้าสิบเอ็ด', day: 26, steps: [
-    { kind: 'stage', music: 'minute91' },
+    { kind: 'stage', music: 'minute91', cg: 'nuan-blue' },
     say('เธอลงจากรถ ก้าวเดียว แล้วกดกระดิ่งหน้าบ้านหนึ่งที เหมือนที่ทำมาสองพันกว่าคืน คราวนี้ประตูเปิด'),
     say('คุณนั่งรอที่ป้าย ได้ยินเสียงตะโกนนิดหน่อย เสียงจาน แล้วก็เสียงหัวเราะผิดคีย์สองเสียง'),
     say('รถเที่ยวสุดท้ายออกไปแล้ว เธอเดินกลับมาพร้อมกล่องข้าวสองกล่อง'),
@@ -272,7 +272,7 @@ const black: Scene[] = [
     { kind: 'branch', when: [{ if: { has: ['nk-said'], heartMin: 60, pressureMax: 39 }, goto: 'nk-love' }], otherwise: 'nk-part' },
   ] },
   { id: 'nk-love', title: 'นาทีที่เก้าสิบเอ็ด', day: 24, steps: [
-    { kind: 'stage', music: 'minute91' },
+    { kind: 'stage', music: 'minute91', cg: 'nuan-black' },
     nuanTrue('แบบนั้นบันทึกฉันก็ไม่ลงตัวอีกสิ', 'laugh'),
     you('เขียนหมายเหตุไว้ก็ได้'),
     say('เธอหยิบปากกาม่วง เขียนในช่องหมายเหตุ เอามือบังไว้ แล้วค่อยๆ เลื่อนให้คุณดู "ผู้โดยสาร 1 คน รอคนขับ"'),

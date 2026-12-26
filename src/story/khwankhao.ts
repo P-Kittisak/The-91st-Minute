@@ -79,7 +79,7 @@ const pink: Scene[] = [
     { kind: 'branch', when: [{ if: { has: ['hp-said'], heartMin: 60, pressureMax: 39 }, goto: 'hp-love' }], otherwise: 'hp-part' },
   ] },
   { id: 'hp-love', title: 'นาทีที่เก้าสิบเอ็ด', day: 23, steps: [
-    { kind: 'stage', music: 'minute91' },
+    { kind: 'stage', music: 'minute91', cg: 'khwankhao-pink' },
     khaoTrue('ข้อมูลฉันเสียหมดเลยนะ', 'laugh'),
     you('ผมรับผิดชอบเอง'),
     khaoTrue('ก่อนคุณข้ามถนนมา ฉันเขียนไว้ว่าเก้าเต็มสิบ ฉันดีใจมากเลยที่ได้เก้า แล้วฉันก็ตกใจที่ตัวเองดีใจ', 'sad'),
@@ -171,7 +171,7 @@ const blue: Scene[] = [
     { kind: 'branch', when: [{ if: { has: ['hb-said'], heartMin: 60, pressureMax: 39 }, goto: 'hb-love' }], otherwise: 'hb-part' },
   ] },
   { id: 'hb-love', title: 'นาทีที่เก้าสิบเอ็ด', day: 28, steps: [
-    { kind: 'stage', music: 'minute91' },
+    { kind: 'stage', music: 'minute91', cg: 'khwankhao-blue' },
     say('คลิก เสียงซ่าของเทป แล้วเสียงหญิงชราก็ดังขึ้น "อัดอยู่รึ เออ วันนี้ยายจะถามบ้าง ข้าวเหงาไหมลูก"'),
     say('ในเทป เด็กสาวเงียบไปนาน แล้วตอบว่า "ไม่เหงาค่ะยาย ข้าวยุ่ง" ยายหัวเราะ เทปหมดด้าน'),
     khaoTrue('ฉันโกหกยาย', 'sad'),

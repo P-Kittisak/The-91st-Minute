@@ -90,3 +90,4 @@
 - เพิ่มเสียง `tramnight` โหลดสีหน้าล่วงหน้า และ README แล้ว เหลือ: คัดภาพพิเศษ 9 ภาพ (seed 950-952) ใส่ `cg` ที่ฉาก hp/hb/hk/jp/jb/jk/np/nb/nk-love และ PICTURES, คัด bg-tramnight แล้วเปลี่ยน `tram` เป็น `tramnight` ใน nuan.ts, ตรวจรอบสุดท้าย
 - ภาพพิเศษเข้าเกมเพิ่ม 5 ภาพ (jane x3, khwankhao-black, nuan-pink) รวม 11 จาก 15 / วาดใหม่ seed 970-973: khwankhao-pink, khwankhao-blue (หน้าม้าหาย), nuan-blue, nuan-black (สีผมเพี้ยน)
 - bg-tramnight seed 960-962 หน้าต่างยังสว่าง จึงลงสีมืดเองเป็น `art/reference/tram-night-draft.png` แล้ววาดทับใหม่ seed 980-982
+- **ภาพพิเศษครบ 15 ภาพ** (khwankhao-pink 971, khwankhao-blue 970, nuan-blue 971, nuan-black 971) เหลือ: คัด bg-tramnight seed 980-982 แล้วเปลี่ยนฉากของนวล และตรวจรอบสุดท้าย
