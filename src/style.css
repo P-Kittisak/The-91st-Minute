@@ -165,3 +165,8 @@ button:focus-visible { outline: 3px solid var(--brass); outline-offset: 2px; }
   .choices button { padding: .5rem 1rem; }
   .phone { height: calc(100dvh - 1rem); }
 }
+@media (max-height: 480px) {
+  .title { gap: .3rem; padding-block: .8rem; }
+  .title h1 { font-size: clamp(2.4rem, 7vw, 3.6rem); }
+  .layer:has(.phone) { justify-items: end; padding-right: 5rem; }
+}

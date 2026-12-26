@@ -4,6 +4,26 @@ export interface PlanCard { name: string; note: string; cost: number; minutes: n
 export interface Job { title: string; brief: string; budget: number; minutes: number; slots: { name: string; cards: PlanCard[] }[] }
 
 export const jobs: Record<string, Job> = {
+  'practice-mina': {
+    title: 'ซ้อมเดต: มีนา', brief: 'ตลาดกลางคืนริมทะเล ไม่ให้เกินงบและเวลา', budget: 700, minutes: 90,
+    slots: [
+      { name: 'เส้นทาง', cards: [
+        { name: 'ถนนกลางตลาด', note: 'คนเยอะ เสียงดัง ไฟสวย', cost: 0, minutes: 20, effects: { role: 4 } },
+        { name: 'ซอยหลังร้านขนม', note: 'แคบ แต่ไม่มีใครเรียกชื่อเธอ', cost: 0, minutes: 30, effects: { heart: 3 } },
+        { name: 'ทางเลียบท่าน้ำ', note: 'วิวดีที่สุด ติดน้ำที่สุด', cost: 0, minutes: 20, effects: { pressure: 8 } },
+      ] },
+      { name: 'ของกิน', cards: [
+        { name: 'ปลาหมึกย่างแบ่งกัน', note: 'เลอะเท่ากันทั้งคู่', cost: 180, minutes: 20, effects: { heart: 3 } },
+        { name: 'ชุดใหญ่ถ่ายลงโซเชียล', note: 'กินไม่หมดแน่นอน', cost: 480, minutes: 30, effects: { role: 6, pressure: 3 } },
+        { name: 'ให้เธอเลือกทุกร้าน', note: 'งบอาจบานปลาย', cost: 350, minutes: 40, effects: { heart: 4, role: 1 } },
+      ] },
+      { name: 'กิจกรรม', cards: [
+        { name: 'ปาลูกโป่ง', note: 'เธอชนะแน่ คุณแค่ถือของ', cost: 120, minutes: 20, effects: { role: 4, heart: 1 } },
+        { name: 'นั่งเฉยๆ สักพัก', note: 'ไม่มีอะไรให้ทำ นั่นแหละคือแผน', cost: 0, minutes: 20, effects: { heart: 4 } },
+        { name: 'ร้องเพลงบนเวที', note: 'เธอเคยขู่เด็กไว้ด้วยเรื่องนี้', cost: 100, minutes: 30, effects: { role: 7, pressure: 5 } },
+      ] },
+    ],
+  },
   'practice-rin': {
     title: 'ซ้อมเดต: ริน', brief: 'คาเฟ่ริมทางรถราง ไม่ให้เกินงบและเวลา', budget: 600, minutes: 90,
     slots: [

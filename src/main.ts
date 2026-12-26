@@ -12,10 +12,10 @@ const app = document.querySelector<HTMLElement>('#app')!;
 function play(save?: Save): void {
   sound.unlock();
   sound.play('stamp');
-  new Game(app, (finished) => title(finished ? 'จบตัวอย่างเดตแรกแล้ว ขอบคุณที่ใช้บริการ' : undefined), save);
+  new Game(app, (finished) => title(finished ? 'จบบทร่วมแล้ว เส้นทางของแต่ละคนกำลังมา' : undefined), save);
 }
 
-function title(note = 'ตัวอย่างเดตแรกกับริน'): void {
+function title(note = 'เดตรับจ้างเก้าสิบนาที และหนึ่งนาทีที่ไม่มีใครจ้าง'): void {
   const last = readSave('auto', story);
   const fresh = () => (last ? confirmDialog('เริ่มใหม่ตั้งแต่วันแรก', 'เซฟอัตโนมัติจะถูกแทนที่ ส่วนเซฟ 6 ช่องยังอยู่ครบ', 'เริ่มใหม่', () => play()) : play());
   const item = (label: string, act: () => void, main = false) => h('button', { type: 'button', className: main ? 'stamp' : 'link', onclick: act }, label);
