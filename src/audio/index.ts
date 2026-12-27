@@ -22,6 +22,7 @@ class Sound {
   private buses: Record<Bus, GainNode> | null = null;
   private layers: { music?: Layer; ambience?: Layer } = {};
   private voice: Voice | null = null;
+  private paused = false;
 
   /** Browsers only allow sound after a click, so the start button calls this. */
   async unlock(): Promise<void> {
@@ -40,7 +41,7 @@ class Sound {
     setInterval(() => {
       if (ctx.state === 'running') Object.values(this.layers).forEach((l) => l.player.schedule(ctx.currentTime + AHEAD));
     }, 300);
-    document.addEventListener('visibilitychange', () => void (document.hidden ? ctx.suspend() : ctx.resume()));
+    document.addEventListener('visibilitychange', () => void (document.hidden || this.paused ? ctx.suspend() : ctx.resume()));
     await ctx.resume();
   }
 
@@ -64,6 +65,17 @@ class Sound {
   music(name: string): void { this.swap('music', name, startMusic); }
 
   stopAll(): void { this.fade('music'); this.fade('ambience'); this.hush(); }
+
+  /** Makes room for a film with its own sound, then brings everything back where it was. */
+  pause(on: boolean): void {
+    this.paused = on;
+    const ctx = this.ctx;
+    if (!ctx) return;
+    if (!on) { void ctx.resume(); this.refresh(); return; }
+    this.hush();
+    for (const b of BUSES) this.buses![b].gain.setTargetAtTime(0, ctx.currentTime, 0.08);
+    setTimeout(() => { if (this.paused) void ctx.suspend(); }, 400);
+  }
 
   private swap(kind: 'music' | 'ambience', name: string, start: (c: AudioContext, o: AudioNode, n: string) => Player): void {
     if (!this.ctx || this.layers[kind]?.name === name) return;

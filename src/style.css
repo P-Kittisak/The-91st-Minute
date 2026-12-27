@@ -165,7 +165,9 @@ html:not(.clean) .tools .untuck, .clean .tools button:not(.untuck), .clean .cloc
 .tip { margin: 0 0 1rem; }
 .sheet.photo { width: min(80rem, calc(100vw - 1.5rem)); }
 .photo .body { padding: 0; }
-.photo img { display: block; width: 100%; max-height: calc(100dvh - 6.5rem); object-fit: contain; }
+.photo :is(img, video) { display: block; width: 100%; max-height: calc(100dvh - 6.5rem); object-fit: contain; }
+.photo video { aspect-ratio: 16 / 9; background: #0d1830; }
+.photo .tip { margin: 0; padding: 1.2rem 1.4rem; }
 
 .finale { width: min(36rem, 100%); padding: 2rem 2.2rem; background: var(--paper); border-radius: 6px; animation: print .9s cubic-bezier(.2, .8, .3, 1); }
 .finale h2 { margin: .2rem 0 .4rem; font-size: clamp(1.9rem, 5vw, 2.8rem); line-height: 1.3; }
@@ -249,9 +251,13 @@ html:not(.clean) .tools .untuck, .clean .tools button:not(.untuck), .clean .cloc
 @keyframes rise { 15% { opacity: .75; } 80% { opacity: .4; } to { transform: translate(5vw, -102vh); opacity: 0; } }
 
 .front { position: absolute; left: clamp(1.5rem, 6vw, 6.5rem); top: 50%; translate: 0 -50%; }
-.title h1 { margin: 0; font-size: clamp(3.4rem, min(7.4vw, 14.5vh), 7.4rem); line-height: 1.2; text-shadow: 0 4px 24px #0d1830; }
-.title h1 span { display: block; }
-.title h1 span + span { color: var(--glow); transition: color 1s; }
+/* Only the six characters of the name (Shippori Mincho B1, see fonts/OFL.txt). */
+@font-face { font-family: Name; font-weight: 800; src: url("./fonts/title.woff") format("woff"); }
+.title h1 { margin: 0; font-size: clamp(2.9rem, min(6.4vw, 12.5vh), 6.4rem); line-height: 1.3; text-shadow: 0 4px 24px #0d1830; }
+.title h1 span { display: block; font-family: Name, "Yu Mincho", "Hiragino Mincho ProN", serif; font-weight: 800; font-feature-settings: "palt"; letter-spacing: .03em; white-space: nowrap; }
+.title h1 b { font-weight: inherit; color: var(--glow); transition: color 1s; }
+.over h1 b { color: #ffc65c; transition-duration: .3s; }
+.title h1 small { display: block; font-size: .4em; font-weight: 600; line-height: 1.5; }
 .note { margin: .3rem 0 1.4rem; font-size: 1.15rem; }
 .front nav { display: grid; justify-items: start; }
 .front nav button { position: relative; min-height: 2.9rem; padding: .3rem 1rem .3rem 2.6rem; border: 0; background: none; font-size: 1.2rem; }
@@ -289,26 +295,27 @@ html:not(.clean) .tools .untuck, .clean .tools button:not(.untuck), .clean .cloc
 @keyframes arrive { from { opacity: 0; transform: translateY(14px); } }
 
 @media (max-width: 640px), (max-aspect-ratio: 1) {
+  .title { --name: clamp(2.3rem, 13.4vw, 5rem); }
   .shade { background: linear-gradient(0deg, #0d1830fa 30%, #0d1830c7 48%, #0d183000 72%); }
   .star { right: 50%; bottom: 14%; height: 84%; }
   .dial { right: 50%; top: 27%; height: auto; width: min(94vw, 52vh); }
   .front { left: 1.2rem; right: 1.2rem; top: auto; bottom: 2.4rem; translate: none; }
-  .title h1 { font-size: clamp(2.3rem, 11.5vw, 4.4rem); }
-  .title h1 span { display: inline; }
+  .title h1 { font-size: var(--name); line-height: 1.25; }
+  .title h1 small { font-size: .5em; line-height: 1.4; }
   .note { margin: 0 0 .8rem; font-size: 1rem; }
   .front nav { grid-template-columns: 1fr 1fr; }
   .front nav .main { grid-column: 1 / -1; justify-self: stretch; }
   .front nav button { min-height: 2.75rem; }
   .title aside { display: contents; }
-  .title .says { position: absolute; left: 1.2rem; right: 1.2rem; bottom: 23.5rem; width: auto; min-height: 0; }
+  .title .says { position: absolute; left: 1.2rem; right: 1.2rem; bottom: calc(17.5rem + var(--name) * 1.95); width: auto; min-height: 0; }
   .title .cast { position: absolute; top: max(.8rem, env(safe-area-inset-top)); right: .8rem; flex-direction: column; }
   .cast button { width: 2.9rem; height: 2.9rem; }
   .credit { left: 1.2rem; bottom: .5rem; }
   .gate { padding: 0 1.2rem 11rem; }
 }
 @media (max-height: 480px) and (min-aspect-ratio: 1) {
-  .title h1 { font-size: 2.6rem; }
-  .title h1 span { display: inline; }
+  .title h1 { font-size: 2.5rem; line-height: 1.15; }
+  .title h1 small { font-size: .5em; line-height: 1.4; }
   .note { margin-bottom: .5rem; font-size: 1rem; }
   .front nav { grid-template-columns: auto auto; justify-content: start; }
   .front nav .main { grid-column: 1 / -1; min-height: 2.9rem; }
@@ -319,6 +326,7 @@ html:not(.clean) .tools .untuck, .clean .tools button:not(.untuck), .clean .cloc
   .credit { bottom: .3rem; }
   .gate { padding-bottom: 7rem; }
 }
+@media (max-height: 340px) { .title .note { display: none; } }
 @media (prefers-reduced-motion: reduce) { .title *, .title *::before { animation: none !important; } .motes { display: none; } }
 /* Room for the toolbar on small screens. */
 @media (max-width: 640px) {

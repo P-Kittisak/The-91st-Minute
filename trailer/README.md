@@ -17,4 +17,6 @@ node trailer/render.mjs --at 13,54   # ดูภาพนิ่งบางว�
 | `sound.html`, `sound.mjs` | มิกซ์เสียง |
 | `flicker.py` | หาเฟรมที่กะพริบ ต้องผ่านก่อนรวมไฟล์ |
 
-ต้องมี FFmpeg และ Playwright (ใช้ชุดที่ npx เคยโหลดไว้) ไฟล์วิดีโอไม่เข้า git
+ได้สองไฟล์: `trailer/one-more-minute-trailer.mp4` (1080p ไว้โพสต์ ไม่เข้า git) และ `public/trailer.mp4` (720p เกมเปิดจากเมนู "ตัวอย่างเกม")
+
+ต้องมี FFmpeg และ Playwright (ใช้ชุดที่ npx เคยโหลดไว้)

@@ -145,6 +145,22 @@ export function endingsDialog(): void {
   }))], 'wide');
 }
 
+/** The promotional film. Nothing of it is loaded before someone asks for it. */
+export function trailerDialog(): void {
+  const film = h('video', { src: `${import.meta.env.BASE_URL}trailer.mp4`, controls: true, playsInline: true, volume: Math.max(settings.music, settings.voice) });
+  openDialog('ตัวอย่างเกม', (close) => { film.onended = close; return [film]; }, 'photo');
+  film.onerror = () => film.replaceWith(h('p', { className: 'tip' }, 'เปิดคลิปไม่ได้ ลองเช็กอินเทอร์เน็ตแล้วเปิดใหม่อีกครั้ง'));
+  film.closest('dialog')!.addEventListener('close', () => {
+    film.onerror = null;
+    film.pause();
+    film.removeAttribute('src');
+    film.load(); // stops the download
+    sound.pause(false);
+  });
+  sound.pause(true);
+  film.play().catch(() => { /* the play button is there */ });
+}
+
 export function galleryDialog(): void {
   const found = loadSet('pictures');
   const count = PICTURES.filter((p) => found.has(p.id)).length;

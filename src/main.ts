@@ -2,7 +2,7 @@ import './style.css';
 import { sound } from './audio';
 import { readSave, type Save } from './engine/saves';
 import { story } from './story';
-import { applyLook, confirmDialog, endingsDialog, galleryDialog, settingsDialog, slotsDialog } from './ui/dialogs';
+import { applyLook, confirmDialog, endingsDialog, galleryDialog, settingsDialog, slotsDialog, trailerDialog } from './ui/dialogs';
 import { Game } from './ui/game';
 import { titleScreen } from './ui/title';
 
@@ -23,6 +23,7 @@ function title(note = 'เดตรับจ้างเก้าสิบนา
     { label: 'โหลด', act: () => slotsDialog('load', (_slot, save) => { if (save) play(save); }) },
     { label: 'ตอนจบ', act: endingsDialog },
     { label: 'แกลเลอรี', act: galleryDialog },
+    { label: 'ตัวอย่างเกม', act: trailerDialog },
     { label: 'ตั้งค่า', act: settingsDialog },
   ], last?.look.show?.who ?? 'rin');
 }

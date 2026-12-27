@@ -1,4 +1,4 @@
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, readdirSync, statSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import type { Face, Heroine, Outfit } from '../src/engine/types';
 import { story } from '../src/story';
@@ -25,6 +25,10 @@ it('always finds a picture, even for faces that are not drawn yet', () => {
 
 it('has a chat picture for everyone', () => {
   for (const who of Object.keys(SPRITES) as Heroine[]) expect(existsSync(new URL(avatarFile(who), root))).toBe(true);
+});
+
+it('has the trailer behind the title menu, small enough for a phone', () => {
+  expect(statSync(new URL('../trailer.mp4', root)).size).toBeLessThan(10_000_000);
 });
 
 it('has every background the story uses', () => {

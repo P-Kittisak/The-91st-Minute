@@ -37,7 +37,7 @@ export function titleScreen(host: HTMLElement, note: string, items: MenuItem[], 
   const buttons = items.map((item, i) => h('button', { type: 'button', className: i ? '' : 'main', onclick: item.act, onpointerenter: (e) => { if (e.pointerType === 'mouse') sound.play('type'); } }, item.label));
   const gate = h('button', { type: 'button', className: 'gate', onclick: (e) => { open(true); if (!e.detail) buttons[0]!.focus({ preventScroll: true }); } }, h('span', {}, 'แตะเพื่อเริ่ม'), h('small', {}, 'เกมนี้มีเพลงและเสียงประกอบ'));
   const front = h('div', { className: 'front' },
-    h('h1', {}, h('span', {}, 'นาทีที่'), ' ', h('span', {}, 'เก้าสิบเอ็ด')), h('p', { className: 'note' }, note), h('nav', { ariaLabel: 'เมนูหลัก' }, ...buttons));
+    h('h1', {}, h('span', { lang: 'ja' }, 'あと', h('b', {}, '一分'), 'だけ'), ' ', h('small', {}, 'ขออีกนาทีเดียว')), h('p', { className: 'note' }, note), h('nav', { ariaLabel: 'เมนูหลัก' }, ...buttons));
   const page = h('main', { className: 'title' }, places, clock, star,
     h('div', { className: 'motes', ariaHidden: 'true' }, ...Array.from({ length: 16 }, (_, i) => {
       const mote = h('i');
