@@ -79,7 +79,7 @@ export const jobs: Record<string, Job> = {
       ] },
       { name: 'ใครประกาศป้าย', cards: [
         { name: 'สลับกัน', note: 'คุณจะขำชื่อป้าย', cost: 0, minutes: 20, effects: { heart: 4, role: 1 } },
-        { name: 'นวลคนเดียว', note: 'มืออาชีพ', cost: 0, minutes: 10, effects: { role: 4 } },
+        { name: 'ยูซึกิคนเดียว', note: 'มืออาชีพ', cost: 0, minutes: 10, effects: { role: 4 } },
         { name: 'ให้เธอประกาศความในใจ', note: 'กลางไมค์', cost: 0, minutes: 20, effects: { pressure: 9 } },
       ] },
     ],
@@ -109,7 +109,7 @@ export const jobs: Record<string, Job> = {
     slots: [
       { name: 'วิธีตาม', cards: [
         { name: 'นั่งไปด้วยจนถึงอู่', note: 'ไม่ซ่อนตัว', cost: 0, minutes: 40, effects: { heart: 4 } },
-        { name: 'ดูจากกระจกคนขับ', note: 'นวลถนัดที่สุด', cost: 0, minutes: 30, effects: { heart: 3, role: 2 } },
+        { name: 'ดูจากกระจกคนขับ', note: 'ยูซึกิถนัดที่สุด', cost: 0, minutes: 30, effects: { heart: 3, role: 2 } },
         { name: 'ล็อกประตูทุกบาน', note: 'ถ้าเขาตกใจล่ะ', cost: 0, minutes: 20, effects: { pressure: 7 } },
       ] },
       { name: 'ของติดตัว', cards: [
@@ -118,7 +118,7 @@ export const jobs: Record<string, Job> = {
         { name: 'กล้องวงจรปิดยืมมา', note: 'หลักฐานชัด', cost: 250, minutes: 20, effects: { role: 3, pressure: 4 } },
       ] },
       { name: 'ถ้าเจอเขา', cards: [
-        { name: 'ให้นวลทักก่อน', note: 'รถของเธอ', cost: 0, minutes: 20, effects: { heart: 5 } },
+        { name: 'ให้ยูซึกิทักก่อน', note: 'รถของเธอ', cost: 0, minutes: 20, effects: { heart: 5 } },
         { name: 'ถามชื่อ แล้วนั่งลง', note: 'ช้าๆ', cost: 0, minutes: 20, effects: { heart: 4 } },
         { name: 'ขอดูบัตรประชาชน', note: 'ตามระเบียบ', cost: 0, minutes: 10, effects: { role: 3, pressure: 5 } },
       ] },
@@ -133,7 +133,7 @@ export const jobs: Record<string, Job> = {
         { name: 'ยิ้มค้างสามวินาที', note: 'น่ากลัวกว่าที่คิด', cost: 0, minutes: 20, effects: { role: 3, pressure: 2 } },
       ] },
       { name: 'พักกลางวัน', cards: [
-        { name: 'ข้าวแกงร้านประจำ', note: 'ป้าให้ไข่เจนเพิ่มเสมอ', cost: 90, minutes: 20, effects: { heart: 4 } },
+        { name: 'ข้าวแกงร้านประจำ', note: 'ป้าให้ไข่อากาเนะเพิ่มเสมอ', cost: 90, minutes: 20, effects: { heart: 4 } },
         { name: 'ร้านดาดฟ้าโรงแรม', note: 'เธอจะตรวจบิลสองรอบ', cost: 460, minutes: 40, effects: { role: 4, pressure: 3 } },
         { name: 'กินไปประชุมไป', note: 'แบบที่เธอทำทุกวัน', cost: 40, minutes: 20, effects: { role: 3 } },
       ] },
@@ -238,7 +238,7 @@ export const jobs: Record<string, Job> = {
         { name: 'ซื้อกาแฟมาฝาก', note: 'ร้านหน้าหอสมุด', cost: 120, minutes: 10, effects: { heart: 4 } },
       ] },
       { name: 'ถ้าเจอชื่อ', cards: [
-        { name: 'ให้ขวัญข้าวอ่านก่อน', note: 'เธอเริ่มเรื่องนี้', cost: 0, minutes: 20, effects: { heart: 5 } },
+        { name: 'ให้ซานาเอะอ่านก่อน', note: 'เธอเริ่มเรื่องนี้', cost: 0, minutes: 20, effects: { heart: 5 } },
         { name: 'ติดต่อเจ้าตัวทันที', note: 'ไม่รอช้า', cost: 0, minutes: 20, effects: { role: 3, pressure: 4 } },
         { name: 'ปิดซองไว้ก่อน', note: 'คิดดีๆ แล้วค่อยเปิด', cost: 0, minutes: 10, effects: { heart: 3, role: 1 } },
       ] },
@@ -305,7 +305,7 @@ export const jobs: Record<string, Job> = {
     ],
   },
   'practice-mina': {
-    title: 'ซ้อมเดต: มีนา', brief: 'ตลาดกลางคืนริมทะเล ไม่ให้เกินงบและเวลา', budget: 700, minutes: 90,
+    title: 'ซ้อมเดต: มินะ', brief: 'ตลาดกลางคืนริมทะเล ไม่ให้เกินงบและเวลา', budget: 700, minutes: 90,
     slots: [
       { name: 'เส้นทาง', cards: [
         { name: 'ถนนกลางตลาด', note: 'คนเยอะ เสียงดัง ไฟสวย', cost: 0, minutes: 20, effects: { role: 4 } },

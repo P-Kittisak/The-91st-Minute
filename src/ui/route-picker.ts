@@ -7,10 +7,10 @@ import { h } from './dom';
 const art = (path: string) => `${import.meta.env.BASE_URL}art/${path}`;
 const ALL_PEOPLE: { id: Heroine; name: string; line: string; soon: string }[] = [
   { id: 'rin', name: 'ริน', line: 'ช่างซ่อมนาฬิกาที่จบเดตตรงวินาที', soon: '' },
-  { id: 'mina', name: 'มีนา', line: 'ครูสอนว่ายน้ำที่ไม่เคยลงน้ำ', soon: '' },
-  { id: 'khwankhao', name: 'ขวัญข้าว', line: 'นักวิจัยความเหงาที่ไม่เคยถูกถาม', soon: 'เธอจดทุกอย่าง ยกเว้นเรื่องตัวเอง' },
-  { id: 'jane', name: 'เจน', line: 'เจ้าของกฎที่เขียนไว้ห้ามตัวเอง', soon: 'คนตั้งกฎ ย่อมมีเหตุผลที่ต้องตั้ง' },
-  { id: 'nuan', name: 'นวล', line: 'คนขับรถรางที่ไม่เคยลงป้ายสุดท้าย', soon: 'เธอจำได้ว่าทุกคนลงป้ายไหน' },
+  { id: 'mina', name: 'มินะ', line: 'ครูสอนว่ายน้ำที่ไม่เคยลงน้ำ', soon: '' },
+  { id: 'khwankhao', name: 'ซานาเอะ', line: 'นักวิจัยความเหงาที่ไม่เคยถูกถาม', soon: 'เธอจดทุกอย่าง ยกเว้นเรื่องตัวเอง' },
+  { id: 'jane', name: 'อากาเนะ', line: 'เจ้าของกฎที่เขียนไว้ห้ามตัวเอง', soon: 'คนตั้งกฎ ย่อมมีเหตุผลที่ต้องตั้ง' },
+  { id: 'nuan', name: 'ยูซึกิ', line: 'คนขับรถรางที่ไม่เคยลงป้ายสุดท้าย', soon: 'เธอจำได้ว่าทุกคนลงป้ายไหน' },
 ];
 /** A partner opens once her pictures and at least one story are in the game. */
 const isReady = (id: Heroine) => !!SPRITES[id].work && Object.keys(story.routes).some((r) => r.startsWith(`${id}-`));

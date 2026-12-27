@@ -6,7 +6,7 @@ import { story } from '../story';
 import { PICTURES, PLACES, spriteFile } from '../story/art';
 import { h } from './dom';
 
-export const NAMES: Record<Say['who'], string> = { rin: 'ริน', mina: 'มีนา', khwankhao: 'ขวัญข้าว', jane: 'เจน', nuan: 'นวล', you: 'คุณ', narrator: '', client: 'ลูกค้า' };
+export const NAMES: Record<Say['who'], string> = { rin: 'ริน', mina: 'มินะ', khwankhao: 'ซานาเอะ', jane: 'อากาเนะ', nuan: 'ยูซึกิ', you: 'คุณ', narrator: '', client: 'ลูกค้า' };
 
 /** A modal window. The browser traps focus and closes it on Escape. */
 export function openDialog(title: string, body: (close: () => void) => (Node | string | false)[], className = ''): void {
