@@ -14,7 +14,7 @@ const ALL_PEOPLE: { id: Heroine; name: string; line: string; soon: string }[] = 
 ];
 /** A partner opens once her pictures and at least one story are in the game. */
 const isReady = (id: Heroine) => !!SPRITES[id].work && Object.keys(story.routes).some((r) => r.startsWith(`${id}-`));
-const PEOPLE = ALL_PEOPLE.filter((p) => isReady(p.id));
+export const PEOPLE = ALL_PEOPLE.filter((p) => isReady(p.id));
 const SOON = ALL_PEOPLE.filter((p) => !isReady(p.id) && p.id !== 'nuan').map((p) => ({ ...p, line: p.soon }));
 const FOLDERS: { id: Tone; name: string; genre: string; line: string }[] = [
   { id: 'pink', name: 'แฟ้มชมพู', genre: 'โรแมนติกคอมเมดี้', line: 'แผนเดตจะพังทุกข้อ และนั่นอาจเป็นข้อดี' },

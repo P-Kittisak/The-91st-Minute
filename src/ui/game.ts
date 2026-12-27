@@ -1,13 +1,13 @@
 import { sound } from '../audio';
 import { Runner } from '../engine/runner';
 import { loadSet, readFork, storeSet, writeFork, writeSave, type Look, type Save } from '../engine/saves';
-import { settings } from '../engine/settings';
+import { changeSettings, settings } from '../engine/settings';
 import { applyEffects, meets } from '../engine/state';
 import type { Chat, Choice, Heroine, Option, Outfit, Receipt, Say, Stage } from '../engine/types';
 import { story } from '../story';
-import { PICTURES, SPRITES, spriteFile } from '../story/art';
+import { avatarFile, PICTURES, SPRITES, spriteFile } from '../story/art';
 import { jobs, type PlanCard } from '../story/plans';
-import { confirmDialog, dialogOpen, endingsDialog, logDialog, NAMES, openDialog, settingsDialog, slotsDialog, type LogLine } from './dialogs';
+import { applyLook, confirmDialog, dialogOpen, endingsDialog, logDialog, NAMES, openDialog, settingsDialog, slotsDialog, type LogLine } from './dialogs';
 import { h, wait } from './dom';
 import { drawReceipt } from './receipt';
 import { anyRoute, routePicker } from './route-picker';
@@ -15,6 +15,13 @@ import { anyRoute, routePicker } from './route-picker';
 const GLANCE: Record<Heroine, string> = { rin: 'มองนาฬิกาอยู่เหรอคะ ...ปกติคนที่มองคือฉัน', mina: 'เฮ้ ฉันอยู่ทางนี้ ไม่ได้อยู่ในนาฬิกา',
   khwankhao: 'คุณดูนาฬิกาครั้งที่สองแล้วค่ะ ...ฉันจดไว้', jane: 'เวลาเป็นเงินเป็นทอง แต่มองฉันไม่คิดเงิน', nuan: 'ไม่ต้องรีบ เที่ยวสุดท้ายรอคนเสมอ' };
 const art = (path: string) => `${import.meta.env.BASE_URL}art/${path}`;
+const ICONS = {
+  eye: '<path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  eyeOff: '<path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 20 20 4"/>',
+  frame: '<path d="M3 8V4h5M16 4h5v4M21 16v4h-5M8 20H3v-4"/>',
+};
+/** Keys that belong to taking a screenshot must not bring the menus back. */
+const CAPTURE_KEYS = /^(Shift|Control|Alt|Meta|PrintScreen|F\d+)$/;
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export class Game {
@@ -30,12 +37,15 @@ export class Game {
   private readonly autoButton = this.tool('อัตโนมัติ', 'A', () => this.setAuto(!this.auto));
   private readonly skipButton = this.tool('ข้าม', 'S', () => this.setSkip(!this.skip));
   private readonly tools = h('nav', { className: 'tools', ariaLabel: 'เครื่องมือ' },
-    this.tool('เมนู', 'Esc', () => this.menu()), this.tool('ประวัติ', 'L', () => logDialog(this.log)), this.autoButton, this.skipButton);
+    this.tool('เมนู', 'Esc', () => this.menu()), this.tool('ประวัติ', 'L', () => logDialog(this.log)), this.autoButton, this.skipButton,
+    this.iconTool('ซ่อนเมนู', 'U', 'eyeOff', 'tuck', () => this.setClean(true)), this.iconTool('ซ่อนทั้งหมด', 'H', 'frame', 'all', () => this.bare()),
+    this.iconTool('แสดงเมนู', 'U', 'eye', 'untuck', () => this.setClean(false)));
   private readonly root = h('main', { className: 'game' }, this.bg, this.actor, this.cg, this.clock, this.toast, this.box, this.layer, this.tools);
   private readonly runner: Runner;
   private readonly seen = loadSet('seen');
   private readonly log: LogLine[] = [];
   private readonly listeners = new AbortController();
+  private static hinted = false;
   private look: Look = {};
   private auto = false;
   private skip = false;
@@ -82,15 +92,41 @@ export class Game {
     return h('button', { type: 'button', title: `${label} (${key})`, onclick: act }, label);
   }
 
+  private iconTool(label: string, key: string, icon: keyof typeof ICONS, className: string, act: () => void): HTMLButtonElement {
+    const picture = h('i', { innerHTML: `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[icon]}</svg>` });
+    return h('button', { type: 'button', className, title: `${label} (${key})`, ariaLabel: label, onclick: act }, picture, h('span', {}, label));
+  }
+
+  /** Tucks the toolbar and clock away while the story carries on. */
+  private setClean(on: boolean): void {
+    changeSettings({ clean: on });
+    applyLook();
+    sound.play('card');
+  }
+
+  /** Hides everything but the picture until the next tap or key, for screenshots. */
+  private bare(): void {
+    this.setSkip(false);
+    this.toast.classList.remove('on');
+    this.root.classList.add('bare');
+    if (!Game.hinted) this.say_('แตะตรงไหนก็ได้เพื่อเรียกกลับ', 1500);
+    Game.hinted = true;
+  }
+
+  private paused(): boolean {
+    return dialogOpen() || document.hidden || this.root.classList.contains('bare');
+  }
+
   private key(e: KeyboardEvent): void {
     if (dialogOpen() || e.ctrlKey || e.altKey || e.metaKey || e.repeat) return;
-    if (this.root.classList.contains('bare')) { e.preventDefault(); this.root.classList.remove('bare'); return; }
+    if (this.root.classList.contains('bare')) { if (CAPTURE_KEYS.test(e.key)) return; e.preventDefault(); this.root.classList.remove('bare'); return; }
     // e.code keeps the shortcuts working on a Thai keyboard layout.
     if (e.code === 'Escape') { e.preventDefault(); this.menu(); }
     else if (e.code === 'KeyL') logDialog(this.log);
     else if (e.code === 'KeyA') this.setAuto(!this.auto);
     else if (e.code === 'KeyS') this.setSkip(!this.skip);
-    else if (e.code === 'KeyH') this.root.classList.add('bare');
+    else if (e.code === 'KeyH') this.bare();
+    else if (e.code === 'KeyU') this.setClean(!settings.clean);
     else if ((e.code === 'Space' || e.code === 'Enter') && !this.box.hidden && !(document.activeElement instanceof HTMLButtonElement && document.activeElement !== this.box)) {
       e.preventDefault();
       this.press();
@@ -122,11 +158,11 @@ export class Game {
 
   private wasSeen = false;
 
-  private say_(text: string): void {
+  private say_(text: string, ms = 3600): void {
     this.toast.textContent = text;
     this.toast.classList.add('on');
     clearTimeout(this.toastTimer);
-    this.toastTimer = window.setTimeout(() => this.toast.classList.remove('on'), 3600);
+    this.toastTimer = window.setTimeout(() => this.toast.classList.remove('on'), ms);
   }
 
   private menu(): void {
@@ -137,9 +173,10 @@ export class Game {
         item('บันทึก', () => this.save()),
         item('โหลด', () => slotsDialog('load', (_slot, save) => { if (save) this.leave(() => new Game(this.root.parentElement!, this.onExit, save)); })),
         item('ตั้งค่า', settingsDialog),
-        item('ซ่อนหน้าจอ', () => this.root.classList.add('bare')),
+        item(settings.clean ? 'แสดงเมนู' : 'ซ่อนเมนูระหว่างเล่น', () => this.setClean(!settings.clean)),
+        item('ซ่อนทั้งหมดเพื่อแคปหน้าจอ', () => this.bare()),
         item('กลับหน้าแรก', () => this.leave(() => this.onExit(false)))),
-      h('p', { className: 'keys' }, 'Space ไปต่อ · 1-9 เลือกคำตอบ · A อัตโนมัติ · S ข้าม · L ประวัติ · H ซ่อน')];
+      h('p', { className: 'keys' }, 'Space ไปต่อ · 1-9 เลือกคำตอบ · A อัตโนมัติ · S ข้าม · L ประวัติ · U ซ่อนเมนู · H ซ่อนทั้งหมด')];
     }, 'small');
   }
 
@@ -290,7 +327,7 @@ export class Game {
     while (left > 0) {
       await wait(100);
       if (turn !== this.turn || !this.auto) return;
-      if (!dialogOpen() && !document.hidden) left -= 100;
+      if (!this.paused()) left -= 100;
     }
     this.advance();
   }
@@ -320,7 +357,7 @@ export class Game {
     void this.countdown(turn, bar, step.timer.seconds * (settings.timer === 'long' ? 2 : 1) * 1000, stay);
   }
 
-  /** The clock stops while a menu is open or the tab is hidden. */
+  /** The clock stops while a menu is open, the screen is cleared or the tab is hidden. */
   private async countdown(turn: number, bar: HTMLElement, total: number, done: () => void): Promise<void> {
     let left = total;
     let last = performance.now();
@@ -328,7 +365,7 @@ export class Game {
       await wait(50);
       if (turn !== this.turn) return;
       const now = performance.now();
-      if (!dialogOpen() && !document.hidden) {
+      if (!this.paused()) {
         const before = Math.ceil(left / 1000);
         left -= Math.min(now - last, 250);
         if (left > 0 && Math.ceil(left / 1000) < before) sound.play('countdown');
@@ -344,10 +381,12 @@ export class Game {
     const draft = h('p', { className: 'draft', ariaHidden: 'true' });
     const next = h('button', { type: 'button', className: 'stamp', hidden: true, onclick: () => this.advance() }, 'วางมือถือ');
     let fast = calm();
-    const phone = h('section', { className: 'phone', ariaLabel: `แชตกับ${NAMES[step.with]}`, onclick: () => { fast = true; } }, h('header', {}, NAMES[step.with]), log, draft, next);
+    const face = () => h('img', { src: art(avatarFile(step.with)), alt: '' });
+    const phone = h('section', { className: 'phone', ariaLabel: `แชตกับ${NAMES[step.with]}`, onclick: () => { fast = true; } }, h('header', {}, face(), h('b', {}, NAMES[step.with])), log, draft, next);
     this.layer.replaceChildren(phone);
     sound.play('phone');
     const pause = async (ms: number) => { if (!fast) await wait(ms); return turn === this.turn; };
+    let last = '';
     for (const m of step.messages) {
       if (m.from === 'them' && m.erased) {
         const n = m.erased.length;
@@ -358,7 +397,8 @@ export class Game {
       if (!await pause(650)) return;
       draft.textContent = '';
       sound.play(m.from === 'them' ? 'receive' : 'send');
-      log.append(h('p', { className: m.from }, m.text));
+      log.append(h('div', { className: `line ${m.from}` }, m.from === 'them' && last !== 'them' && face(), h('p', {}, m.text)));
+      last = m.from;
       log.scrollTop = log.scrollHeight;
       this.log.push({ who: m.from === 'them' ? step.with : 'you', text: m.text });
     }

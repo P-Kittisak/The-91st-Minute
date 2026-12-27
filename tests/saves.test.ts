@@ -11,8 +11,8 @@ describe('settings', () => {
     for (const bad of [null, '', '{', 'null', '[]', '"x"']) expect(parseSettings(bad)).toEqual(DEFAULTS);
   });
   it('keeps good values, limits extreme ones and drops wrong types', () => {
-    expect(parseSettings('{"music":0.2,"textSize":99,"sfx":"loud","timer":"off","tremble":false}'))
-      .toEqual({ ...DEFAULTS, music: 0.2, textSize: 1.4, timer: 'off', tremble: false });
+    expect(parseSettings('{"music":0.2,"textSize":99,"sfx":"loud","timer":"off","tremble":false,"clean":true}'))
+      .toEqual({ ...DEFAULTS, music: 0.2, textSize: 1.4, timer: 'off', tremble: false, clean: true });
   });
 });
 

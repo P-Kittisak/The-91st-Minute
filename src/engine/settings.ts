@@ -7,13 +7,15 @@ export interface Settings {
   tremble: boolean;
   timer: 'normal' | 'long' | 'off';
   vibrate: boolean;
+  /** Play with the toolbar and clock tucked away; the story text stays. */
+  clean: boolean;
   music: number;
   ambience: number;
   sfx: number;
 }
 
 export const DEFAULTS: Settings = {
-  textSpeed: 26, autoDelay: 1.4, textSize: 1, tremble: true, timer: 'normal', vibrate: true,
+  textSpeed: 26, autoDelay: 1.4, textSize: 1, tremble: true, timer: 'normal', vibrate: true, clean: false,
   music: 0.6, ambience: 0.7, sfx: 0.8,
 };
 
@@ -30,6 +32,7 @@ export function parseSettings(json: string | null): Settings {
   }
   if (typeof raw.tremble === 'boolean') out.tremble = raw.tremble;
   if (typeof raw.vibrate === 'boolean') out.vibrate = raw.vibrate;
+  if (typeof raw.clean === 'boolean') out.clean = raw.clean;
   if (raw.timer === 'normal' || raw.timer === 'long' || raw.timer === 'off') out.timer = raw.timer;
   return out;
 }

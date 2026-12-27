@@ -35,6 +35,7 @@ export function confirmDialog(title: string, text: string, action: string, act: 
 export function applyLook(): void {
   document.documentElement.style.setProperty('--text-size', String(settings.textSize));
   document.documentElement.classList.toggle('still', !settings.tremble);
+  document.documentElement.classList.toggle('clean', settings.clean);
 }
 
 export function settingsDialog(): void {
@@ -51,7 +52,7 @@ export function settingsDialog(): void {
       input.addEventListener('change', () => { if (key === 'textSpeed') preview(); else sound.play('pick'); });
       return h('label', { className: 'row' }, h('span', {}, label), input, out);
     };
-    const toggle = (label: string, note: string, key: 'tremble' | 'vibrate') => {
+    const toggle = (label: string, note: string, key: 'tremble' | 'vibrate' | 'clean') => {
       const input = h('input', { type: 'checkbox', checked: settings[key] });
       input.addEventListener('change', () => { set({ [key]: input.checked }); sound.play('pick'); });
       return h('label', { className: 'row check' }, h('span', {}, label, h('small', {}, note)), input);
@@ -94,6 +95,7 @@ export function settingsDialog(): void {
           radio.addEventListener('change', () => { set({ timer: value }); sound.play('pick'); });
           return h('label', {}, radio, label);
         })),
+        toggle('ซ่อนเมนูระหว่างเล่น', 'เหลือแค่ปุ่มรูปตาจาง ๆ ไว้เรียกกลับ', 'clean'),
         toggle('สั่นตามจังหวะหัวใจ', 'เฉพาะมือถือที่รองรับ', 'vibrate'),
         h('footer', {}, ...full, h('button', { type: 'button', className: 'plain', onclick: () => { set({ ...DEFAULTS }); draw(); } }, 'คืนค่าเริ่มต้น')));
       preview();

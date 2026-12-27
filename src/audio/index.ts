@@ -19,7 +19,7 @@ class Sound {
   private layers: { music?: Layer; ambience?: Layer } = {};
 
   /** Browsers only allow sound after a click, so the start button calls this. */
-  unlock(): void {
+  async unlock(): Promise<void> {
     if (this.ctx) return;
     const ctx = new AudioContext();
     const limit = ctx.createDynamicsCompressor();
@@ -31,6 +31,7 @@ class Sound {
       if (ctx.state === 'running') Object.values(this.layers).forEach((l) => l.player.schedule(ctx.currentTime + AHEAD));
     }, 300);
     document.addEventListener('visibilitychange', () => void (document.hidden ? ctx.suspend() : ctx.resume()));
+    await ctx.resume();
   }
 
   /** Brings the volumes in line with the current settings. */

@@ -5,6 +5,10 @@ interface Piece { bpm: number; chords: number[][]; melody: (number | null)[]; le
 const _ = null;
 
 export const MUSIC: Record<string, Piece> = {
+  // The front page: a hopeful tune that keeps almost resolving, then holds its last note too long.
+  title: { bpm: 88, lead: 'triangle', soft: 1, chords: [[50, 57, 62, 66], [49, 57, 61, 64], [47, 54, 62, 66], [43, 55, 59, 62], [42, 57, 61, 66], [43, 50, 59, 66], [40, 55, 59, 62], [45, 52, 62, 64]],
+    melody: [78, _, _, 76, 74, _, 69, _, 73, _, _, 76, _, _, 69, _, 74, _, 78, _, 81, _, _, 78, 79, _, _, _, 78, _, 74, _,
+      76, _, _, 73, 69, _, 73, _, 74, _, _, 78, _, _, 83, _, 81, _, 79, _, 76, _, 74, _, 76, _, _, _, _, _, _, _] },
   // Easy morning walk, a little crooked.
   office: { bpm: 92, lead: 'triangle', soft: 1, chords: [[50, 57, 62, 66], [47, 54, 59, 62], [43, 50, 59, 62], [45, 52, 57, 61]],
     melody: [74, _, 78, _, 76, 74, _, 69, 71, _, _, 74, 73, _, 71, _, 67, _, 71, 74, _, 76, _, _, 73, _, 76, _, 69, _, _, _] },

@@ -2,7 +2,7 @@ import { existsSync, readdirSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import type { Face, Heroine, Outfit } from '../src/engine/types';
 import { story } from '../src/story';
-import { PICTURES, SPRITES, spriteFile } from '../src/story/art';
+import { avatarFile, PICTURES, SPRITES, spriteFile } from '../src/story/art';
 
 const root = new URL('../public/art/', import.meta.url);
 
@@ -16,6 +16,10 @@ it('always finds a picture, even for faces that are not drawn yet', () => {
   for (const who of ['rin', 'mina'] as Heroine[]) for (const o of ['work', 'date', 'festival'] as Outfit[]) for (const f of faces) {
     expect(existsSync(new URL(spriteFile(who, o, f), root))).toBe(true);
   }
+});
+
+it('has a chat picture for everyone', () => {
+  for (const who of Object.keys(SPRITES) as Heroine[]) expect(existsSync(new URL(avatarFile(who), root))).toBe(true);
 });
 
 it('has every background the story uses', () => {

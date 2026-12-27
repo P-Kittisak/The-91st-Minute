@@ -25,6 +25,9 @@ export function spriteFile(who: Heroine, outfit: Outfit, face: Face): string {
   return `sprites/${who}-${dressed}-${pick}.webp`;
 }
 
+/** The round picture shown beside her name in chats. */
+export const avatarFile = (who: Heroine): string => `avatars/${who}.webp`;
+
 export interface Picture { id: string; title: string }
 
 /** Full-screen pictures in public/art/cg, in gallery order. */
