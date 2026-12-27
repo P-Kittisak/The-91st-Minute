@@ -1,0 +1,90 @@
+<!doctype html><meta charset="utf-8"><title>sound</title>
+<script type="module">
+// The whole soundtrack in one go: the game's own tunes, rooms, effects and voices, placed by timeline.js.
+import { startAmbience } from '/src/audio/ambience.ts';
+import { startMusic } from '/src/audio/music.ts';
+import { SFX } from '/src/audio/sfx.ts';
+import { puff, tone } from '/src/audio/synth.ts';
+import { BAR, CAST, COUNT, END, LAST, OPEN, PLAY, T0, TONES, TOTAL } from './timeline.js';
+
+const LEVEL = { music: 2.3, room: 2, sfx: .8, voice: 1 };
+window.mix = async (only) => {
+  const rate = 48000, ctx = new OfflineAudioContext(2, Math.ceil(TOTAL * rate), rate);
+  const on = (k) => (!only || only === k ? 1 : 0);
+  const duck = ctx.createGain(); duck.connect(ctx.destination);
+  const bus = (k, to) => { const g = ctx.createGain(); g.gain.value = LEVEL[k] * on(k); g.connect(to); return g; };
+  const music = bus('music', duck), room = bus('room', duck), sfx = bus('sfx', ctx.destination), voice = bus('voice', ctx.destination);
+
+  /** A layer heard from a to b, fading at both ends. */
+  const layer = (to, a, b, rise, fall, level = 1) => {
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0, 0); g.gain.setValueAtTime(0, a); g.gain.linearRampToValueAtTime(level, a + rise);
+    g.gain.setValueAtTime(level, Math.max(a + rise, b - fall)); g.gain.linearRampToValueAtTime(0, b);
+    g.connect(to); return g;
+  };
+  // The synth reads "now" from the context, so a stand-in lets a tune begin later.
+  const later = (at) => ({ currentTime: at - .12, sampleRate: rate, createOscillator: () => ctx.createOscillator(), createGain: () => ctx.createGain() });
+  const tune = (name, at, until, out) => startMusic(later(at), out, name).schedule(until);
+  const ambient = (name, a, b, level = 1) => startAmbience(ctx, layer(room, a, b, .5, .5, level), name).schedule(b);
+  const play = (name, at, level = 1) => { const g = ctx.createGain(); g.gain.value = level; g.connect(sfx); SFX[name](ctx, g, at); };
+  const tick = (at, level = 1, low = false) => puff(ctx, sfx, at, { freq: low ? 1500 : 2900, q: 5, gain: .3 * level, length: .05 });
+  const boom = (at, level = 1) => { tone(ctx, sfx, at, { freq: 118, to: 36, gain: .6 * level, length: .9 }); puff(ctx, sfx, at, { filter: 'lowpass', freq: 900, gain: .3 * level, length: .16 }); };
+
+  const said = [];
+  const say = async (id, at) => {
+    const buffer = await ctx.decodeAudioData(await (await fetch(`/voice/${id}.mp3`)).arrayBuffer());
+    const s = ctx.createBufferSource(); s.buffer = buffer; s.connect(voice); s.start(at);
+    said.push([at, at + buffer.duration]);
+  };
+
+  // 1. The date: a clock, a room, the polite rehearsed tune.
+  for (let i = 0; i < 3; i++) tick(.2 + i, 1, i % 2 === 1);
+  ambient('cafe', OPEN.place, OPEN.slip, 1);
+  tune('date', OPEN.place, OPEN.slip - .3, layer(music, OPEN.place, OPEN.slip, .4, .05, .8));
+  for (let i = 0; i < 22; i++) { const x = (i + .5) / 22, y = x < .5 ? (x / 4) ** (1 / 3) : 1 - (2 * (1 - x)) ** (1 / 3) / 2; tick(OPEN.spin + y * .75, .5, i % 2 === 1); }
+  await say('rin-1rl15ar0rty', OPEN.first);
+  await say('rin-gtv6is871f', OPEN.thanks);
+  tick(OPEN.slip, 1.6); play('heart', OPEN.slip, 1);
+  await say('rin-28xlel3bl91', OPEN.voice);
+
+  // 2-6. One tune from the title to the numbers, with the clock keeping its beat.
+  const stop = COUNT.to;
+  const main = layer(music, T0, stop + 1.6, .01, 1.5);
+  tune('title', T0, T0 + 16 * BAR - .01, main);
+  tune('title', T0 + 16 * BAR, stop - .02, main); // begins again instead of taking its usual rest
+  boom(T0); play('slip', T0 + .35);
+  for (let b = 8; T0 + b * BAR / 4 < stop - .1; b++) tick(T0 + b * BAR / 4, b % 4 ? .3 : .5, b % 2 === 1);
+  for (const c of CAST) { play('enter', c.from, 1.2); boom(c.from, .5); await say(c.voice, c.from + c.at); }
+  for (const p of PLAY) {
+    boom(p.from, .5);
+    for (const s of await (await fetch(`/trailer/output/${p.id}.json`)).json()) {
+      if (s.at < 0 || s.at > p.to - p.from - .05) continue;
+      if (s.kind === 'voice') await say(s.id, p.from + s.at);
+      else play(s.id, p.from + s.at, s.id === 'print' ? 1 : .8);
+    }
+  }
+  for (const n of TONES) { boom(n.from, .8); play('shutter', n.from, .8); }
+  for (let i = 0; i < 3; i++) play('stamp', COUNT.from + i * BAR / 4, .8);
+
+  // 7. The last line, almost alone.
+  ambient('clockshop', LAST.from, LAST.to, .45);
+  tune('minute91', LAST.from + .2, LAST.to - .8, layer(music, LAST.from, LAST.to + 1.2, .3, 1.6, 1.15));
+  await say('rin-19ofrjsrde7', LAST.voice);
+
+  // 8. End card.
+  play('slip', END.from + .1); boom(END.from, .6);
+  tune('title', END.from + .1, END.to - 2.4, layer(music, END.from, END.to, .01, 2.6));
+
+  // The music steps back under every line, as in the game.
+  duck.gain.setValueAtTime(1, 0);
+  for (const [a, b] of said) { duck.gain.setTargetAtTime(.45, Math.max(0, a - .08), .07); duck.gain.setTargetAtTime(1, b, .25); }
+
+  const got = await ctx.startRendering();
+  const l = got.getChannelData(0), r = got.getChannelData(1), pcm = new Float32Array(l.length * 2);
+  for (let i = 0; i < l.length; i++) { pcm[2 * i] = l[i]; pcm[2 * i + 1] = r[i]; }
+  const bytes = new Uint8Array(pcm.buffer); let text = '';
+  for (let i = 0; i < bytes.length; i += 32768) text += String.fromCharCode(...bytes.subarray(i, i + 32768));
+  return btoa(text);
+};
+window.ready = true;
+</script>

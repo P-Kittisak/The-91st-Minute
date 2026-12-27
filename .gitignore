@@ -6,3 +6,5 @@ playwright-report/
 .playwright-mcp/
 __pycache__/
 voice/output/
+trailer/output/
+trailer/*.mp4

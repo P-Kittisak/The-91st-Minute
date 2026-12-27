@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><title>ตัวอย่างเกม นาทีที่เก้าสิบเอ็ด</title>
+<style>
+:root{--ink:#16243f;--night:#0d1830;--paper:#fbf7ec;--gold:#ffc65c;--accent:#2a5fb0}
+*{box-sizing:border-box}
+body{margin:0;background:#000;color:var(--paper);font-family:"IBM Plex Sans Thai","Leelawadee UI",sans-serif;line-height:1.35}
+#film{position:relative;width:1920px;height:1080px;overflow:hidden;background:var(--night)}
+.scene{position:absolute;inset:0;overflow:hidden}
+.scene:not(.on){display:none}
+.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.shade{position:absolute;inset:0}
+.left{background:linear-gradient(90deg,#0d1830f5,#0d1830cc 34%,#0d183000 66%),linear-gradient(0deg,#0d1830b0,#0d183000 36%)}
+.actor{position:absolute;transform-origin:50% 40%}
+.actor img{position:absolute;left:50%;bottom:0;height:100%;transform:translateX(-50%);visibility:hidden}
+.actor img.on{visibility:visible}
+.dial{position:absolute;overflow:visible}
+.dial line{stroke:#fbf7ecd0;stroke-width:.8;stroke-linecap:round}
+.dial .major{stroke-width:1.7}.dial .extra{stroke:var(--gold);stroke-width:3}
+.dial .hand{stroke-width:1.4;stroke:var(--paper)}
+.minute{position:absolute;left:150px;top:300px;font-weight:700}
+.minute span{display:block;font-size:64px;line-height:1.2}
+.minute b{display:block;font-size:330px;line-height:1.02;font-variant-numeric:tabular-nums;letter-spacing:-8px}
+.sub{position:absolute;min-height:0;padding:22px 38px 26px;border-radius:12px;background:var(--paper);color:var(--ink);box-shadow:0 14px 50px #0b152a88}
+.sub.true{border-radius:12px 42px 12px 34px;background:#fffdf6}
+.sub b{display:block;font-size:34px;color:var(--accent);font-weight:600}
+.sub p{margin:2px 0 0;font-size:52px;line-height:1.42;white-space:nowrap}
+h1,h2{margin:0;font-weight:700;line-height:1.22;text-shadow:0 6px 36px #0d1830}
+.head{position:absolute;left:96px;top:150px}
+.head h2{font-size:86px}
+.head p{margin:18px 0 0;font-size:38px;text-shadow:0 3px 16px #0d1830}
+.who{position:absolute;left:130px;top:300px}
+.who h2{font-size:210px;line-height:1.15}
+.who p{margin:6px 0 0;font-size:46px;text-shadow:0 3px 16px #0d1830}
+.label{position:absolute;left:0;bottom:120px;padding:26px 80px 32px 130px;color:#fff;border-radius:0 18px 18px 0}
+.label small{display:block;font-size:36px}.label b{font-size:104px;line-height:1.25}
+.shot{position:absolute;inset:0;width:1920px;height:1080px}
+.nums{position:absolute;left:0;right:0;top:70px;display:flex;justify-content:center;gap:130px;text-align:center}
+.nums b{display:block;font-size:210px;line-height:1.05;font-variant-numeric:tabular-nums}
+.nums span{font-size:50px}
+.end{position:absolute;left:0;right:0;text-align:center}
+</style></head><body><div id="film"></div>
+<script type="module">
+import { dial } from '/src/ui/dial.ts';
+import { CAST, COUNT, END, LAST, OPEN, PLAY, T0, TONES, TOTAL, BAR } from './timeline.js';
+
+const film = document.querySelector('#film');
+const el = (tag, cls = '', html = '') => { const e = document.createElement(tag); e.className = cls; e.innerHTML = html; return e; };
+const clamp = (x) => Math.max(0, Math.min(1, x));
+const part = (t, a, b) => clamp((t - a) / (b - a));
+const out = (x) => 1 - (1 - x) ** 3;
+const inout = (x) => (x < .5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2);
+const back = (x) => 1 + 2.4 * (x - 1) ** 3 + 1.4 * (x - 1) ** 2;
+const css = (e, s) => Object.assign(e.style, s);
+const scenes = [];
+/** draw(t, whole): t counts from the scene's own start. */
+function scene(from, to, build) {
+  const e = el('div', 'scene');
+  film.append(e);
+  scenes.push({ from, to, e, draw: build(e) });
+}
+/** Decoded before it is painted, or a frame could be shot without it. */
+const image = (src, cls = '') => { const i = new Image(); i.decoding = 'sync'; i.className = cls; if (src) i.src = src; return i; };
+const bg = (name) => image(`/art/${name}.webp`, 'bg');
+const BLINKS = [1.3, 4.1, 7.4, 10.2];
+
+/** A character whose face changes at given seconds, who breathes and blinks like in the game. */
+function actor(who, outfit, faces, box) {
+  const e = el('div', 'actor');
+  css(e, { left: `${box.x}px`, bottom: `${box.bottom}px`, height: `${box.height}px`, width: '10px' });
+  const pics = faces.map(([, f]) => image(`/art/sprites/${who}-${outfit}-${f}.webp`));
+  const lids = faces.map(([, f]) => { const i = image(`/art/lids/${who}-${f}.webp`); i.onerror = () => { i.gone = true; }; return i; });
+  e.append(...pics, ...lids);
+  return { e, draw(t, move = {}) {
+    let k = 0;
+    faces.forEach(([at], i) => { if (t >= at) k = i; });
+    const shut = BLINKS.some((b) => t > b && t < b + .13);
+    pics.forEach((p, i) => p.classList.toggle('on', i === k));
+    lids.forEach((p, i) => p.classList.toggle('on', i === k && shut && !p.gone));
+    const breath = 1 + .003 * (1 - Math.cos(t * 2 * Math.PI / 4.6));
+    css(e, { opacity: move.opacity ?? 1, transform: `translate(${move.x ?? 0}px, ${move.y ?? 0}px) scale(${move.scale ?? 1}, ${(move.scale ?? 1) * breath})` });
+  } };
+}
+
+/** The game's own dialogue box, letters appearing as they do in play. */
+const letters = (s) => [...new Intl.Segmenter('th', { granularity: 'grapheme' }).segment(s)].map((x) => x.segment);
+function subtitle(name, lines, real, place) {
+  const e = el('div', `sub${real ? ' true' : ''}`, `<b>${name}</b><p></p>`);
+  css(e, place);
+  const p = e.querySelector('p');
+  return { e, draw(t, from, to = 1e9) {
+    const line = [...lines].reverse().find(([at]) => t >= from + at) ?? lines[0];
+    const all = letters(line[1]), shown = Math.floor(Math.max(0, t - from - line[0]) / .032);
+    p.innerHTML = all.slice(0, shown).join('') + `<span style="opacity:0">${all.slice(shown).join('')}</span>`;
+    const a = out(part(t, from - .15, from + .2)) * (1 - part(t, to - .2, to));
+    css(e, { opacity: a, transform: `translateY(${(1 - a) * 26}px)` });
+  } };
+}
+
+function clock(size, x, y, short = false) {
+  const e = dial();
+  css(e, { width: `${size}px`, height: `${size}px`, left: `${x - size / 2}px`, top: `${y - size / 2}px` });
+  const lines = [...e.querySelectorAll('line')], hand = lines.pop(), extra = lines.pop();
+  if (short) hand.setAttribute('y1', '34'); // keep the title readable
+  return { e, draw(minute, marks = 90, over = 0) {
+    lines.forEach((l, i) => { l.style.opacity = i < marks ? 1 : 0; });
+    extra.style.opacity = over;
+    const turn = Math.min(minute, 90) * 3.56 + clamp(over) * 11.6 + (over > 1 ? (over - 1) * 11.6 : 0);
+    hand.setAttribute('transform', `rotate(${turn} 100 100)`);
+    hand.style.stroke = over > .3 ? '#ffc65c' : '#fbf7ec';
+  } };
+}
+
+// 1. The rehearsed date, minute 1 to 90, and the hand that goes one further.
+scene(0, T0, (e) => {
+  const place = bg('bg/cafe'), shade = el('div', 'shade left'), black = el('div', 'shade');
+  black.style.background = '#0d1830';
+  const c = clock(1010, 1335, 505), minute = el('div', 'minute', '<span>นาทีที่</span><b>1</b>'), number = minute.querySelector('b');
+  const rin = actor('rin', 'date', [[0, 'smile'], [OPEN.slip - .75, 'neutral'], [OPEN.slip, 'surprised']], { x: 1335, bottom: -330, height: 1330 });
+  const intro = el('div', 'end', '<h1 style="font-size:138px">เดตรับจ้าง<br>เก้าสิบนาที</h1>');
+  css(intro, { top: '330px', left: '150px', textAlign: 'left' });
+  const place1 = { left: '120px', bottom: '90px' };
+  const s1 = subtitle('ริน', [[0, 'ดีใจจังที่ได้เจอค่ะ'], [2.2, 'วันนี้ฉันรอมาทั้งวันเลย']], false, place1);
+  const s2 = subtitle('ริน', [[0, 'ครบเก้าสิบนาทีค่ะ ขอบคุณที่ใช้บริการ']], false, place1);
+  const s3 = subtitle('ริน', [[0, 'เก้าสิบเอ็ดนาที']], true, place1);
+  e.append(place, shade, black, c.e, rin.e, minute, s1.e, s2.e, s3.e, intro);
+  return (t) => {
+    const show = out(part(t, OPEN.place, OPEN.place + .6)), spin = inout(part(t, OPEN.spin, OPEN.spin + .75)), slip = part(t, OPEN.slip, OPEN.slip + .35);
+    css(place, { transform: `scale(${1.08 - .05 * t / T0})` });
+    black.style.opacity = 1 - show + .62 * part(t, OPEN.slip, OPEN.slip + .2);
+    css(intro, { opacity: out(part(t, .25, .7)) * (1 - part(t, OPEN.place - .25, OPEN.place)), transform: `scale(${1 + .03 * t})`, transformOrigin: '0 50%' });
+    const m = Math.round(1 + spin * 89);
+    number.textContent = slip > 0 ? '91' : m;
+    number.style.color = slip > 0 ? '#ffc65c' : '';
+    css(minute, { opacity: show, transform: `scale(${slip > 0 ? 1 + .1 * (1 - out(slip)) : 1})`, transformOrigin: '0 60%' });
+    c.draw(m, Math.floor(90 * out(part(t, .1, 2))), slip > 0 ? back(slip) : 0);
+    c.e.style.opacity = .25 + .75 * show;
+    rin.draw(t, { opacity: show, y: (1 - show) * 40, scale: 1 + .05 * out(part(t, OPEN.slip, OPEN.slip + 1.8)) });
+    s1.draw(t, OPEN.first, OPEN.spin); s2.draw(t, OPEN.thanks, OPEN.slip - .1); s3.draw(t, OPEN.voice);
+  };
+});
+
+// 2. Title.
+scene(T0, T0 + 2 * BAR, (e) => {
+  const place = bg('bg/pier'), shade = el('div', 'shade'), c = clock(1000, 960, 540, true);
+  shade.style.background = 'radial-gradient(circle,#0d1830b8 20%,#0d1830ee 75%)';
+  const text = el('div', 'end', '<h1 style="font-size:196px"><span>นาทีที่</span><br><span style="color:#ffc65c">เก้าสิบเอ็ด</span></h1><p style="font-size:41px;margin:20px 0 0">เดตรับจ้างเก้าสิบนาที และหนึ่งนาทีที่ไม่มีใครจ้าง</p>');
+  text.style.top = '215px';
+  const flash = el('div', 'shade'); flash.style.background = '#fbf7ec';
+  const [a, b] = text.querySelectorAll('span'), p = text.querySelector('p');
+  e.append(place, shade, c.e, text, flash);
+  return (t) => {
+    css(place, { transform: `scale(${1.12 - .02 * t})` });
+    c.e.style.opacity = .5; c.draw(90, 90, 1);
+    const k = out(part(t, 0, .7));
+    css(a, { display: 'inline-block', opacity: k, transform: `translateY(${(1 - k) * 40}px)` });
+    const l = out(part(t, .34, 1.05));
+    css(b, { display: 'inline-block', opacity: l, transform: `translateY(${(1 - l) * 40}px)` });
+    p.style.opacity = out(part(t, 1.2, 1.9));
+    flash.style.opacity = .85 * (1 - out(part(t, 0, .45)));
+  };
+});
+
+// 3. The five of them.
+CAST.forEach((c, i) => scene(c.from, c.to, (e) => {
+  const place = bg(`bg/${c.bg}`), shade = el('div', 'shade left'), sweep = el('div', 'shade');
+  sweep.style.background = c.glow;
+  const girl = actor(c.who, c.outfit, c.faces, { x: 1360, bottom: -560, height: 1590 });
+  const who = el('div', 'who', `<h2 style="color:${c.glow}">${c.name}</h2><p>${c.job}</p>`), [name, job] = who.children;
+  const s = subtitle(c.name, [[0, c.text]], false, { left: '130px', bottom: '110px' });
+  e.append(place, shade, girl.e, who, s.e, sweep);
+  return (t) => {
+    const k = out(part(t, .08, .75));
+    css(place, { transform: `scale(${1.1 - .012 * t}) translateX(${(i % 2 ? 1 : -1) * t * 3}px)` });
+    girl.draw(t, { x: (1 - k) * 170, opacity: out(part(t, .08, .4)), scale: 1 + .006 * t });
+    css(name, { opacity: k, transform: `translateX(${(1 - k) * -70}px)` });
+    const j = out(part(t, .3, .9));
+    css(job, { opacity: j, transform: `translateX(${(1 - j) * -50}px)` });
+    s.draw(t, c.at + .1);
+    const w = inout(part(t, 0, .42));
+    css(sweep, { transform: `translateX(${w * 101}%)`, visibility: w < 1 ? 'visible' : 'hidden' });
+  };
+}));
+
+// 4. The real game, filmed by capture.mjs.
+const need = [];
+PLAY.forEach((p) => scene(p.from, p.to, (e) => {
+  const shot = image('', 'shot');
+  const shade = el('div', 'shade');
+  shade.style.background = `linear-gradient(90deg,#0d1830f0,#0d1830b0 ${p.dark * .72}%,#0d183000 ${p.dark}%)`;
+  // Never over the words of the game itself.
+  if (p.high) shade.style.maskImage = 'linear-gradient(180deg,#000 38%,transparent 50%)';
+  const head = el('div', 'head', `<h2>${p.head.join('<br>')}</h2><p>${p.note}</p>`), [h, note] = head.children;
+  e.append(shot, shade, head);
+  const frames = Math.round((p.to - p.from) * 30);
+  return (t) => {
+    const src = `/trailer/output/${p.id}/${String(Math.max(0, Math.min(frames - 1, Math.round(t * 30)))).padStart(4, '0')}.jpg`;
+    if (!shot.src.endsWith(src)) { shot.src = src; need.push(shot.decode()); }
+    const [x, y, z] = p.look, k = inout(part(t, 0, p.to - p.from));
+    css(shot, { transformOrigin: `${x * 100}% ${y * 100}%`, transform: `scale(${1 + (z - 1) * k})` });
+    const a = out(part(t, .1, .6)), b = out(part(t, .45, 1));
+    css(h, { opacity: a, transform: `translateX(${(1 - a) * -60}px)` });
+    css(note, { opacity: b, transform: `translateX(${(1 - b) * -40}px)` });
+    e.style.opacity = out(part(t, 0, .18));
+  };
+}));
+
+// 5. Three kinds of story.
+TONES.forEach((n) => scene(n.from, n.to, (e) => {
+  const place = bg(`cg/${n.cg}`), label = el('div', 'label', `<small>${n.file}</small><b>${n.name}</b>`), flash = el('div', 'shade');
+  label.style.background = n.colour; flash.style.background = n.colour;
+  e.append(place, label, flash);
+  return (t) => {
+    css(place, { transform: `scale(${1.03 + .025 * t})` });
+    const k = out(part(t, .05, .5));
+    css(label, { transform: `translateX(${(1 - k) * -102}%)` });
+    flash.style.opacity = 1 - out(part(t, 0, .35));
+  };
+}));
+
+// 6. Everyone, and how much there is to play.
+scene(COUNT.from, COUNT.to, (e) => {
+  const place = bg('bg/nightmarket'), shade = el('div', 'shade');
+  shade.style.background = 'linear-gradient(180deg,#0d1830f5 24%,#0d183070 60%,#0d1830c0)';
+  const order = [['khwankhao', 300], ['mina', 640], ['jane', 1620], ['nuan', 1280], ['rin', 960]];
+  const girls = order.map(([w, x]) => actor(w, 'festival', [[0, 'smile'], [2.7, w === 'rin' ? 'smile' : 'laugh']], { x, bottom: -390, height: 1080 }));
+  const nums = el('div', 'nums', [[5, 'ตัวละคร'], [15, 'เส้นทาง'], [30, 'ตอนจบ']].map(([n, l]) => `<div><b>${n}</b><span>${l}</span></div>`).join(''));
+  e.append(place, ...girls.slice(0, 4).map((g) => g.e), girls[4].e, shade, nums);
+  shade.style.background = 'linear-gradient(180deg,#0d1830f2 26%,#0d183000 48%)';
+  return (t) => {
+    css(place, { transform: `scale(${1.1 - .01 * t})`, filter: 'brightness(.6)' });
+    girls.forEach((g, i) => { const k = out(part(t, .08 * i, .08 * i + .6)); g.draw(t + i * .37, { y: (1 - k) * 200, opacity: k }); });
+    [...nums.children].forEach((d, i) => {
+      const at = i * BAR / 4, k = part(t, at, at + .3);
+      css(d, { opacity: out(k), transform: `scale(${k > 0 ? 1.25 - .25 * back(k) : 1})` });
+      d.firstChild.style.color = i === 2 ? '#ffc65c' : '';
+    });
+    e.style.opacity = out(part(t, 0, .2)) * (1 - part(t, COUNT.to - COUNT.from - .45, COUNT.to - COUNT.from));
+  };
+});
+
+// 7. What she says in the minute nobody paid for.
+scene(LAST.from, LAST.to, (e) => {
+  const place = bg('bg/cafe'), dusk = el('div', 'shade'), c = clock(1010, 1335, 505), v = LAST.voice - LAST.from;
+  dusk.style.background = 'linear-gradient(90deg,#0d1830f0,#1a2450b8 45%,#3a2a5a70),linear-gradient(0deg,#0d1830c0,#0d183000 45%)';
+  const rin = actor('rin', 'date', [[0, 'neutral'], [v + 3.6, 'shy'], [v + 7.1, 'smile']], { x: 1335, bottom: -480, height: 1500 });
+  const minute = el('div', 'minute', '<span>นาทีที่</span><b style="color:#ffc65c">91</b>');
+  const s = subtitle('ริน', [[0, 'ไม่ค่ะ ฉันลืมดูเอง'], [3.65, '...นาทีนี้ไม่มีใครจ้าง'], [7.2, 'อย่าคิดเงินนะ']], true, { left: '120px', bottom: '90px' });
+  e.append(place, dusk, c.e, rin.e, minute, s.e);
+  return (t) => {
+    const len = LAST.to - LAST.from, k = out(part(t, 0, 1));
+    css(place, { transform: `scale(${1.05 + .006 * t})`, filter: 'brightness(.75) saturate(.85)' });
+    c.draw(90, 90, 1); c.e.style.opacity = .8;
+    rin.draw(t, { scale: 1 + .006 * t });
+    s.draw(t, v);
+    e.style.opacity = k * (1 - part(t, len - .5, len));
+  };
+});
+
+// 8. End card.
+scene(END.from, END.to, (e) => {
+  const place = bg('bg/pier'), shade = el('div', 'shade'), c = clock(820, 960, 425, true);
+  shade.style.background = 'radial-gradient(circle at 50% 42%,#0d1830b0 15%,#0d1830f2 75%)';
+  const text = el('div', 'end', '<h1 style="font-size:145px">นาทีที่<br><span style="color:#ffc65c">เก้าสิบเอ็ด</span></h1><p style="font-size:44px;margin:22px 0 0">The 91st Minute</p>');
+  text.style.top = '205px';
+  const how = el('div', 'end', '<p style="font-size:46px;margin:0">เล่นบนเว็บเบราว์เซอร์ ทั้งคอมและมือถือ</p><p style="font-size:34px;margin:12px 0 0;opacity:.85">บทภาษาไทย พากย์ญี่ปุ่น</p>');
+  how.style.top = '862px';
+  const credit = el('div', 'end', '<p style="font-size:26px;margin:0;opacity:.8">ภาพและเสียงพากย์สร้างด้วย AI · เนื้อหาระดับ 13+</p>');
+  credit.style.top = '1005px';
+  e.append(place, shade, c.e, text, how, credit);
+  return (t) => {
+    const len = END.to - END.from;
+    css(place, { transform: `scale(${1.12 - .008 * t})` });
+    c.draw(90, 90, 1); c.e.style.opacity = .45;
+    text.style.opacity = out(part(t, .1, .9)); how.style.opacity = out(part(t, 1.2, 2)); credit.style.opacity = out(part(t, 1.8, 2.6));
+    e.style.opacity = out(part(t, 0, .5)) * (1 - part(t, len - 1, len));
+  };
+});
+
+window.TOTAL = TOTAL;
+window.render = async (t) => {
+  need.length = 0;
+  for (const s of scenes) {
+    const on = t >= s.from && t < s.to;
+    s.e.classList.toggle('on', on);
+    if (on) { s.draw(t - s.from); for (const i of s.e.querySelectorAll('img')) if (i.src && !i.gone) need.push(i.decode().catch(() => {})); }
+  }
+  await Promise.all(need);
+};
+window.warm = async () => {
+  await document.fonts.ready;
+  await Promise.all([...document.images].filter((i) => i.src && !i.src.includes('/output/')).map((i) => i.decode().catch(() => {})));
+};
+await window.warm();
+window.ready = true;
+// Opened by hand: watch it with the finished sound. #12.5 jumps to a second.
+if (location.hash) window.render(+location.hash.slice(1));
+</script></body></html>
