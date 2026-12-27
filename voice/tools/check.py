@@ -14,13 +14,13 @@ PATH = "E:/AI-Models/whisper-large-v3-turbo"
 jobs = json.load(open(sys.argv[1], encoding="utf-8"))
 proc = WhisperProcessor.from_pretrained(PATH)
 model = WhisperForConditionalGeneration.from_pretrained(PATH, dtype=torch.float16).to("cuda")
-plain = lambda s: re.sub(r"[^ก-๙]", "", s).replace("ๆ", "")
+plain = lambda s: re.sub(r"[^ก-๙ぁ-んァ-ヶー一-龯]", "", s).replace("ๆ", "")
 sys.stdout.reconfigure(encoding="utf-8")
 for j in jobs:
     y, _ = librosa.load(j["out"], sr=16000)
     x = proc(y, sampling_rate=16000, return_tensors="pt").input_features.to("cuda", torch.float16)
     with torch.no_grad():
-        ids = model.generate(x, language="th", task="transcribe", max_new_tokens=200)
+        ids = model.generate(x, language=j.get("lang", "th"), task="transcribe", max_new_tokens=200)
     heard = proc.batch_decode(ids, skip_special_tokens=True)[0].strip()
     match = difflib.SequenceMatcher(None, plain(j["text"]), plain(heard)).ratio()
     f0 = librosa.yin(y, fmin=80, fmax=500, sr=16000)

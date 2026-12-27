@@ -112,3 +112,5 @@
 - **ผู้ใช้เลือกเสียง A ให้ริน** ต้นแบบเดิม a-11 มีเสียงซ่าติดมา จึงล้างด้วย DeepFilterNet (`E:\AI-Models\DeepFilter\deep-filter.exe`) แล้วสร้างใหม่ ต้นแบบที่ใช้จริงคือ `voice/rin-ref.wav` (เก็บใน git)
 - กฎคัดคลิป: `check.py` ตรงบท >= 0.92 และ `hiss.py` >= 55 dB (ของเดิมที่ซ่าได้ 41-47) อย่าใช้คำว่า husky/airy/breathy ใน `style` เพราะทำให้ซ่า ปรับความดังด้วย `level.py` เท่านั้น (loudnorm ดันเสียงซ่าขึ้น)
 - ผู้สมัครอีก 4 คน (A/B) อยู่ `voice/output/cast/`: mina a-81/b-71, khwankhao a-81/b-71, jane a-73/b-72, nuan a-72/b-72 รอผู้ใช้เลือก
+- 2026-12-27: ผู้ใช้ขอ **เสียงญี่ปุ่น ซับไทย** รินใช้เสียงเดิม (`voice/rin-ref.wav`) อีก 4 คนไม่ผ่านทั้งหมดในชุดไทย จึงออกแบบใหม่คนละ 3 แนว ฟังที่ `/voice/output/listen/jp/index.html` รอเลือก
+- ต้นแบบชุดญี่ปุ่นอยู่ `voice/output/jp/`: mina a-2 b-2 c-2, khwankhao a-1 b-1 c-1, jane a-2 b-2 c-7, nuan a-7 b-2 c-2 คำบรรยายเสียงและบทแปลตัวอย่างอยู่ `voice/jp-samples.mjs` / `check.py` รับ `"lang": "ja"` / ชื่ออ่านญี่ปุ่น: リン ミーナ クワンカオ ジェーン ヌアン
