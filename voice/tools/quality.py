@@ -4,6 +4,7 @@ import sys
 
 import librosa
 import numpy as np
+from scipy.signal import butter, sosfiltfilt
 
 HOP = 480  # 10 ms at 48 kHz
 db = lambda x: 10 * np.log10(x + 1e-12)
@@ -23,6 +24,19 @@ def segments(level, speech):
         else:
             out.append([a, b])
     return out
+
+
+def clean_low(y, sr=48000):
+    """Remove what lies below any of the voices. Mina's reference carries a 60 Hz mains hum that every take copied."""
+    return sosfiltfilt(butter(8, 100, "highpass", fs=sr, output="sos"), y)
+
+
+def rumble(y, sr=48000):
+    """Level of 40-80 Hz against the voice. A clean mp3 sits near -70 dB (mp3 noise), the hum sat near -45."""
+    S = np.abs(librosa.stft(np.pad(y, (0, max(0, 24576 - len(y)))), n_fft=24576, hop_length=2400)) ** 2
+    f = librosa.fft_frequencies(sr=sr, n_fft=24576)
+    voice = S[(f >= 100) & (f < 3800)].sum(0)
+    return float(db(np.median(S[(f >= 40) & (f < 80)].sum(0)[voice > voice.max() * .05])) - db(voice[voice > voice.max() * .05].mean()))
 
 
 def measure(y, sr=48000):

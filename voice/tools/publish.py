@@ -9,7 +9,7 @@ import librosa
 import numpy as np
 import soundfile as sf
 
-from quality import measure, trim
+from quality import clean_low, measure, trim
 
 ROOT = "E:/Project AI/date-receipt/"
 DUB = ROOT + "voice/output/dub/"
@@ -29,7 +29,7 @@ def level(y, sr=48000):
 
 def publish(r):
     y, _ = librosa.load(f"{DUB}takes/{r['take']}.wav", sr=48000)
-    y = level(y if r["whole"] else trim(y, measure(y)))
+    y = level(clean_low(y if r["whole"] else trim(y, measure(y))))
     wav = f"{DUB}final/{r['id']}.wav"
     sf.write(wav, y, 48000, subtype="PCM_16")
     subprocess.run([FFMPEG, "-y", "-loglevel", "error", "-i", wav, "-ac", "1", "-ar", "44100", "-b:a", "80k", f"{ROOT}public/voice/{r['id']}.mp3"], check=True)
