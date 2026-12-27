@@ -315,6 +315,20 @@
    185
   ]
  ],
+ "neck": [
+  [
+   396,
+   334,
+   416,
+   358
+  ],
+  [
+   474,
+   334,
+   494,
+   358
+  ]
+ ],
  "drafts": {
   "neutral": "output/nuan-work-takes/neutral-1.png",
   "smile": "output/nuan-work-takes/smile-1.png",

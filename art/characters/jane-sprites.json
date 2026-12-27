@@ -60,17 +60,7 @@
    "image": "output/jane/jane-280002.png"
   },
   "date": {
-   "image": "output/jane-outfits/date-1.png",
-   "repairs": [
-    [
-     "jane-date-right",
-     1
-    ],
-    [
-     "jane-date-curls",
-     1
-    ]
-   ],
+   "image": "output/repairs/jane-date-neck.png",
    "pale": [
     [
      578,
@@ -309,6 +299,20 @@
   [
    552,
    170
+  ]
+ ],
+ "neck": [
+  [
+   410,
+   340,
+   432,
+   364
+  ],
+  [
+   494,
+   326,
+   516,
+   358
   ]
  ],
  "drafts": {

@@ -312,6 +312,14 @@
    250
   ]
  ],
+ "neck": [
+  [
+   500,
+   390,
+   520,
+   402
+  ]
+ ],
  "drafts": {
   "neutral": "output/mina-work-takes/neutral-2.png",
   "smile": "output/mina-work-takes/smile-2.png",

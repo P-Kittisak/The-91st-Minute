@@ -3,6 +3,8 @@
 Usage: python check_sprites.py [who ...]     Prints one line per outfit and exits with 1 when something is wrong.
 A gap is fine when it is a real opening (between locks, an arm and the body, the legs); those are listed under "gaps"
 in art/characters/<who>-sprites.json, so any other see-through spot inside the figure is reported.
+The neck is one and the same in all outfits: "neck" lists the corners under the jaw that no collar reaches, and they have
+to look like those of the first outfit. (A repaired collar once came with a neck half as wide again.)
 """
 import json
 import sys
@@ -74,6 +76,16 @@ def faded(a, top):
     return [(round(at[i][1]), round(at[i][0]), int(size[i])) for i in range(n) if size[i] >= 9]
 
 
+def neck_off(first, a, boxes):
+    """How far the corners between jaw and neck are from the first outfit: the worst strip of four rows, as a mean difference per pixel."""
+    def flat(p):
+        k = p[..., 3:].astype(np.float32) / 255
+        return p[..., :3] * k + 128 * (1 - k)
+    side = (a.shape[1] - first.shape[1]) // 2
+    d = np.abs(flat(first) - flat(a[:, side:side + first.shape[1]])).mean(-1)
+    return max(float(d[y:y + 4, x0:x1].mean()) for x0, y0, x1, y1 in boxes for y in range(y0, y1 - 3, 4))
+
+
 def main():
     wrong = 0
     for who in sys.argv[1:] or ("rin", "mina", "khwankhao", "jane", "nuan"):
@@ -94,6 +106,10 @@ def main():
                 fine = cfg["outfits"][outfit].get("trimmed", [])
                 bites = [b for b in bites if not any(abs(b[0] - x) < 12 and abs(b[1] - y) < 12 for x, y in fine)]
                 if bites: notes.append(f"cut away {bites}")
+            if outfit == "work":
+                first = base
+            elif (off := neck_off(first, base, cfg["neck"])) > 8:
+                notes.append(f"neck differs from the first outfit by {off:.0f}")
             bare = faded(base, max(y for _, y in cfg["jaw"]) - 30)
             if bare: notes.append(f"no outline {bare}")
             body = [h for h in holes(base[..., 3]) if h[1] > 430]

@@ -9,14 +9,14 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 from scipy import ndimage as nd
-from scipy.interpolate import PchipInterpolator
 
-from repair import patch
+import necks
+from pen import S, fill, original, stroke, traced
+from repair import load, patch
 
 ART = Path(__file__).resolve().parent.parent
 OUT = ART / "output" / "repairs"
 INK = (27, 21, 27)
-S = 4
 
 
 def ellipse(size, cx, cy, rx, ry):
@@ -88,12 +88,6 @@ def dial(im, cx, cy, rx, ry, hub, hands, font="BOD_B.TTF", dark=165, scale=1.0, 
     return Image.composite(Image.new("RGB", im.size, INK), im, mark)
 
 
-def traced(size, points):
-    m = Image.new("L", (size[0] * S, size[1] * S), 0)
-    ImageDraw.Draw(m).polygon([(x * S, y * S) for x, y in points], fill=255)
-    return m.resize(size, Image.LANCZOS)
-
-
 def cover(im, area, like):
     """Cover a small mark with the nearest pixels of a given colour. `area` is a box or a polygon."""
     a = np.asarray(im).astype(np.float32).copy()
@@ -108,29 +102,6 @@ def cover(im, area, like):
     soft = nd.gaussian_filter(area.astype(np.float32), 1)[..., None]
     a = a * (1 - soft) + fill * soft
     return Image.fromarray(a.clip(0, 255).astype("uint8"))
-
-
-def fill(im, points, colour, blur=0):
-    m = traced(im.size, points)
-    return Image.composite(Image.new("RGB", im.size, colour), im, m.filter(ImageFilter.GaussianBlur(blur)) if blur else m)
-
-
-def stroke(im, points, width, colour=(16, 13, 16)):
-    """A smooth pen line through the points, thinner at both ends."""
-    pts = np.array(points, float)
-    t = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(pts, axis=0).T))])
-    u = np.linspace(0, t[-1], max(8, int(t[-1] * 4)))
-    curve = np.stack([PchipInterpolator(t, pts[:, i])(u) for i in (0, 1)], 1)
-    m = Image.new("L", (im.width * S, im.height * S), 0)
-    d = ImageDraw.Draw(m)
-    for k, (x, y) in enumerate(curve):
-        w = width / 2 * (.55 + .45 * np.sin(np.pi * k / (len(curve) - 1)))
-        d.ellipse([(x - w) * S, (y - w) * S, (x + w) * S, (y + w) * S], fill=255)
-    return Image.composite(Image.new("RGB", im.size, colour), im, m.resize(im.size, Image.LANCZOS))
-
-
-def original(path):
-    return Image.open(ART / "output" / path).convert("RGB")
 
 
 # The front clock is seen at an angle, so its rim is traced.
@@ -220,18 +191,6 @@ def road(im):
     return Image.composite(soft, im, m)
 
 
-def flat_neck(im):
-    """One even shadow under the jaw, where the repaint had drawn a second chin."""
-    a = np.asarray(im).astype(np.float32).copy()
-    m = np.asarray(traced(im.size, [(424, 424), (433, 409), (469, 418), (494, 402), (513, 384), (515, 424), (506, 444), (470, 462), (440, 452), (428, 442)])).astype(np.float32) / 255
-    jaw = np.asarray(traced(im.size, [(390, 380), (410, 398), (433, 410), (469, 419), (493, 404.5), (512, 384), (512, 330), (390, 330)])) > 20
-    line = nd.binary_dilation(jaw, iterations=4) & (a.max(-1) < 155)
-    hair = (a[..., 0] > 205) & (a[..., 1] < 125)
-    m *= 1 - nd.gaussian_filter((jaw | line | nd.binary_dilation(hair, iterations=2)).astype(np.float32), .6)
-    m = m[..., None]
-    return Image.fromarray((a * (1 - m) + np.array([178, 112, 89], np.float32) * m).clip(0, 255).astype("uint8"))
-
-
 def mina_work(im):
     """The stripe down her trousers had a kink in it."""
     teal = im.getpixel((580, 1040))
@@ -243,41 +202,11 @@ def mina_work(im):
     return stroke(im, side, 3.6, (205, 226, 231))
 
 
-def mina_date(im):
-    grey = im.getpixel((5, 5))
-    # one shoulder line on her right instead of two
-    im = fill(im, [(290, 468), (351, 468), (349, 473.6), (336, 481.6), (326, 481.4), (314, 479.4), (300, 480), (290, 482)], grey)
-    im = fill(im, [(292, 473), (302, 473), (302, 480.6), (292, 482.6)], grey)
-    im = fill(im, [(342, 471), (350, 471), (347, 475.4), (342, 478.6)], grey)
-    im = stroke(im, [(300, 482.8), (312, 481.8), (324, 482), (335, 484)], 1.7)
-    # and an unbroken one on her left
-    im = fill(im, [(630, 478), (647, 478), (647, 489), (640, 486.8), (633, 485.4), (630, 484.4)], grey)
-    return stroke(im, [(627, 485.8), (634, 486.8), (640, 488.4), (648, 491.2)], 1.9)
-
-
 def mina_cuff(im):
     """The rolled sleeve was cut off by the frame. It was redrawn on a wider picture and fits inside the old frame."""
     im = im.crop((80, 0, 976, 1344))
     im = fill(im, [(33.4, 806), (31.2, 814), (29, 823), (28.2, 832), (36, 834), (38, 812)], (236, 238, 234), .5)
     return stroke(im, [(33.6, 803), (31.2, 813), (28.8, 823), (27.8, 833)], 2, (16, 13, 16))
-
-
-def mina_festival(im):
-    grey = im.getpixel((5, 5))
-    im = fill(im, [(670, 490), (686, 490), (684, 505), (679.6, 499.8), (675, 498.2), (671, 495.8)], grey)
-    im = stroke(im, [(664, 492.2), (671, 496.6), (677, 500.6), (681, 507)], 1.5, (58, 32, 32))
-    # the lock runs on over the shoulder without a knot
-    shade = im.getpixel((388, 474))
-    im = fill(im, [(373.4, 458.5), (379, 459), (379.5, 466.5), (375.4, 467.4)], grey)
-    im = fill(im, [(375, 466.8), (381, 465.8), (381, 471), (376.4, 472)], shade)
-    im = fill(im, [(363.8, 458), (371.8, 456.5), (374.4, 464), (375.8, 470.5), (370, 471), (366.6, 465)], (229, 100, 80))
-    im = stroke(im, [(361, 453), (365.4, 462), (369, 468.8), (373.2, 476.4)], 1.4, (112, 34, 28))
-    im = stroke(im, [(369.4, 453.6), (372.8, 460), (374.8, 467), (378, 475)], 1.4, (112, 34, 28))
-    im = stroke(im, [(375, 467.2), (380, 465.8), (386, 464.4)], 1.8)
-    im = fill(im, [(563.6, 450.6), (570.6, 460.2), (580, 461.6), (591, 464.4), (591, 459), (578, 457), (567, 451)], grey)  # crumbs behind the lock
-    # one chin line
-    neck = im.getpixel((478, 432))
-    return fill(im, [(436, 415.6), (450, 419.6), (463, 423.4), (469, 422.8), (474, 419.4), (472, 426), (464, 428), (448, 423.6), (436, 419)], neck, .5)
 
 
 HAND_AREA = [(196, 872), (232, 918), (262, 926), (300, 900), (345, 895), (378, 935), (378, 1026), (290, 1026), (255, 1010), (215, 1002), (174, 960), (150, 930)]
@@ -339,51 +268,6 @@ def even_cloth(im, area, cloth, above):
     return Image.fromarray((a * (1 - m) + c * m).clip(0, 255).astype("uint8"))
 
 
-# Sanae's front lock beside her neck, which hangs in front of whatever is mended there.
-LOCK = [(336, 395), (345, 424), (350.6, 433), (355.6, 435.4), (353, 428), (348.4, 418), (352, 424), (358, 433), (364, 440), (371.6, 445.8), (366.4, 438), (361.4, 427), (357.2, 415), (351, 395)]
-SIDE_LOCK = [(312, 398), (317, 408), (323, 413.6), (331, 416), (341, 416.4), (345, 421.6), (331, 422.2), (322, 419.4), (315, 411), (309, 400)]
-
-
-def behind(im, before, locks):
-    """Put the untouched locks back on top."""
-    for s in locks:
-        im = Image.composite(before, im, traced(im.size, s))
-    return im
-
-
-def sanae_festival(im):
-    """Between her hair and her neck stood a scrap of the first blouse's collar."""
-    grey, lit, shade = im.getpixel((5, 5)), (253, 232, 224), (200, 148, 130)
-    before = im
-    im = fill(im, [(357, 416), (366, 418), (374, 418), (381.4, 417), (385, 420), (386.4, 424), (392, 425.4), (399, 424.6), (396, 428), (384, 432.6), (372, 437), (362, 441.4),
-                   (354, 447), (350, 449), (349.4, 434), (351, 424), (358, 424)], grey)
-    neck = [(352, 449.6), (354, 446.8), (362, 441), (372, 436.8), (384, 432.6), (396, 428), (404, 424.2), (409, 422), (413, 429), (411, 436), (404, 446), (396, 452), (384, 459), (379, 463), (378.4, 470),
-            (372.8, 465), (367.6, 458.6), (362.4, 452), (357.6, 450.6)]
-    im = fill(im, neck, lit)
-    im = fill(im, [(352, 449.6), (354, 446.8), (362, 441), (372, 436.8), (384, 432.6), (396, 428), (404, 424.2), (412, 419), (423, 422), (422, 428.6), (412, 430.6), (405, 435.6), (395, 440.4), (382, 444.4), (369, 448), (360.4, 450.8)], shade, .4)
-    im = stroke(im, [(410, 420), (404, 424.2), (396, 428), (384, 432.6), (372, 436.8), (362, 441), (355, 446), (351.4, 451)], 1.7, (104, 32, 28))
-    return behind(im, before, [LOCK])
-
-
-def sanae_date(im):
-    grey, cream, ink = im.getpixel((5, 5)), (254, 245, 228), (58, 42, 34)
-    before = im
-    im = fill(im, [(355, 411), (372, 411), (377, 414), (384.6, 421), (388, 426.4), (395, 428.4), (385, 432), (375, 435.6), (367, 438.6), (360, 432)], grey)
-    im = fill(im, [(382, 410.8), (388, 411.4), (396, 415.8), (386.4, 420.2), (383, 416.6)], grey)
-    # the sweater up to its edge, the collar's rim and both straps run on under the hair
-    im = fill(im, [(341.6, 422), (350, 427), (358, 432.6), (367, 438.6), (374.4, 444.2), (384, 443.4), (384, 452), (379, 455.4), (372, 462), (360, 462), (346, 462), (341, 458)], cream)
-    im = stroke(im, [(371, 447.4), (376, 452), (382, 457), (388, 460.6)], 1.7, ink)
-    im = stroke(im, [(342, 422.4), (350, 427), (358, 432.6), (367.4, 438.4)], 1.7, ink)
-    im = stroke(im, [(366.6, 439), (374, 443.8), (384, 443.4), (394, 442.8), (401.6, 440.6), (408.6, 433.4)], 1.2, (120, 74, 60))
-    im = fill(im, [(347.8, 430), (352.6, 432), (362.6, 464), (357.8, 464)], (122, 72, 34))
-    im = stroke(im, [(347.6, 429), (351.2, 441), (354.6, 453), (358, 465)], 1.7, (48, 30, 22))
-    im = stroke(im, [(352.4, 431), (355.8, 442), (359.4, 453), (363, 465)], 1.7, (48, 30, 22))
-    im = fill(im, [(325.6, 419), (341.6, 419), (341.4, 427), (325.4, 427)], (140, 133, 100))
-    im = stroke(im, [(325.8, 418.6), (325.2, 428)], 1.9, ink)
-    im = stroke(im, [(342, 418.6), (341.4, 428)], 1.9, ink)
-    return behind(im, before, [LOCK, SIDE_LOCK])
-
-
 def dot(im, cx, cy, rx, ry, colour):
     t = np.linspace(0, 2 * np.pi, 40, endpoint=False)
     return fill(im, [(cx + rx * np.cos(k), cy + ry * np.sin(k)) for k in t], colour)
@@ -396,14 +280,6 @@ def jane_surprised(im):
         im = dot(im, x - 4.6, y - 5, 2, 2.3, (252, 250, 250))
         im = dot(im, x + 4, y + 6, 1.1, 1.2, (226, 226, 232))
     return im
-
-
-def sanae_braid(im):
-    """White crumbs and a scratch where the new braid meets her neck."""
-    ink = (58, 24, 16)
-    im = fill(im, [(507, 437.6), (511.4, 440), (514.4, 446), (518, 453.6), (516.4, 459), (515.2, 466.4), (511.6, 463), (508, 452)], im.getpixel((500, 455)))
-    im = fill(im, [(501.4, 419), (506.4, 422), (510.6, 430), (513.4, 438), (509, 435.4), (504.6, 428)], (112, 68, 46))
-    return stroke(im, [(498.6, 414.6), (502.6, 423), (507.4, 431.6), (512, 439), (515.6, 447), (519.6, 455)], 1.9, ink)
 
 
 def sanae_rim(face):
@@ -426,36 +302,6 @@ def nuan_hood(im):
     return stroke(im, [(398, 374.4), (401.4, 377.4), (405.6, 379.6)], 1.5, (30, 28, 36))
 
 
-def nuan_locks(im):
-    """The thin ends of her hair beside the neck, whole again from the first picture."""
-    grey, first = im.getpixel((5, 5)), original("nuan/nuan-290003.png")
-    for old in ([(382, 364), (396, 364), (394, 378), (388, 381), (380, 392), (354, 392), (354, 375)],
-                [(489.6, 350), (504, 350), (526, 372), (526, 392), (503, 392), (497, 383), (489.6, 380)]):
-        im = fill(im, old, grey)
-    for part in ([(322, 312), (399, 312), (399.4, 352), (396, 368), (386, 374), (322, 376)], [(489.6, 312), (560, 312), (560, 376), (506, 376), (503, 362), (489.6, 358)]):
-        im = Image.composite(first, im, traced(im.size, part))
-    return im
-
-
-def nuan_festival(im):
-    """Her neck gets the tone it has in the other outfits, and the locks beside it end in points."""
-    a = np.asarray(im).astype(np.float32).copy()
-    neck = np.asarray(traced(im.size, [(402, 334), (408, 334), (424, 346), (440, 357), (452, 352), (484, 335), (490, 345), (490, 384), (470, 392), (447, 400), (420, 394), (394, 386), (398, 360)])) > 128
-    jaw = np.asarray(traced(im.size, [(396, 322), (408, 334.6), (424, 346.4), (440, 356.6), (456, 350.6), (484, 336), (500, 320)])) > 100
-    neck &= ~jaw
-    skin = neck & (a[..., 0] > 128) & (a[..., 0] - a[..., 2] > 14)
-    ink = nd.binary_dilation(~jaw & (a.max(-1) < 118), iterations=2)
-    a[skin & ~ink] = (234, 179, 172)
-    a[skin & ink] *= np.array([1.09, 1.09, 1.11], np.float32)
-    im = Image.fromarray(a.clip(0, 255).astype("uint8"))
-    im = fill(im, [(388, 352), (391, 345), (396, 339), (399, 350), (397, 362), (391, 366)], (98, 84, 108), .5)
-    for tip in ([(400.5, 350), (408, 350), (405, 356), (402.4, 362)], [(482, 354), (491.5, 355), (487, 361), (484.4, 368)]):
-        im = fill(im, tip, (78, 68, 90))
-        im = stroke(im, [tip[1], tip[2], tip[3]], 1.6, (34, 26, 38))
-        im = stroke(im, [tip[0], tip[3]], 1.4, (34, 26, 38))
-    return im
-
-
 FACES = ("neutral", "smile", "shy", "sad", "surprised", "annoyed", "laugh", "serious")
 JOBS = {
     **{f"khwankhao-face-{f}": (lambda f=f: sanae_rim(f)) for f in FACES},
@@ -467,20 +313,23 @@ JOBS = {
     "cg-nuan-blue": lambda: cover(original("cg-nuan-blue/cg-nuan-blue-971.png"), (605, 201, 616, 212), (252, 220, 206)),
     "bg-beach": lambda: sky_edge(original("bg-beach/bg-beach-500.png")),
     "bg-rooftop": lambda: road(original("bg-rooftop/bg-rooftop-500.png")),
-    "mina-date-neck": lambda: flat_neck(Image.open(OUT / "mina-date-collar-1.png").convert("RGB")),
     "mina-work-lines": lambda: mina_work(original("mina-v2/mina-v2-260101.png")),
-    "mina-date-lines": lambda: mina_date(JOBS["mina-date-neck"]()),
-    "mina-date-done": lambda: mina_cuff(Image.open(OUT / "mina-date-arm-1.png").convert("RGB")),
-    "mina-festival-lines": lambda: hand_on_hip(mina_festival(patch(patch(original("mina-outfits/festival-2.png"), "mina-festival-collar", 2), "mina-festival-shoulder", 1)), original("mina-outfits/date-2.png")),
-    "khwankhao-date-neck": lambda: sanae_date(original("khwankhao-outfits/date-3.png")),
-    "khwankhao-festival-neck": lambda: sanae_festival(original("khwankhao-outfits/festival-1.png")),
-    "khwankhao-festival-done": lambda: sanae_braid(patch(JOBS["khwankhao-festival-neck"](), "khwankhao-festival-braid", 1)),
+    "mina-date-lines": lambda: necks.mina_date(original("mina-outfits/date-2.png")),
+    "mina-date-done": lambda: mina_cuff(patch(load({"path": "output/repairs/mina-date-lines.png", "side": 80}), "mina-date-arm", 1)),
+    "mina-festival-lines": lambda: hand_on_hip(necks.mina_festival(patch(patch(original("mina-outfits/festival-2.png"), "mina-festival-collar", 2), "mina-festival-shoulder", 1)), original("mina-outfits/date-2.png")),
+    "khwankhao-work-neck": lambda: necks.sanae_work(original("khwankhao/khwankhao-270001.png")),
+    "khwankhao-date-neck": lambda: necks.sanae_date(patch(original("khwankhao-outfits/date-3.png"), "khwankhao-date-braid", 1)),
+    "khwankhao-festival-neck": lambda: necks.sanae_festival(original("khwankhao-outfits/festival-1.png")),
+    "khwankhao-festival-done": lambda: necks.sanae_braid(patch(JOBS["khwankhao-festival-neck"](), "khwankhao-festival-braid", 1)),
     "jane-surprised-eyes": lambda: jane_surprised(Image.open(OUT / "face-jane-surprised-1.png").convert("RGB")),
-    "jane-festival-done": lambda: even_cloth(patch(patch(original("jane-outfits/festival-3.png"), "jane-festival-right", 1), "jane-festival-curls", 1),
-                                             [(226, 480), (420, 440), (450, 470), (450, 690), (226, 690)], (105, 43, 61), 100),
-    "nuan-date-hood": lambda: nuan_hood(original("nuan-outfits/date-1.png")),
-    "nuan-festival-neck": lambda: nuan_locks(nuan_festival(patch(original("nuan-outfits/festival-1.png"), "nuan-festival-collar", 1))),
-    "rin-date-watch": lambda: pocket_watch(original("rin-outfits/date-3.png")),
+    "jane-festival-done": lambda: necks.jane_festival(even_cloth(patch(patch(original("jane-outfits/festival-3.png"), "jane-festival-right", 1), "jane-festival-curls", 1),
+                                                                 [(226, 480), (420, 440), (450, 470), (450, 690), (226, 690)], (105, 43, 61), 100)),
+    "nuan-date-hood": lambda: necks.nuan_date(nuan_hood(original("nuan-outfits/date-1.png"))),
+    "nuan-festival-neck": lambda: necks.nuan_festival(original("nuan-outfits/festival-1.png")),
+    "jane-date-neck": lambda: necks.jane_date(patch(original("jane-outfits/date-1.png"), "jane-date-curls", 1)),
+    "rin-work-neck": lambda: necks.rin_work(original("rin-work/neutral.png")),
+    "rin-date-watch": lambda: pocket_watch(necks.rin_date(original("rin-outfits/date-3.png"))),
+    "rin-festival-neck": lambda: necks.rin_festival(patch(patch(original("rin-outfits/festival-1.png"), "rin-festival-collar", 3), "rin-festival-shoulder", 1)),
 }
 
 if __name__ == "__main__":
