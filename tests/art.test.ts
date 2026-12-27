@@ -2,7 +2,7 @@ import { existsSync, readdirSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import type { Face, Heroine, Outfit } from '../src/engine/types';
 import { story } from '../src/story';
-import { avatarFile, PICTURES, SPRITES, spriteFile } from '../src/story/art';
+import { avatarFile, PICTURES, PLACES, SPRITES, spriteFile } from '../src/story/art';
 
 const root = new URL('../public/art/', import.meta.url);
 
@@ -23,11 +23,18 @@ it('has a chat picture for everyone', () => {
 });
 
 it('has every background the story uses', () => {
-  for (const s of story.scenes.flatMap((x) => x.steps)) if (s.kind === 'stage' && s.bg) expect(existsSync(new URL(`bg/${s.bg}.webp`, root))).toBe(true);
+  for (const s of story.scenes.flatMap((x) => x.steps)) if (s.kind === 'stage' && s.bg) {
+    expect(existsSync(new URL(`bg/${s.bg}.webp`, root))).toBe(true);
+    expect(PLACES[s.bg]).toBeTruthy();
+  }
 });
 
 it('lists every full-screen picture the story shows, and each file exists', () => {
   const shown = new Set(story.scenes.flatMap((x) => x.steps).flatMap((s) => (s.kind === 'stage' && s.cg ? [s.cg] : [])));
   expect([...shown].sort()).toEqual(PICTURES.map((p) => p.id).sort());
-  for (const p of PICTURES) expect(existsSync(new URL(`cg/${p.id}.webp`, root))).toBe(true);
+  for (const p of PICTURES) {
+    expect(existsSync(new URL(`cg/${p.id}.webp`, root))).toBe(true);
+    expect(p.id).toBe(`${p.who}-${p.tone}`);
+    expect(p.hint).not.toBe('');
+  }
 });

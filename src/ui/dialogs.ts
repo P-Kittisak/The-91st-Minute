@@ -1,22 +1,22 @@
 import { sound } from '../audio';
-import { loadSet, readSave, SLOTS, type Save, type Slot } from '../engine/saves';
+import { loadSet, readSave, SLOTS, type Look, type Save, type Slot } from '../engine/saves';
 import { changeSettings, DEFAULTS, settings, type Settings } from '../engine/settings';
 import type { Say } from '../engine/types';
 import { story } from '../story';
-import { PICTURES } from '../story/art';
+import { PICTURES, PLACES, spriteFile } from '../story/art';
 import { h } from './dom';
 
 export const NAMES: Record<Say['who'], string> = { rin: 'ริน', mina: 'มีนา', khwankhao: 'ขวัญข้าว', jane: 'เจน', nuan: 'นวล', you: 'คุณ', narrator: '', client: 'ลูกค้า' };
 
 /** A modal window. The browser traps focus and closes it on Escape. */
-export function openDialog(title: string, body: (close: () => void) => (Node | string)[], className = ''): void {
+export function openDialog(title: string, body: (close: () => void) => (Node | string | false)[], className = ''): void {
   const back = document.activeElement as HTMLElement | null;
   const box = h('dialog', { className: `sheet ${className}` });
   const close = () => box.close();
   const id = `sheet-${Date.now()}`;
   box.setAttribute('aria-labelledby', id);
   box.append(h('header', {}, h('h2', { id }, title), h('button', { type: 'button', className: 'close', ariaLabel: 'ปิด', onclick: close }, '×')),
-    h('div', { className: 'body' }, ...body(close)));
+    h('div', { className: 'body' }, ...body(close).filter((x) => x !== false)));
   box.addEventListener('close', () => { box.remove(); if (back?.isConnected) back.focus({ preventScroll: true }); });
   box.addEventListener('click', (e) => { if (e.target === box) close(); });
   document.body.append(box);
@@ -105,14 +105,25 @@ export function settingsDialog(): void {
   }, 'wide');
 }
 
+const art = (path: string) => `${import.meta.env.BASE_URL}art/${path}`;
+
+/** A small picture of what was on screen when the game was saved. */
+function thumb({ bg, show, cg }: Look): HTMLElement {
+  const box = h('i', { className: 'thumb' }, show && !cg && h('img', { src: art(spriteFile(show.who, show.outfit, show.face)), alt: '' }));
+  if (cg || bg) box.style.backgroundImage = `url("${art(cg ? `cg/${cg}.webp` : `bg/${bg}.webp`)}")`;
+  return box;
+}
+
 const when = (ms: number) => new Date(ms).toLocaleString('th-TH', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
 export function slotsDialog(mode: 'save' | 'load', pick: (slot: Slot, existing: Save | null) => void): void {
   openDialog(mode === 'save' ? 'บันทึก' : 'โหลด', (close) => [h('div', { className: 'slots' }, ...SLOTS.filter((s) => mode === 'load' || s !== 'auto').map((slot) => {
     const save = readSave(slot, story);
     const name = slot === 'auto' ? 'อัตโนมัติ' : `ช่อง ${slot}`;
-    return h('button', { type: 'button', className: 'slot', disabled: mode === 'load' && !save, onclick: () => { close(); pick(slot, save); } },
-      h('b', {}, name), h('span', {}, save ? save.title : 'ว่าง'), h('small', {}, save ? `${when(save.savedAt)} · ${save.line}` : ''));
+    const where = save && [save.state.heroine && `${NAMES[save.state.heroine]} · ${TONES[save.state.tone!]}`, PLACES[save.look.bg ?? '']].filter(Boolean).join(' · ');
+    return h('button', { type: 'button', className: `slot ${save ? 'filled' : ''}`, disabled: mode === 'load' && !save, onclick: () => { close(); pick(slot, save); } },
+      h('b', {}, name), h('span', {}, save ? save.title : 'ว่าง'), where && h('small', {}, where), save && thumb(save.look),
+      h('small', { className: 'saved' }, save ? `${when(save.savedAt)} · ${save.line}` : ''));
   }))], 'wide');
 }
 
@@ -131,11 +142,14 @@ export function endingsDialog(): void {
 export function galleryDialog(): void {
   const found = loadSet('pictures');
   const count = PICTURES.filter((p) => found.has(p.id)).length;
-  const file = (id: string) => `${import.meta.env.BASE_URL}art/cg/${id}.webp`;
-  openDialog(`แกลเลอรี ${count} / ${PICTURES.length}`, () => [h('div', { className: 'gallery' }, ...PICTURES.map((p) => {
+  const file = (id: string) => art(`cg/${id}.webp`);
+  openDialog(`แกลเลอรี ${count} / ${PICTURES.length}`, () => [
+    count < PICTURES.length && h('p', { className: 'tip' }, 'ทุกภาพอยู่ในตอนจบที่เธอยอมอยู่ต่อ ค่อยๆ ทำให้เธอไว้ใจ อย่ากดดัน แล้วพูดตรงๆ ในคืนสุดท้าย'),
+    h('div', { className: 'gallery' }, ...PICTURES.map((p) => {
     const got = found.has(p.id);
     return h('button', { type: 'button', disabled: !got, onclick: () => openDialog(p.title, () => [h('img', { src: file(p.id), alt: p.title })], 'photo') },
-      got ? h('img', { src: file(p.id), alt: '', loading: 'lazy' }) : h('i', {}), h('span', {}, got ? p.title : 'ยังไม่พบ'));
+      h('i', { className: got ? '' : 'veiled' }, h('img', { src: file(p.id), alt: '', loading: 'lazy' }), !got && h('em', {}, 'ยังไม่พบ')),
+      h('b', {}, got ? p.title : `${NAMES[p.who]} · ${TONES[p.tone]}`), h('small', {}, got ? `${NAMES[p.who]} · ${TONES[p.tone]}` : `คำใบ้: ${p.hint}`));
   }))], 'wide');
 }
 
