@@ -1,11 +1,12 @@
 """Judge every new take, keep the best one per line and list the lines that still need another take.
-Usage: judge.py <next takes per failed line>      Results: voice/output/dub/{judged.jsonl,best.json,todo.json}"""
+Usage: judge.py <next takes per failed line> [only this character]      Results: voice/output/dub/{judged.jsonl,best.json,todo.json}"""
 import concurrent.futures as cf
 import difflib
 import glob
 import json
 import os
 import re
+import subprocess
 import sys
 
 import librosa
@@ -15,7 +16,9 @@ import torch
 from transformers import WhisperForConditionalGeneration, WhisperProcessor
 
 from quality import HOP, measure, problems, trim
+from reading import clear, kana_heard
 from same import embed
+from steady import NEEDS, VERSION, beyond, crackle
 
 DUB = "E:/Project AI/date-receipt/voice/output/dub/"
 ROOT = "E:/Project AI/date-receipt/voice/"
@@ -55,7 +58,7 @@ def kana(s):
     s = re.sub(r"\d+", number, s)
     s = "".join(x["hira"] for x in kks.convert(s))
     # Readings that sound the same but are spelled differently by the converter or by Whisper.
-    for a, b in (("じゅうふん", "じゅっぷん"), ("じっぷん", "じゅっぷん"), ("じゅうぷん", "じゅっぷん"), ("いちふん", "いっぷん"), ("いちぶん", "いっぷん"), ("ー", ""), ("づ", "ず"), ("を", "お"), ("は", "わ"), ("へ", "え")):
+    for a, b in (("じゅうふん", "じゅっぷん"), ("じっぷん", "じゅっぷん"), ("じゅうぷん", "じゅっぷん"), ("いちふん", "いっぷん"), ("いちぶん", "いっぷん"), ("ー", ""), ("づ", "ず"), ("を", "お"), ("は", "わ"), ("へ", "え"), ("しじょう", "いちば"), ("しちびょう", "ななびょう")):
         s = s.replace(a, b)
     return re.sub(r"[^ぁ-ん]", "", s)
 
@@ -104,7 +107,7 @@ def embed_array(y):
 # Clips the player approved by ear. Their average is what each voice should sound like.
 APPROVED = {
     "rin": ["../refs/rin", "rin6/rin-b-2", "rin6/rin-b-3"],
-    "mina": ["../refs/mina", "r12/say-15", "r12/laugh-14", "mina8/shy-y1"],
+    "mina": ["jp/mina-c-slip-1", "r12/say-15", "r12/laugh-14", "mina8/shy-y1"],
     "khwankhao": ["../refs/khwankhao", "s17/t2-1"],
     "jane": ["../refs/jane", "fix9/jane-2"],
     "nuan": ["../refs/nuan", "rin6/nuan-n2", "jp/nuan-a-slip-1"],
@@ -123,8 +126,15 @@ def judge(path):
     return name, line, y, m, e
 
 
-def verdict(line, m, same, st, match, text):
+rough = {}  # filled by rough.py: what is left of the crackle after the repair, and the marks of two listening-test models
+
+
+def verdict(line, m, same, st, match, text, r=None):
     bad = problems(m)
+    if r:
+        bad += beyond(r, 0.35)  # some room, because the mp3 loses a little
+        # Nine in ten lines of the other characters get more. The speech mark falls for short lines whatever the voice.
+        if r["nisqa"] < 3.33 or r["speech"] < (3.28 if m["sec"] > 4.5 else 3.19 if m["sec"] > 2.5 else 2.9): bad.append("odd sound")
     n = len(kana(line["ja"]))
     if match < (0.9 if n > 12 else 0.75): bad.append("words")
     if same < (0.80 if m["sec"] > 2.2 else 0.62 if m["sec"] > 1.2 else 0.5): bad.append("voice")
@@ -141,35 +151,58 @@ def assess(r):
     m = r["m"]
     same = float(ref @ torch.tensor(r["voice"]))
     st = 12 * np.log2(m["hz"] / hz) if m["hz"] else 0.0
-    bad = verdict(line, m, same, st, r["match"], r["heard"])
+    left = rough.get(r["take"])
+    if line["who"] in NEEDS: r["match"] = likeness(line["ja"], r["heard"])  # the wording may have changed since
+    bad = verdict(line, m, same, st, r["match"], r["heard"], left)
+    if line["who"] in NEEDS and not left: bad.append("not measured")
     drift = 0.02 * max(0, abs(st) - 1) * (2 if line["who"] == "mina" else 1)
     score = same + 0.6 * r["match"] - drift - 0.004 * max(0, 65 - m["hiss"]) - m["grain"] - 0.15 * len(bad)
+    if left:
+        score += 0.06 * (left["nisqa"] - 4) + 0.1 * (left["speech"] - 3.4) - 0.1 * (crackle(left) + 0.7) - 0.02 * left["jumps"] - 0.02 * max(0, m["hum"] + 62)
     return dict(take=r["take"], id=r["id"], score=round(score, 3), same=round(same, 3), match=round(r["match"], 3), st=round(float(st), 1),
                 hiss=round(m["hiss"]), grain=round(m["grain"], 2), sec=round(m["sec"], 1), whole=r["whole"], bad=bad, heard=r["heard"])
 
 
 if __name__ == "__main__":
+    subprocess.run([sys.executable, ROOT + "tools/rough.py"], check=True)
+    rough.update(json.load(open(DUB + "rough.json", encoding="utf-8")))
     log = DUB + "heard.jsonl"
     rows = [json.loads(l) for l in open(log, encoding="utf-8")] if os.path.exists(log) else []
+    rows = [r for r in rows if script[r["id"]]["who"] not in NEEDS or r.get("version") == VERSION]
     done = {r["take"] for r in rows}
     new = [p for p in sorted(glob.glob(DUB + "takes/*.wav")) if os.path.basename(p)[:-4] not in done]
     with cf.ThreadPoolExecutor(6) as pool, open(log, "a", encoding="utf-8") as out:
         for name, line, y, m, e in pool.map(judge, new):
-            cut = trim(y, m)
+            fixed = line["who"] in NEEDS
+            cut = librosa.load(f"{DUB}fixed/{name}.wav", sr=48000)[0] if fixed else trim(y, m)
             text = hear(cut)
             match, whole = likeness(line["ja"], text), False
-            if any(not s[2] for s in m["segs"]):
+            if not fixed and any(not s[2] for s in m["segs"]):
                 # Something was cut off as noise: make sure it was not a word.
                 t2 = hear(y)
                 if likeness(line["ja"], t2) > match + 0.02:
                     text, match, whole = t2, likeness(line["ja"], t2), True
             m["sec"] = len(y if whole else cut) / 48000
             r = dict(take=name, id=line["id"], match=match, whole=whole, heard=text, m=m, voice=[round(float(v), 5) for v in e])
+            if fixed: r["version"] = VERSION
             rows.append(r)
             out.write(json.dumps(r, ensure_ascii=False) + "\n")
             out.flush()
     best, count = {}, {}
     judged = [assess(r) for r in rows]
+    # Among the takes that pass, the one that reads the line best: a syllable misread costs more than a small difference in sound.
+    log = DUB + "read.json"
+    read = json.load(open(log, encoding="utf-8")) if os.path.exists(log) else {}
+    top = {}
+    for r in judged:
+        if script[r["id"]]["who"] in NEEDS and not r["bad"]:
+            key = f"{r['take']} v{VERSION}"
+            if key not in read: read[key] = kana_heard(f"{DUB}fixed/{r['take']}.wav")
+            r["clear"] = round(clear(script[r["id"]]["ja"], read[key]), 3)
+            top[r["id"]] = max(top.get(r["id"], 0), r["clear"])
+    json.dump(read, open(log, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
+    for r in judged:
+        if "clear" in r: r["score"] = round(r["score"] - 4 * (top[r["id"]] - r["clear"]), 3)
     for r in judged:
         count[r["id"]] = count.get(r["id"], 0) + 1
         if r["id"] not in best or (not r["bad"], r["score"]) > (not best[r["id"]]["bad"], best[r["id"]]["score"]):
@@ -177,7 +210,8 @@ if __name__ == "__main__":
     json.dump(judged, open(DUB + "judged.json", "w", encoding="utf-8"), ensure_ascii=False)
     json.dump(best, open(DUB + "best.json", "w", encoding="utf-8"), ensure_ascii=False, indent=0)
     more = int(sys.argv[1]) if len(sys.argv) > 1 else 2
-    todo = [dict(id=i, who=l["who"], ja=l["ja"], seed=100 + count.get(i, 0) + k) for k in range(more) for i, l in script.items() if i not in best or best[i]["bad"]]
+    only = sys.argv[2] if len(sys.argv) > 2 else ""
+    todo = [dict(id=i, who=l["who"], ja=l["ja"], seed=100 + count.get(i, 0) + k) for k in range(more) for i, l in script.items() if only in ("", l["who"]) and (i not in best or best[i]["bad"])]
     json.dump(todo, open(DUB + "todo.json", "w", encoding="utf-8"), ensure_ascii=False)
     json.dump([i for i in script if i in best and best[i]["bad"]], open(ROOT + "review/unsure.json", "w", encoding="utf-8"), indent=0)
     why, passed = {}, {}
