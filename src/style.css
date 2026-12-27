@@ -145,6 +145,8 @@ html:not(.clean) .tools .untuck, .clean .tools button:not(.untuck), .clean .cloc
 .history p { margin: 0 0 .7rem; }
 .history b { display: block; color: var(--accent); font-size: .95rem; }
 .history .true { font-style: italic; }
+.history .again { margin-left: .5rem; width: 2rem; height: 2rem; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: #fff; color: var(--accent); font-size: .75rem; font-style: normal; vertical-align: middle; }
+.history .again:hover { background: #e4f0fa; }
 .still .text.true span { animation: none; }
 
 .cg { position: absolute; inset: 0; background: center / cover; opacity: 0; transition: opacity 1.1s; pointer-events: none; }
@@ -205,6 +207,7 @@ html:not(.clean) .tools .untuck, .clean .tools button:not(.untuck), .clean .cloc
   .tools button { padding: .3rem .6rem; font-size: .92rem; }
   .tools span { display: none; }
   .row { grid-template-columns: 1fr 4rem; gap: 0 .6rem; }
+  .row.check { margin-bottom: .5rem; }
   .row input[type="range"] { grid-column: 1 / -1; grid-row: 2; }
   .slots { grid-template-columns: 1fr; }
   .gallery { grid-template-columns: 1fr 1fr; }

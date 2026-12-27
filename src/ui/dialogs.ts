@@ -4,6 +4,7 @@ import { changeSettings, DEFAULTS, settings, type Settings } from '../engine/set
 import type { Say } from '../engine/types';
 import { story } from '../story';
 import { PICTURES, PLACES, spriteFile } from '../story/art';
+import { voiceId } from '../story/voice-id';
 import { h } from './dom';
 
 export const NAMES: Record<Say['who'], string> = { rin: 'ริน', mina: 'มินะ', khwankhao: 'ซานาเอะ', jane: 'อากาเนะ', nuan: 'ยูซึกิ', you: 'คุณ', narrator: '', client: 'ลูกค้า' };
@@ -38,21 +39,24 @@ export function applyLook(): void {
   document.documentElement.classList.toggle('clean', settings.clean);
 }
 
+/** Rin's first words, played when the voice slider moves. */
+const SAMPLE = voiceId('rin', 'ดีใจจังที่ได้เจอค่ะ วันนี้ฉันรอมาทั้งวันเลย');
+
 export function settingsDialog(): void {
   openDialog('ตั้งค่า', () => {
     const host = h('div', { className: 'settings' });
     const set = (patch: Partial<Settings>) => { changeSettings(patch); applyLook(); sound.refresh(); };
 
-    const slider = (label: string, key: 'textSpeed' | 'autoDelay' | 'textSize' | 'music' | 'ambience' | 'sfx', min: number, max: number, step: number, show: (v: number) => string, reverse = false) => {
+    const slider = (label: string, key: 'textSpeed' | 'autoDelay' | 'textSize' | 'music' | 'ambience' | 'sfx' | 'voice', min: number, max: number, step: number, show: (v: number) => string, reverse = false) => {
       const flip = (v: number) => (reverse ? max + min - v : v);
       const out = h('output', {}, show(settings[key]));
       const input = h('input', { type: 'range', min: String(min), max: String(max), step: String(step) });
       input.value = String(flip(settings[key]));
       input.addEventListener('input', () => { set({ [key]: flip(Number(input.value)) }); out.textContent = show(settings[key]); });
-      input.addEventListener('change', () => { if (key === 'textSpeed') preview(); else sound.play('pick'); });
+      input.addEventListener('change', () => { if (key === 'textSpeed') preview(); else if (key === 'voice') sound.speak(SAMPLE); else sound.play('pick'); });
       return h('label', { className: 'row' }, h('span', {}, label), input, out);
     };
-    const toggle = (label: string, note: string, key: 'tremble' | 'vibrate' | 'clean') => {
+    const toggle = (label: string, note: string, key: 'tremble' | 'vibrate' | 'clean' | 'hold') => {
       const input = h('input', { type: 'checkbox', checked: settings[key] });
       input.addEventListener('change', () => { set({ [key]: input.checked }); sound.play('pick'); });
       return h('label', { className: 'row check' }, h('span', {}, label, h('small', {}, note)), input);
@@ -86,6 +90,8 @@ export function settingsDialog(): void {
         slider('รอก่อนไปต่ออัตโนมัติ', 'autoDelay', 0.4, 4, 0.2, (v) => `${v.toFixed(1)} วิ`),
         toggle('ตัวอักษรสั่นตอนหลุดบท', 'ปิดได้ถ้าอ่านยาก', 'tremble'),
         h('h3', {}, 'เสียง'),
+        slider('เสียงพากย์', 'voice', 0, 1, 0.05, percent),
+        toggle('พูดให้จบแม้กดไปต่อ', 'ปกติเสียงจะหยุดเมื่อขึ้นประโยคใหม่', 'hold'),
         slider('เพลง', 'music', 0, 1, 0.05, percent),
         slider('บรรยากาศ', 'ambience', 0, 1, 0.05, percent),
         slider('เอฟเฟกต์', 'sfx', 0, 1, 0.05, percent),
@@ -153,12 +159,13 @@ export function galleryDialog(): void {
   }))], 'wide');
 }
 
-export interface LogLine { who: Say['who']; text: string; voice?: Say['voice'] }
+export interface LogLine { who: Say['who']; text: string; voice?: Say['voice']; id?: string }
 
 export function logDialog(lines: LogLine[]): void {
   openDialog('ประวัติบทสนทนา', () => {
     const list = h('div', { className: 'history', tabIndex: 0 }, ...(lines.length
-      ? lines.map((l) => h('p', { className: l.voice ?? '' }, NAMES[l.who] ? h('b', { className: l.who }, NAMES[l.who]) : null, l.text))
+      ? lines.map((l) => h('p', { className: l.voice ?? '' }, NAMES[l.who] ? h('b', { className: l.who }, NAMES[l.who]) : null, l.text,
+        l.id && settings.voice > 0 && h('button', { type: 'button', className: 'again', ariaLabel: `ฟังซ้ำ: ${l.text}`, title: 'ฟังซ้ำ', onclick: () => sound.speak(l.id!) }, '▶')))
       : [h('p', {}, 'ยังไม่มีบทสนทนา')]));
     requestAnimationFrame(() => { list.scrollTop = list.scrollHeight; list.focus(); });
     return [list];

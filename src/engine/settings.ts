@@ -12,14 +12,17 @@ export interface Settings {
   music: number;
   ambience: number;
   sfx: number;
+  voice: number;
+  /** Let a spoken line finish after the player moves on. */
+  hold: boolean;
 }
 
 export const DEFAULTS: Settings = {
   textSpeed: 26, autoDelay: 1.4, textSize: 1, tremble: true, timer: 'normal', vibrate: true, clean: false,
-  music: 0.6, ambience: 0.7, sfx: 0.8,
+  music: 0.6, ambience: 0.7, sfx: 0.8, voice: 0.9, hold: false,
 };
 
-const RANGES = { textSpeed: [0, 60], autoDelay: [0.4, 4], textSize: [0.85, 1.4], music: [0, 1], ambience: [0, 1], sfx: [0, 1] } as const;
+const RANGES = { textSpeed: [0, 60], autoDelay: [0.4, 4], textSize: [0.85, 1.4], music: [0, 1], ambience: [0, 1], sfx: [0, 1], voice: [0, 1] } as const;
 
 /** Reads stored settings, falling back per field so one bad value never loses the rest. */
 export function parseSettings(json: string | null): Settings {
@@ -32,6 +35,7 @@ export function parseSettings(json: string | null): Settings {
   }
   if (typeof raw.tremble === 'boolean') out.tremble = raw.tremble;
   if (typeof raw.vibrate === 'boolean') out.vibrate = raw.vibrate;
+  if (typeof raw.hold === 'boolean') out.hold = raw.hold;
   if (typeof raw.clean === 'boolean') out.clean = raw.clean;
   if (raw.timer === 'normal' || raw.timer === 'long' || raw.timer === 'off') out.timer = raw.timer;
   return out;

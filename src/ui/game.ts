@@ -7,6 +7,7 @@ import type { Chat, Choice, Heroine, Option, Outfit, Receipt, Say, Stage } from 
 import { story } from '../story';
 import { avatarFile, PICTURES, SPRITES, spriteFile } from '../story/art';
 import { jobs, type PlanCard } from '../story/plans';
+import { hasVoice, voiceId } from '../story/voice-id';
 import { applyLook, confirmDialog, dialogOpen, endingsDialog, logDialog, NAMES, openDialog, settingsDialog, slotsDialog, type LogLine } from './dialogs';
 import { h, wait } from './dom';
 import { drawReceipt } from './receipt';
@@ -51,6 +52,7 @@ export class Game {
   private skip = false;
   private glanced = '';
   private lastLine = '';
+  private spoken: string | undefined;
   private toastTimer = 0;
   /** Changes whenever the screen moves on, so older waits know to stop. */
   private turn = 0;
@@ -125,6 +127,7 @@ export class Game {
     else if (e.code === 'KeyL') logDialog(this.log);
     else if (e.code === 'KeyA') this.setAuto(!this.auto);
     else if (e.code === 'KeyS') this.setSkip(!this.skip);
+    else if (e.code === 'KeyV' && this.spoken) sound.speak(this.spoken);
     else if (e.code === 'KeyH') this.bare();
     else if (e.code === 'KeyU') this.setClean(!settings.clean);
     else if ((e.code === 'Space' || e.code === 'Enter') && !this.box.hidden && !(document.activeElement instanceof HTMLButtonElement && document.activeElement !== this.box)) {
@@ -176,7 +179,7 @@ export class Game {
         item(settings.clean ? 'แสดงเมนู' : 'ซ่อนเมนูระหว่างเล่น', () => this.setClean(!settings.clean)),
         item('ซ่อนทั้งหมดเพื่อแคปหน้าจอ', () => this.bare()),
         item('กลับหน้าแรก', () => this.leave(() => this.onExit(false)))),
-      h('p', { className: 'keys' }, 'Space ไปต่อ · 1-9 เลือกคำตอบ · A อัตโนมัติ · S ข้าม · L ประวัติ · U ซ่อนเมนู · H ซ่อนทั้งหมด')];
+      h('p', { className: 'keys' }, 'Space ไปต่อ · 1-9 เลือกคำตอบ · A อัตโนมัติ · S ข้าม · L ประวัติ · V ฟังซ้ำ · U ซ่อนเมนู · H ซ่อนทั้งหมด')];
     }, 'small');
   }
 
@@ -202,6 +205,12 @@ export class Game {
     clearTimeout(this.toastTimer);
     sound.stopAll();
     then();
+  }
+
+  /** Loads the next few spoken lines early, so she never answers late. */
+  private prepareVoices(): void {
+    const next = this.runner.scene.steps.slice(this.runner.state.step + 1).filter((s): s is Say => s.kind === 'say' && hasVoice(s)).slice(0, 4);
+    sound.prepare(next.map((s) => voiceId(s.who, s.text)));
   }
 
   private advance(): void {
@@ -263,7 +272,7 @@ export class Game {
     const step = this.runner.current();
     this.layer.replaceChildren();
     this.box.hidden = step.kind !== 'say';
-    if (step.kind !== 'stage' && step.kind !== 'say') this.setSkip(false);
+    if (step.kind !== 'stage' && step.kind !== 'say') { this.setSkip(false); this.spoken = undefined; if (!settings.hold) sound.hush(); }
     if (step.kind !== 'stage') writeSave('auto', this.snapshot());
     switch (step.kind) {
       case 'stage': this.stage(step); return this.advance();
@@ -288,11 +297,15 @@ export class Game {
     const on = this.look.show;
     if (step.face && on && on.who === step.who) this.stage({ show: { ...on, face: step.face } }, true);
     this.lastLine = step.text;
-    this.log.push({ who: step.who, text: step.text, voice: step.voice });
+    const id = hasVoice(step) ? voiceId(step.who, step.text) : undefined;
+    if (id && !this.skip) sound.speak(id); else if (!settings.hold || this.skip) sound.hush();
+    this.spoken = id;
+    this.prepareVoices();
+    this.log.push({ who: step.who, text: step.text, voice: step.voice, id });
     if (this.log.length > 300) this.log.shift();
-    const id = `${this.runner.state.scene}#${this.runner.state.step}`;
-    this.wasSeen = this.seen.has(id);
-    this.seen.add(id);
+    const place = `${this.runner.state.scene}#${this.runner.state.step}`;
+    this.wasSeen = this.seen.has(place);
+    this.seen.add(place);
     storeSet('seen', this.seen);
     if (this.skip && !this.wasSeen) this.setSkip(false);
     if (!dialogOpen()) this.box.focus({ preventScroll: true });
@@ -310,7 +323,7 @@ export class Game {
       span.style.setProperty('--i', String(i));
       text.append(span);
       if (!instant) {
-        if (i % 2 === 0 && segment !== ' ') sound.play(step.voice === 'true' ? 'typeTrue' : 'type');
+        if (i % 2 === 0 && segment !== ' ' && !(id && settings.voice > 0)) sound.play(step.voice === 'true' ? 'typeTrue' : 'type');
         await wait(settings.textSpeed * (step.voice === 'true' ? 1.8 : 1));
         if (turn !== this.turn) return;
       }
@@ -324,7 +337,7 @@ export class Game {
 
   private async autoNext(turn: number, length: number): Promise<void> {
     let left = settings.autoDelay * 1000 + length * 34;
-    while (left > 0) {
+    while (left > 0 || sound.speaking) {
       await wait(100);
       if (turn !== this.turn || !this.auto) return;
       if (!this.paused()) left -= 100;

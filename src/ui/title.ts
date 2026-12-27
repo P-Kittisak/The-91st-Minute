@@ -1,32 +1,13 @@
 import { sound } from '../audio';
 import type { Heroine } from '../engine/types';
 import { avatarFile, spriteFile } from '../story/art';
+import { STARS, type Part } from '../story/greetings';
+import { voiceId } from '../story/voice-id';
 import { dial } from './dial';
 import { dialogOpen } from './dialogs';
 import { h, wait } from './dom';
 import { PEOPLE } from './route-picker';
 
-type Part = 'morning' | 'day' | 'evening' | 'night';
-interface Star { place: string; hello: Record<Part, string>; slip: string }
-
-/** What each of them says at the player's own time of day, then the line that slips out in minute 91. */
-const STARS: Record<Heroine, Star> = {
-  rin: { place: 'clockshop', slip: 'ครบเวลาแล้วค่ะ ...แต่เข็มเรือนนี้เดินช้า นั่งต่อได้นะคะ', hello: {
-    morning: 'อรุณสวัสดิ์ค่ะ มาก่อนเวลาสองนาที ฉันจดไว้แล้ว', day: 'สวัสดีค่ะ วันนี้นาฬิกาในร้านเดินตรงทุกเรือน',
-    evening: 'เย็นแล้วนะคะ ร้านยังเปิดอยู่ค่ะ', night: 'ดึกแล้วนะคะ นาฬิกาควรได้พัก คุณก็ด้วย' } },
-  mina: { place: 'beach', slip: 'เฮ้ อย่าเพิ่งกลับสิ ฉันยังไม่ได้เล่ามุกที่คิดไว้เลย', hello: {
-    morning: 'ตื่นแล้วเหรอ! ยืดแขนก่อนนะ หนึ่ง สอง', day: 'ทาครีมกันแดดหรือยัง ถามในฐานะครูเลยนะ',
-    evening: 'แดดกำลังดีเลย ไปเดินเล่นกันไหม', night: 'ยังไม่นอนอีกเหรอ พรุ่งนี้ฉันสอนเช้านะ' } },
-  khwankhao: { place: 'cafe', slip: 'ข้อนี้ไม่อยู่ในแบบสอบถามค่ะ ...ฉันแค่อยากรู้เอง', hello: {
-    morning: 'อรุณสวัสดิ์ค่ะ ขอถามหนึ่งข้อ เมื่อคืนฝันว่าอะไรคะ', day: 'นั่งตรงนี้ได้ค่ะ โต๊ะนี้เห็นคนเยอะที่สุด',
-    evening: 'คนเริ่มกลับบ้านกันแล้วค่ะ คุณล่ะคะ', night: 'คนที่ยังตื่นตอนนี้ มีเรื่องให้คิดเสมอค่ะ' } },
-  jane: { place: 'pier', slip: 'นาทีนี้ไม่คิดเงิน ห้ามเอาไปบอกใคร', hello: {
-    morning: 'มาเช้าดี แต่ไม่มีโบนัสให้นะ', day: 'พักเที่ยงได้หนึ่งชั่วโมง ฉันจับเวลาอยู่',
-    evening: 'เลิกงานแล้ว ยืนดูทะเลฟรีได้สิบนาที', night: 'ทำงานดึกไม่มีค่าล่วงเวลา กลับไปนอน' } },
-  nuan: { place: 'tramnight', slip: 'เลยป้ายของคุณมาแล้ว ...ฉันเห็นนะ แต่ไม่ได้เรียก', hello: {
-    morning: 'เที่ยวเช้าไม่ใช่กะของฉัน แต่วันนี้แวะมา', day: 'ที่นั่งแถวสามยังว่าง ฉันเก็บไว้ให้',
-    evening: 'ไฟในรถเพิ่งเปิด ขึ้นมาก่อนสิ', night: 'เที่ยวสุดท้ายแล้ว ไม่ต้องรีบ ฉันรอได้' } },
-};
 const art = (path: string) => `${import.meta.env.BASE_URL}art/${path}`;
 const partOf = (hour: number): Part => (hour >= 5 && hour < 11 ? 'morning' : hour >= 11 && hour < 17 ? 'day' : hour >= 17 && hour < 21 ? 'evening' : 'night');
 /** How long the hand takes over the ninety paid marks, matching .dial .hand in the stylesheet. */
@@ -49,8 +30,9 @@ export function titleScreen(host: HTMLElement, note: string, items: MenuItem[], 
   const line = h('p');
   let clock = dial();
   let turn = 0;
+  let aloud = false;
 
-  const cast = PEOPLE.map((p) => h('button', { type: 'button', ariaLabel: `ดู${p.name}`, title: p.name, onclick: () => { sound.play('enter'); void feature(p.id); } },
+  const cast = PEOPLE.map((p) => h('button', { type: 'button', ariaLabel: `ดู${p.name}`, title: p.name, onclick: () => { sound.play('enter'); void feature(p.id, true); } },
     h('img', { src: art(avatarFile(p.id)), alt: '' })));
   const buttons = items.map((item, i) => h('button', { type: 'button', className: i ? '' : 'main', onclick: item.act, onpointerenter: (e) => { if (e.pointerType === 'mouse') sound.play('type'); } }, item.label));
   const gate = h('button', { type: 'button', className: 'gate', onclick: (e) => { open(true); if (!e.detail) buttons[0]!.focus({ preventScroll: true }); } }, h('span', {}, 'แตะเพื่อเริ่ม'), h('small', {}, 'เกมนี้มีเพลงและเสียงประกอบ'));
@@ -64,7 +46,7 @@ export function titleScreen(host: HTMLElement, note: string, items: MenuItem[], 
     })),
     h('div', { className: 'shade' }), front,
     h('aside', {}, h('div', { className: 'says' }, h('header', {}, name, job), line), h('div', { className: 'cast' }, ...cast)),
-    h('small', { className: 'credit' }, 'ภาพในเกมสร้างด้วย AI'), gate);
+    h('small', { className: 'credit' }, 'ภาพและเสียงพากย์สร้างด้วย AI'), gate);
 
   const current = (mine: number) => mine === turn && page.isConnected;
   /** Waits without counting time spent in a menu or another tab. */
@@ -77,7 +59,8 @@ export function titleScreen(host: HTMLElement, note: string, items: MenuItem[], 
     return true;
   };
 
-  async function feature(who: Heroine): Promise<void> {
+  /** She only speaks aloud when the player called her, not each time the page turns by itself. */
+  async function feature(who: Heroine, called = false): Promise<void> {
     const mine = ++turn;
     const { place, hello, slip } = STARS[who];
     const person = PEOPLE.find((p) => p.id === who)!;
@@ -103,6 +86,8 @@ export function titleScreen(host: HTMLElement, note: string, items: MenuItem[], 
     name.textContent = person.name;
     job.textContent = person.line;
     line.textContent = hello[partOf(new Date().getHours())];
+    aloud = called;
+    if (aloud) sound.speak(voiceId(who, line.textContent));
     cast.forEach((b, i) => { b.ariaPressed = String(PEOPLE[i]!.id === who); });
     if (opened) sound.scene(place);
 
@@ -110,6 +95,7 @@ export function titleScreen(host: HTMLElement, note: string, items: MenuItem[], 
     page.classList.add('over');
     face.src = real.src;
     line.textContent = slip;
+    if (aloud) sound.speak(voiceId(who, slip));
     if (!await hold(SLIP, mine) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     void feature(PEOPLE[(PEOPLE.indexOf(person) + 1) % PEOPLE.length]!.id);
   }
@@ -122,7 +108,10 @@ export function titleScreen(host: HTMLElement, note: string, items: MenuItem[], 
       if (!page.isConnected) return;
       if (tapped) sound.play('stamp');
       sound.music('title');
-      if (page.dataset.who) sound.scene(STARS[page.dataset.who as Heroine].place);
+      const who = page.dataset.who as Heroine | undefined;
+      if (!who) return;
+      sound.scene(STARS[who].place);
+      if (tapped) { aloud = true; sound.speak(voiceId(who, line.textContent!)); }
     });
   }
 

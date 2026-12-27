@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ตรวจเสียงพากย์</title>
+<style>
+body{margin:0;background:#fbf7ec;color:#16243f;font-family:"IBM Plex Sans Thai","Leelawadee UI","Yu Gothic UI",sans-serif;line-height:1.55}
+header{position:sticky;top:0;z-index:1;background:#16243f;color:#fbf7ec;padding:.9rem 1.2rem}
+h1{margin:0 0 .5rem;font-size:1.25rem}
+nav{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+button{font:inherit;cursor:pointer;border:1px solid #16243f33;border-radius:6px;background:#fff;color:#16243f;padding:.35rem .9rem}
+button:focus-visible,input:focus-visible{outline:3px solid #b98a35}
+nav img{width:1.7rem;border-radius:50%;vertical-align:middle;margin-right:.4rem}
+[aria-pressed=true]{background:#ffc65c}
+main{max-width:60rem;margin:auto;padding:1rem 1.2rem 4rem}
+.row{display:grid;grid-template-columns:3rem 1fr auto;gap:.9rem;align-items:center;padding:.55rem 0;border-bottom:1px solid #16243f22}
+.row p{margin:0}.row small{color:#56627a}
+.play{width:2.8rem;height:2.8rem;padding:0;border-radius:50%}
+.on .play{background:#2a5fb0;color:#fff}
+.bad{background:#fbe3dd}
+label{display:flex;gap:.4rem;align-items:center;white-space:nowrap}input{width:1.2rem;height:1.2rem}
+</style></head><body>
+<header><h1>ตรวจเสียงพากย์ <span id="count"></span></h1><nav id="nav"></nav></header><main id="list"></main>
+<script type="module">
+const lines=await (await fetch('/voice/script.json')).json();
+const unsure=await fetch('unsure.json').then(r=>r.json()).catch(()=>[]);
+const names={rin:'ริน',mina:'มินะ',khwankhao:'ซานาเอะ',jane:'อากาเนะ',nuan:'ยูซึกิ'};
+const bad=new Set(JSON.parse(localStorage.getItem('review.bad')??'[]'));
+const audio=new Audio();let row=null,chain=false,who=unsure.length?'unsure':'rin';
+const el=(t,p={},...c)=>{const e=Object.assign(document.createElement(t),p);e.append(...c);return e};
+const stop=()=>{audio.pause();row?.classList.remove('on');row=null};
+const play=(r)=>{stop();row=r;r.classList.add('on');r.scrollIntoView({block:'nearest'});audio.src=`/voice/${r.dataset.id}.mp3`;audio.play()};
+audio.onended=()=>{const next=row?.nextElementSibling;stop();if(chain&&next)play(next)};
+const all=el('button',{textContent:'เล่นต่อเนื่อง',onclick:()=>{chain=!chain;all.ariaPressed=chain;if(chain)play(row??list.firstElementChild);else stop()}});
+const copy=el('button',{onclick:async()=>{await navigator.clipboard.writeText(lines.filter(l=>bad.has(l.id)).map(l=>`${names[l.who]}: ${l.th} [${l.id}]`).join('\n'));copy.textContent='คัดลอกแล้ว';setTimeout(tally,1200)}});
+const tally=()=>{copy.textContent=`คัดลอกประโยคที่ติ๊ก (${bad.size})`;localStorage.setItem('review.bad',JSON.stringify([...bad]))};
+const keys=[...(unsure.length?['unsure']:[]),...Object.keys(names)];
+const tabs=keys.map(k=>el('button',{ariaPressed:String(k===who),onclick:()=>{who=k;tabs.forEach((t,i)=>{t.ariaPressed=String(keys[i]===k)});draw()}},...(names[k]?[el('img',{src:`/art/avatars/${k}.webp`,alt:''}),names[k]]:[`ควรฟังก่อน (${unsure.length})`])));
+nav.append(...tabs,all,copy);
+function draw(){stop();const mine=lines.filter(l=>names[who]?l.who===who:unsure.includes(l.id));count.textContent=`· ${names[who]??'เฉียดเกณฑ์ตรวจ'} ${mine.length} ประโยค`;
+ list.replaceChildren(...mine.map(l=>{const r=el('div',{className:'row'+(bad.has(l.id)?' bad':'')});r.dataset.id=l.id;
+  const box=el('input',{type:'checkbox',checked:bad.has(l.id),onchange:()=>{box.checked?bad.add(l.id):bad.delete(l.id);r.classList.toggle('bad',box.checked);tally()}});
+  r.append(el('button',{className:'play',textContent:'▶',ariaLabel:`ฟัง ${l.th}`,onclick:()=>row===r?stop():play(r)}),el('div',{},el('p',{textContent:(names[who]?'':names[l.who]+': ')+l.th}),el('small',{lang:'ja',textContent:l.ja})),el('label',{},box,'ไม่ผ่าน'));return r}))}
+tally();draw();
+</script></body></html>
