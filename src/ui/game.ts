@@ -5,7 +5,7 @@ import { changeSettings, settings } from '../engine/settings';
 import { applyEffects, meets } from '../engine/state';
 import type { Chat, Choice, Heroine, Option, Outfit, Receipt, Say, Stage } from '../engine/types';
 import { story } from '../story';
-import { avatarFile, PICTURES, SPRITES, spriteFile } from '../story/art';
+import { avatarFile, lidsFile, PICTURES, SPRITES, spriteFile } from '../story/art';
 import { jobs, type PlanCard } from '../story/plans';
 import { hasVoice, voiceId } from '../story/voice-id';
 import { applyLook, confirmDialog, dialogOpen, endingsDialog, logDialog, NAMES, openDialog, settingsDialog, slotsDialog, type LogLine } from './dialogs';
@@ -65,10 +65,6 @@ export class Game {
     if (save) { this.lastLine = save.line; this.stage(save.look, true); }
     const signal = this.listeners.signal;
     this.box.addEventListener('click', () => this.press());
-    this.root.addEventListener('pointermove', (e) => {
-      this.root.style.setProperty('--px', (e.clientX / innerWidth - 0.5).toFixed(3));
-      this.root.style.setProperty('--py', (e.clientY / innerHeight - 0.5).toFixed(3));
-    });
     let stare = 0;
     this.clock.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') stare = window.setTimeout(() => this.notice(), 1800); });
     this.clock.addEventListener('pointerleave', () => clearTimeout(stare));
@@ -229,12 +225,11 @@ export class Game {
   }
 
   private preload(who: Heroine, outfit: Outfit): void {
-    for (const face of SPRITES[who][outfit] ?? []) {
-      const src = art(spriteFile(who, outfit, face));
-      if (this.fetched.has(src)) continue;
+    for (const face of SPRITES[who][outfit] ?? []) for (const file of [spriteFile(who, outfit, face), lidsFile(who, face)]) {
+      if (!file || this.fetched.has(file)) continue;
       const img = new Image();
-      img.src = src;
-      this.fetched.set(src, img);
+      img.src = art(file);
+      this.fetched.set(file, img);
     }
   }
 
@@ -249,7 +244,13 @@ export class Game {
       if (step.show && step.show.who !== this.look.show?.who && !quiet) sound.play('enter');
       this.actor.classList.toggle('on', !!step.show);
       if (step.show) this.preload(step.show.who, step.show.outfit);
-      if (step.show) { this.sprite.src = art(spriteFile(step.show.who, step.show.outfit, step.show.face)); this.sprite.alt = NAMES[step.show.who]; this.lids.src = art(`lids-${step.show.who}.webp`); }
+      if (step.show) {
+        this.sprite.src = art(spriteFile(step.show.who, step.show.outfit, step.show.face));
+        this.sprite.alt = NAMES[step.show.who];
+        const shut = lidsFile(step.show.who, step.show.face);
+        this.lids.hidden = !shut;
+        if (shut) this.lids.src = art(shut);
+      }
     }
     if (step.cg !== undefined) {
       this.cg.classList.toggle('on', !!step.cg);

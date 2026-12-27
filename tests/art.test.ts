@@ -2,13 +2,18 @@ import { existsSync, readdirSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import type { Face, Heroine, Outfit } from '../src/engine/types';
 import { story } from '../src/story';
-import { avatarFile, PICTURES, PLACES, SPRITES, spriteFile } from '../src/story/art';
+import { avatarFile, lidsFile, PICTURES, PLACES, SPRITES, spriteFile } from '../src/story/art';
 
 const root = new URL('../public/art/', import.meta.url);
 
 it('lists exactly the sprite files that exist', () => {
   const listed = Object.entries(SPRITES).flatMap(([who, outfits]) => Object.entries(outfits).flatMap(([o, faces]) => faces.map((f) => `${who}-${o}-${f}.webp`)));
   expect(listed.sort()).toEqual(readdirSync(new URL('sprites/', root)).sort());
+});
+
+it('has closed eyes for exactly the faces that blink', () => {
+  const listed = (Object.keys(SPRITES) as Heroine[]).flatMap((who) => SPRITES[who].work!.map((f) => lidsFile(who, f))).filter((f) => f !== null);
+  expect(listed.sort()).toEqual(readdirSync(new URL('lids/', root)).map((f) => `lids/${f}`).sort());
 });
 
 it('always finds a picture, even for faces that are not drawn yet', () => {

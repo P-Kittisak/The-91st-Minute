@@ -12,12 +12,12 @@ button:focus-visible { outline: 3px solid var(--brass); outline-offset: 2px; }
 .stamp:disabled { background: #8a93a5; cursor: not-allowed; }
 
 .game { position: relative; height: 100dvh; overflow: clip; user-select: none; }
-.bg { position: absolute; inset: -3%; background: #2b3c5e center / cover; translate: calc(var(--px, 0) * -14px) calc(var(--py, 0) * -8px); transition: background-image .5s; }
+.bg { position: absolute; inset: 0; background: #2b3c5e center / cover; transition: background-image .5s; }
 .sprite { position: absolute; left: 50%; bottom: 0; height: 94%; max-width: none; opacity: 0; transform-origin: bottom;
-  translate: calc(-50% + var(--px, 0) * 12px) 0; rotate: calc(var(--px, 0) * 1.1deg); transition: opacity .45s, rotate .5s ease-out; animation: breathe 4.6s ease-in-out infinite; pointer-events: none; }
+  translate: -50%; transition: opacity .45s; animation: breathe 4.6s ease-in-out infinite; pointer-events: none; }
 .sprite.on { opacity: 1; }
 .sprite img { display: block; height: 100%; max-width: none; }
-.sprite .lids { position: absolute; inset: 0; visibility: hidden; }
+.sprite .lids { position: absolute; left: 50%; bottom: 0; translate: -50%; visibility: hidden; }
 .sprite.blink .lids { visibility: visible; }
 @keyframes breathe { 50% { transform: scaleY(1.006); } }
 
@@ -225,13 +225,13 @@ html:not(.clean) .tools .untuck, .clean .tools button:not(.untuck), .clean .cloc
 /* Front page: she poses for ninety marks, and the hand goes one further. */
 .title { --glow: #a9d3ee; position: relative; height: 100dvh; overflow: clip; color: var(--paper); user-select: none; }
 .title[data-who="mina"] { --glow: #ffc7b0; } .title[data-who="khwankhao"] { --glow: #cfe0c4; } .title[data-who="jane"] { --glow: #f0c3cb; } .title[data-who="nuan"] { --glow: #d3c8ea; }
-.places div { position: absolute; inset: -3%; background: center / cover; translate: calc(var(--px, 0) * -18px) calc(var(--py, 0) * -10px); animation: appear 1.2s both, drift 24s ease-out both; }
+.places div { position: absolute; inset: 0; background: center / cover; animation: appear 1.2s both, drift 24s ease-out both; }
 @keyframes appear { from { opacity: 0; } }
 @keyframes drift { from { scale: 1.09; } }
 .shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, #0d1830f2, #0d1830c7 30%, #0d183000 62%), linear-gradient(0deg, #0d1830b3, #0d183000 32%); }
-.star { position: absolute; right: 31%; bottom: -26%; height: 122%; transform-origin: bottom; translate: calc(50% + var(--px, 0) * 16px) 0; animation: step-in .7s cubic-bezier(.2, .8, .3, 1) both; pointer-events: none; }
+.star { position: absolute; right: 31%; bottom: -26%; height: 122%; transform-origin: bottom; translate: 50%; animation: step-in .7s cubic-bezier(.2, .8, .3, 1) both; pointer-events: none; }
 .star img { display: block; height: 100%; max-width: none; animation: breathe 4.6s ease-in-out infinite; transform-origin: bottom; }
-.star .lids { position: absolute; inset: 0; visibility: hidden; }
+.star .lids { position: absolute; left: 50%; bottom: 0; translate: -50%; visibility: hidden; }
 .star.blink .lids { visibility: visible; }
 @keyframes step-in { from { opacity: 0; transform: translateX(5%); } }
 

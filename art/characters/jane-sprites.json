@@ -1,257 +1,324 @@
 {
-  "headBottom": 430,
-  "face": [
-    [
-      384,
-      205
-    ],
-    [
-      430,
-      196
-    ],
-    [
-      500,
-      186
-    ],
-    [
-      532,
-      200
-    ],
-    [
-      540,
-      240
-    ],
-    [
-      534,
-      290
-    ],
-    [
-      505,
-      330
-    ],
-    [
-      462,
-      357
-    ],
-    [
-      420,
-      335
-    ],
-    [
-      388,
-      295
-    ],
-    [
-      374,
-      250
-    ]
+ "face": [
+  [
+   384,
+   205
   ],
-  "head": [
-    [
-      230,
-      0
-    ],
-    [
-      660,
-      0
-    ],
-    [
-      660,
-      440
-    ],
-    [
-      560,
-      440
-    ],
-    [
-      525,
-      400
-    ],
-    [
-      512,
-      375
-    ],
-    [
-      462,
-      392
-    ],
-    [
-      415,
-      378
-    ],
-    [
-      405,
-      440
-    ],
-    [
-      400,
-      560
-    ],
-    [
-      385,
-      620
-    ],
-    [
-      330,
-      610
-    ],
-    [
-      290,
-      520
-    ],
-    [
-      250,
-      440
-    ]
+  [
+   430,
+   196
   ],
-  "faces": {
-    "neutral": "output/jane-work-takes/neutral-2.png",
-    "smile": "output/jane-work-takes/smile-2.png",
-    "shy": "output/jane-work-takes/shy-2.png",
-    "sad": "output/jane-work-takes/sad-2.png",
-    "surprised": "output/jane-work-takes/surprised-2.png",
-    "annoyed": "output/jane-work-takes/annoyed-2.png",
-    "laugh": "output/jane-work-takes/laugh-2.png",
-    "serious": "output/jane-work-takes/serious-2.png"
-  },
-  "outfits": {
-    "work": {
-      "image": "output/jane/jane-280002.png"
-    },
-    "date": {
-      "image": "output/jane-outfits/date-1.png"
-    },
-    "festival": {
-      "image": "output/jane-outfits/festival-3.png"
-    }
-  },
-  "lashColor": [
-    34,
-    20,
-    26
+  [
+   500,
+   186
   ],
-  "lids": [
-    {
-      "skin": [
-        405,
-        285
-      ],
-      "outward": -1,
-      "cover": [
-        [
-          374,
-          246
-        ],
-        [
-          384,
-          233
-        ],
-        [
-          402,
-          229
-        ],
-        [
-          420,
-          233
-        ],
-        [
-          431,
-          246
-        ],
-        [
-          424,
-          260
-        ],
-        [
-          404,
-          265
-        ],
-        [
-          384,
-          260
-        ]
-      ],
-      "lash": [
-        [
-          375,
-          252
-        ],
-        [
-          402,
-          267
-        ],
-        [
-          430,
-          252
-        ]
-      ]
-    },
-    {
-      "skin": [
-        500,
-        270
-      ],
-      "outward": 1,
-      "cover": [
-        [
-          474,
-          234
-        ],
-        [
-          484,
-          220
-        ],
-        [
-          504,
-          215
-        ],
-        [
-          526,
-          217
-        ],
-        [
-          541,
-          226
-        ],
-        [
-          536,
-          242
-        ],
-        [
-          516,
-          250
-        ],
-        [
-          492,
-          249
-        ],
-        [
-          480,
-          243
-        ]
-      ],
-      "lash": [
-        [
-          475,
-          241
-        ],
-        [
-          504,
-          254
-        ],
-        [
-          542,
-          231
-        ]
-      ]
-    }
+  [
+   532,
+   200
   ],
-  "keep": [
-    [
-      536,
-      304,
-      555,
-      326
-    ]
+  [
+   540,
+   240
+  ],
+  [
+   534,
+   290
+  ],
+  [
+   505,
+   330
+  ],
+  [
+   462,
+   357
+  ],
+  [
+   420,
+   335
+  ],
+  [
+   388,
+   295
+  ],
+  [
+   374,
+   250
   ]
+ ],
+ "faces": {
+  "neutral": "output/repairs/face-jane-neutral-1.png",
+  "smile": "output/repairs/face-jane-smile-1.png",
+  "shy": "output/repairs/face-jane-shy-1.png",
+  "sad": "output/repairs/face-jane-sad-1.png",
+  "surprised": "output/repairs/jane-surprised-eyes.png",
+  "annoyed": "output/repairs/face-jane-annoyed-1.png",
+  "laugh": "output/repairs/face-jane-laugh-1.png",
+  "serious": "output/repairs/face-jane-serious-1.png"
+ },
+ "outfits": {
+  "work": {
+   "image": "output/jane/jane-280002.png"
+  },
+  "date": {
+   "image": "output/jane-outfits/date-1.png",
+   "repairs": [
+    [
+     "jane-date-right",
+     1
+    ],
+    [
+     "jane-date-curls",
+     1
+    ]
+   ],
+   "pale": [
+    [
+     578,
+     350,
+     626,
+     432
+    ],
+    [
+     246,
+     372,
+     300,
+     446
+    ]
+   ]
+  },
+  "festival": {
+   "image": "output/repairs/jane-festival-done.png",
+   "pale": [
+    [
+     578,
+     350,
+     626,
+     432
+    ],
+    [
+     246,
+     372,
+     300,
+     446
+    ]
+   ]
+  }
+ },
+ "lashColor": [
+  34,
+  20,
+  26
+ ],
+ "lids": [
+  {
+   "skin": [
+    405,
+    285
+   ],
+   "outward": -1,
+   "cover": [
+    [
+     374,
+     246
+    ],
+    [
+     384,
+     233
+    ],
+    [
+     402,
+     229
+    ],
+    [
+     420,
+     233
+    ],
+    [
+     431,
+     246
+    ],
+    [
+     424,
+     260
+    ],
+    [
+     404,
+     265
+    ],
+    [
+     384,
+     260
+    ]
+   ],
+   "lash": [
+    [
+     375,
+     252
+    ],
+    [
+     402,
+     267
+    ],
+    [
+     430,
+     252
+    ]
+   ]
+  },
+  {
+   "skin": [
+    500,
+    270
+   ],
+   "outward": 1,
+   "cover": [
+    [
+     474,
+     234
+    ],
+    [
+     484,
+     220
+    ],
+    [
+     504,
+     215
+    ],
+    [
+     526,
+     217
+    ],
+    [
+     541,
+     226
+    ],
+    [
+     536,
+     242
+    ],
+    [
+     516,
+     250
+    ],
+    [
+     492,
+     249
+    ],
+    [
+     480,
+     243
+    ]
+   ],
+   "lash": [
+    [
+     475,
+     241
+    ],
+    [
+     504,
+     254
+    ],
+    [
+     542,
+     231
+    ]
+   ]
+  }
+ ],
+ "gaps": [
+  [
+   272,
+   425
+  ],
+  [
+   290,
+   422
+  ],
+  [
+   263,
+   432
+  ],
+  [
+   284,
+   369
+  ],
+  [
+   298,
+   335
+  ]
+ ],
+ "nose": [
+  [
+   436,
+   254
+  ],
+  [
+   458,
+   254
+  ],
+  [
+   458,
+   279
+  ],
+  [
+   436,
+   279
+  ]
+ ],
+ "jaw": [
+  [
+   360,
+   170
+  ],
+  [
+   360,
+   270
+  ],
+  [
+   379,
+   307
+  ],
+  [
+   396,
+   327.5
+  ],
+  [
+   426,
+   349
+  ],
+  [
+   463,
+   363
+  ],
+  [
+   493.5,
+   347.5
+  ],
+  [
+   517.5,
+   327.5
+  ],
+  [
+   534.5,
+   303.5
+  ],
+  [
+   552,
+   270
+  ],
+  [
+   552,
+   170
+  ]
+ ],
+ "drafts": {
+  "neutral": "output/jane-work-takes/neutral-2.png",
+  "smile": "output/jane-work-takes/smile-2.png",
+  "shy": "output/jane-work-takes/shy-2.png",
+  "sad": "output/jane-work-takes/sad-2.png",
+  "surprised": "output/jane-work-takes/surprised-2.png",
+  "annoyed": "output/jane-work-takes/annoyed-2.png",
+  "laugh": "output/jane-work-takes/laugh-2.png",
+  "serious": "output/jane-work-takes/serious-2.png"
+ }
 }

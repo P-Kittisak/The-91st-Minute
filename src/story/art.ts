@@ -25,6 +25,12 @@ export function spriteFile(who: Heroine, outfit: Outfit, face: Face): string {
   return `sprites/${who}-${dressed}-${pick}.webp`;
 }
 
+/** Faces that already laugh with both eyes shut have nothing to blink. */
+const SHUT: Partial<Record<Heroine, Face[]>> = { khwankhao: ['laugh'], jane: ['laugh'] };
+
+/** The same face with the eyes closed, laid over the sprite for a blink. Heads match in every outfit. */
+export const lidsFile = (who: Heroine, face: Face): string | null => (SHUT[who]?.includes(face) ? null : `lids/${who}-${face}.webp`);
+
 /** The round picture shown beside her name in chats. */
 export const avatarFile = (who: Heroine): string => `avatars/${who}.webp`;
 

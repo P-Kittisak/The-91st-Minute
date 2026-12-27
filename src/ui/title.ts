@@ -1,6 +1,6 @@
 import { sound } from '../audio';
 import type { Heroine } from '../engine/types';
-import { avatarFile, spriteFile } from '../story/art';
+import { avatarFile, lidsFile, spriteFile } from '../story/art';
 import { STARS, type Part } from '../story/greetings';
 import { voiceId } from '../story/voice-id';
 import { dial } from './dial';
@@ -76,7 +76,7 @@ export function titleScreen(host: HTMLElement, note: string, items: MenuItem[], 
     places.append(scene);
     setTimeout(() => { while (places.children.length > 1 && places.firstChild !== scene) places.firstChild!.remove(); }, 1300);
     face.src = pose;
-    lids.src = art(`lids-${who}.webp`);
+    lids.src = art(lidsFile(who, 'smile')!);
     star.getAnimations().forEach((a) => { a.cancel(); a.play(); });
     const fresh = dial();
     clock.replaceWith(fresh);
@@ -94,6 +94,7 @@ export function titleScreen(host: HTMLElement, note: string, items: MenuItem[], 
     if (!await hold(SWEEP, mine)) return;
     page.classList.add('over');
     face.src = real.src;
+    lids.src = art(lidsFile(who, 'shy')!);
     line.textContent = slip;
     if (aloud) sound.speak(voiceId(who, slip));
     if (!await hold(SLIP, mine) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -115,10 +116,6 @@ export function titleScreen(host: HTMLElement, note: string, items: MenuItem[], 
     });
   }
 
-  page.addEventListener('pointermove', (e) => {
-    page.style.setProperty('--px', (e.clientX / innerWidth - 0.5).toFixed(3));
-    page.style.setProperty('--py', (e.clientY / innerHeight - 0.5).toFixed(3));
-  });
   host.replaceChildren(page);
   const blink = () => setTimeout(() => {
     if (!page.isConnected) return;

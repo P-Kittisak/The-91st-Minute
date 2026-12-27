@@ -1,267 +1,325 @@
 {
-  "headBottom": 440,
-  "face": [
-    [
-      372,
-      290
-    ],
-    [
-      410,
-      272
-    ],
-    [
-      450,
-      280
-    ],
-    [
-      515,
-      268
-    ],
-    [
-      528,
-      295
-    ],
-    [
-      526,
-      345
-    ],
-    [
-      503,
-      390
-    ],
-    [
-      465,
-      416
-    ],
-    [
-      425,
-      402
-    ],
-    [
-      384,
-      358
-    ]
+ "face": [
+  [
+   372,
+   290
   ],
-  "faces": {
-    "neutral": "output/mina-work-takes/neutral-2.png",
-    "smile": "output/mina-work-takes/smile-2.png",
-    "shy": "output/mina-work-takes/shy-2.png",
-    "sad": "output/mina-work-takes/sad-2.png",
-    "surprised": "output/mina-work-takes/surprised-2.png",
-    "annoyed": "output/mina-work-takes/annoyed-2.png",
-    "laugh": "output/mina-work-takes/laugh-2.png",
-    "serious": "output/mina-work-takes/serious-2.png"
-  },
-  "outfits": {
-    "work": {
-      "image": "output/mina-v2/mina-v2-260101.png",
-      "gaps": [
-        [
-          265,
-          790
-        ],
-        [
-          436,
-          1290
-        ]
-      ]
-    },
-    "date": {
-      "image": "output/mina-outfits/date-2.png",
-      "gaps": [
-        [
-          243,
-          793
-        ]
-      ]
-    },
-    "festival": {
-      "image": "output/mina-outfits/festival-2.png",
-      "gaps": [
-        [
-          266,
-          762
-        ]
-      ]
-    }
-  },
-  "head": [
-    [
-      240,
-      0
-    ],
-    [
-      670,
-      0
-    ],
-    [
-      670,
-      465
-    ],
-    [
-      600,
-      462
-    ],
-    [
-      560,
-      440
-    ],
-    [
-      525,
-      425
-    ],
-    [
-      505,
-      455
-    ],
-    [
-      470,
-      470
-    ],
-    [
-      440,
-      455
-    ],
-    [
-      425,
-      430
-    ],
-    [
-      395,
-      455
-    ],
-    [
-      360,
-      470
-    ],
-    [
-      240,
-      330
-    ]
+  [
+   410,
+   272
   ],
-  "lashColor": [
-    70,
-    24,
-    24
+  [
+   450,
+   280
   ],
-  "lids": [
-    {
-      "skin": [
-        420,
-        362
-      ],
-      "outward": -1,
-      "cover": [
-        [
-          374,
-          318
-        ],
-        [
-          386,
-          302
-        ],
-        [
-          406,
-          296
-        ],
-        [
-          422,
-          301
-        ],
-        [
-          430,
-          318
-        ],
-        [
-          425,
-          338
-        ],
-        [
-          408,
-          348
-        ],
-        [
-          388,
-          344
-        ],
-        [
-          377,
-          334
-        ]
-      ],
-      "lash": [
-        [
-          377,
-          330
-        ],
-        [
-          402,
-          347
-        ],
-        [
-          428,
-          327
-        ]
-      ]
-    },
-    {
-      "skin": [
-        486,
-        344
-      ],
-      "outward": 1,
-      "cover": [
-        [
-          466,
-          304
-        ],
-        [
-          476,
-          288
-        ],
-        [
-          498,
-          280
-        ],
-        [
-          518,
-          284
-        ],
-        [
-          526,
-          298
-        ],
-        [
-          522,
-          318
-        ],
-        [
-          504,
-          328
-        ],
-        [
-          482,
-          328
-        ],
-        [
-          470,
-          318
-        ]
-      ],
-      "lash": [
-        [
-          470,
-          314
-        ],
-        [
-          498,
-          328
-        ],
-        [
-          526,
-          303
-        ]
-      ]
-    }
+  [
+   515,
+   268
+  ],
+  [
+   528,
+   295
+  ],
+  [
+   526,
+   345
+  ],
+  [
+   503,
+   390
+  ],
+  [
+   465,
+   416
+  ],
+  [
+   425,
+   402
+  ],
+  [
+   384,
+   358
   ]
+ ],
+ "faces": {
+  "neutral": "output/repairs/face-mina-neutral-1.png",
+  "smile": "output/repairs/face-mina-smile-1.png",
+  "shy": "output/repairs/face-mina-shy-1.png",
+  "sad": "output/repairs/face-mina-sad-1.png",
+  "surprised": "output/repairs/face-mina-surprised-1.png",
+  "annoyed": "output/repairs/face-mina-annoyed-1.png",
+  "laugh": "output/repairs/face-mina-laugh-1.png",
+  "serious": "output/repairs/face-mina-serious-1.png"
+ },
+ "outfits": {
+  "work": {
+   "image": "output/repairs/mina-work-lines.png"
+  },
+  "date": {
+   "image": "output/repairs/mina-date-done.png"
+  },
+  "festival": {
+   "image": "output/repairs/mina-festival-lines.png",
+   "tint": {
+    "areas": [
+     [
+      [
+       140,
+       780
+      ],
+      [
+       420,
+       780
+      ],
+      [
+       420,
+       985
+      ],
+      [
+       140,
+       985
+      ]
+     ],
+     [
+      [
+       600,
+       900
+      ],
+      [
+       735,
+       900
+      ],
+      [
+       735,
+       1290
+      ],
+      [
+       610,
+       1290
+      ]
+     ]
+    ],
+    "from": [
+     235,
+     187,
+     165
+    ],
+    "to": [
+     229,
+     163,
+     136
+    ],
+    "shade": [
+     180,
+     113,
+     91
+    ]
+   }
+  }
+ },
+ "lashColor": [
+  70,
+  24,
+  24
+ ],
+ "lids": [
+  {
+   "skin": [
+    420,
+    362
+   ],
+   "outward": -1,
+   "cover": [
+    [
+     374,
+     318
+    ],
+    [
+     386,
+     302
+    ],
+    [
+     406,
+     296
+    ],
+    [
+     422,
+     301
+    ],
+    [
+     430,
+     318
+    ],
+    [
+     425,
+     338
+    ],
+    [
+     408,
+     348
+    ],
+    [
+     388,
+     344
+    ],
+    [
+     377,
+     334
+    ]
+   ],
+   "lash": [
+    [
+     377,
+     330
+    ],
+    [
+     402,
+     347
+    ],
+    [
+     428,
+     327
+    ]
+   ]
+  },
+  {
+   "skin": [
+    486,
+    344
+   ],
+   "outward": 1,
+   "cover": [
+    [
+     466,
+     304
+    ],
+    [
+     476,
+     288
+    ],
+    [
+     498,
+     280
+    ],
+    [
+     518,
+     284
+    ],
+    [
+     526,
+     298
+    ],
+    [
+     522,
+     318
+    ],
+    [
+     504,
+     328
+    ],
+    [
+     482,
+     328
+    ],
+    [
+     470,
+     318
+    ]
+   ],
+   "lash": [
+    [
+     470,
+     314
+    ],
+    [
+     498,
+     328
+    ],
+    [
+     526,
+     303
+    ]
+   ]
+  }
+ ],
+ "gaps": [
+  [
+   564,
+   418
+  ]
+ ],
+ "nose": [
+  [
+   430,
+   326
+  ],
+  [
+   457,
+   326
+  ],
+  [
+   457,
+   354
+  ],
+  [
+   430,
+   354
+  ]
+ ],
+ "jaw": [
+  [
+   350,
+   250
+  ],
+  [
+   350,
+   352
+  ],
+  [
+   372,
+   362
+  ],
+  [
+   390,
+   383
+  ],
+  [
+   410,
+   400.5
+  ],
+  [
+   433,
+   413.5
+  ],
+  [
+   469,
+   424
+  ],
+  [
+   494,
+   409.5
+  ],
+  [
+   513,
+   389.5
+  ],
+  [
+   536,
+   350
+  ],
+  [
+   536,
+   250
+  ]
+ ],
+ "drafts": {
+  "neutral": "output/mina-work-takes/neutral-2.png",
+  "smile": "output/mina-work-takes/smile-2.png",
+  "shy": "output/mina-work-takes/shy-2.png",
+  "sad": "output/mina-work-takes/sad-2.png",
+  "surprised": "output/mina-work-takes/surprised-2.png",
+  "annoyed": "output/mina-work-takes/annoyed-2.png",
+  "laugh": "output/mina-work-takes/laugh-2.png",
+  "serious": "output/mina-work-takes/serious-2.png"
+ }
 }

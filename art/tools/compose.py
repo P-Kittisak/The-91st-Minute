@@ -1,141 +1,122 @@
-"""Build the game's sprites: outfit + face -> transparent webp in public/art/sprites.
+"""Build the game's sprites: outfit + repairs + face -> transparent webp in public/art/sprites.
 
 Usage: python compose.py <who> [outfit ...]     (settings: art/characters/<who>-sprites.json)
-       python compose.py --single <in.png> <out.webp> <head_bottom> <face x0,y0,x1,y1> [gap x,y ...]
+
+Every outfit is one opaque picture on a flat backdrop. Finished repairs (repair.py) are laid over it first,
+then the backdrop is removed (matte.py), and last each face is set into the same head.
 """
 import json
 import sys
-from collections import deque
 from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
+from matte import backdrop, matte
+from repair import even_skin, patch
+
 ART = Path(__file__).resolve().parent.parent
 SPRITES = ART.parent / "public" / "art" / "sprites"
 
 
-def inside(size, points):
+def picture(path):
+    return Image.open(ART / path).convert("RGB")
+
+
+def polygon(size, points, blur=0):
     m = Image.new("L", size, 0)
     ImageDraw.Draw(m).polygon([tuple(p) for p in points], fill=255)
-    return np.asarray(m) > 0
+    return m.filter(ImageFilter.GaussianBlur(blur)) if blur else m
 
 
-def backdrop(a):
-    """Pixels that match the flat backdrop, sampled along the edges."""
-    h, w, _ = a.shape
-    spots = [a[y, x] for y in (5, h // 2, h - 6) for x in (5, w - 6)]
-    return np.min([np.abs(a - s).max(-1) for s in spots], axis=0) < 14
+def grown(points, by):
+    cx, cy = (sum(p[i] for p in points) / len(points) for i in (0, 1))
+    return [(cx + (x - cx) * by, cy + (y - cy) * by) for x, y in points]
 
 
-def flood(near, gaps):
-    h, w = near.shape
-    seen = np.zeros((h, w), bool)
-    queue = deque([(y, x) for y in range(h) for x in (0, w - 1)] + [(0, x) for x in range(w)])
-    for x, y in gaps:
-        ys, xs = np.nonzero(near[y - 15:y + 16, x - 15:x + 16])
-        if not len(ys):
-            raise SystemExit(f"gap {x},{y} is not background")
-        queue.append((y - 15 + ys[len(ys) // 2], x - 15 + xs[len(xs) // 2]))
-    while queue:
-        y, x = queue.popleft()
-        if 0 <= y < h and 0 <= x < w and near[y, x] and not seen[y, x]:
-            seen[y, x] = True
-            queue.extend(((y + 1, x), (y - 1, x), (y, x + 1), (y, x - 1)))
-    return seen
+def widen(im, side):
+    """More room left and right, for a sleeve that the frame had cut off."""
+    out = Image.new("RGB", (im.width + 2 * side, im.height), im.getpixel((5, 5)))
+    out.paste(im, (side, 0))
+    return out
 
 
-def attached(solid):
-    """Only what is joined to the body; specks left floating beside the hair are dropped."""
-    h, w = solid.shape
-    seen = np.zeros((h, w), bool)
-    queue = deque([(h * 3 // 5, w // 2)])
-    while queue:
-        y, x = queue.popleft()
-        if 0 <= y < h and 0 <= x < w and solid[y, x] and not seen[y, x]:
-            seen[y, x] = True
-            queue.extend(((y + 1, x), (y - 1, x), (y, x + 1), (y, x - 1)))
-    if seen.mean() < 0.15:
-        raise SystemExit("the body was not found in the middle of the picture")
-    return seen
+def dressed(o):
+    """The outfit with its repairs, and how far it was widened."""
+    im, side = picture(o["image"]), 0
+    for step in o.get("repairs", []):
+        if isinstance(step, dict):
+            side = step["side"]
+            im = widen(im, side)
+        else:
+            im = patch(im, *step)
+    for x0, y0, x1, y1 in o.get("wipe", []):  # a stray stroke beside the hair
+        im.paste(im.getpixel((5, 5)), (x0, y0, x1, y1))
+    return im, side
 
 
-def background(image, face, head_bottom, gaps, head=None, master=None, pale_hair=False):
-    """True where the backdrop shows. Loose strands are cleared above head_bottom, never inside the face.
+def build(who, outfit, cfg, faces=None):
+    o = cfg["outfits"][outfit]
+    base, side = dressed(o)
+    shift = lambda pts: [(x + side, y) for x, y in pts]
+    if "tint" in o:  # skin of the hands repainted in another tone than the face
+        base = tint(base, o["tint"])
+    master = np.asarray(picture(cfg["outfits"]["work"]["image"]))
+    colours = [backdrop(np.asarray(base).astype(np.float32))]
+    if outfit != "work":  # the head still stands on the backdrop of the first picture
+        colours.append(backdrop(master.astype(np.float32)))
+    # Gaps low in the hair may be covered by the clothes of another outfit.
+    pixels = np.asarray(base)
+    shared = [(x, y) for x, y in shift(cfg.get("gaps", [])) if pixels[y - 5:y + 6, x - 5:x + 6].min(-1).max() > 196]
+    clean, alpha = matte(base, colours, shared + [tuple(g) for g in o.get("gaps", [])], [tuple(s) for s in o.get("solid", [])],
+                         [(x0 + side, y0, x1 + side, y1) for x0, y0, x1, y1 in o.get("pale", [])], o.get("closed", True))
+    # Wide enough to take in everything that differs between faces, but it stops at the jaw: the neck belongs to the outfit.
+    wide = polygon(base.size, shift(grown(cfg["face"], 1.2)), 4)
+    jaw = polygon((base.width * 4, base.height * 4), [(x * 4, y * 4) for x, y in shift(cfg["jaw"])]).resize(base.size, Image.LANCZOS)
+    area = Image.fromarray(np.minimum(np.asarray(wide), np.asarray(jaw)))
+    made = {}
+    for face, src in cfg["faces"].items():
+        if faces and face not in faces:
+            continue
+        head = even_skin(picture(src), cfg["nose"]) if "nose" in cfg else picture(src)
+        head = widen(head, side) if side else head
+        out = Image.composite(head, clean, area)
+        if "mole" in cfg:
+            x, y, r = cfg["mole"]["at"]
+            dot = Image.new("L", base.size, 0)
+            ImageDraw.Draw(dot).ellipse((x + side - r, y - r, x + side + r, y + r), fill=255)
+            spot = picture(cfg["mole"]["from"])
+            out = Image.composite(widen(spot, side) if side else spot, out, dot.filter(ImageFilter.GaussianBlur(1.5)))
+        out.putalpha(alpha)
+        made[face] = out
+    return made
 
-    With head and master, everything inside the head outline is cut exactly like the master
-    picture, because outfits are repainted below the neck only.
-    """
-    a = np.asarray(image).astype(int)
-    near = backdrop(a)
-    strands = np.zeros(near.shape, bool)
-    source = np.asarray(master).astype(int) if master else a
-    clean = np.abs(source - source[5, 5]).max(-1) < 14
-    gap = clean
-    if pale_hair:
-        # Shine on pale hair is almost the backdrop's brightness, but violet-white instead of green-grey.
-        close = np.abs(source - source[5, 5]).max(-1) < 9
-        tint = Image.fromarray(((close & (source[..., 0] < source[..., 1])) * 255).astype("uint8"))
-        # Opening removes single stray pixels, so only real gaps between strands are left.
-        gap = np.asarray(tint.filter(ImageFilter.MinFilter(3)).filter(ImageFilter.MaxFilter(5))) > 0
-        gap &= clean
-    strands[:head_bottom] = gap[:head_bottom]
-    if head:
-        zone = inside(image.size, head)
-        near = np.where(zone, clean, near)
-        # Along the seam the two backdrops are blended, so accept any pale grey there.
-        edge = Image.fromarray((zone * 255).astype("uint8"))
-        seam = np.asarray(edge.filter(ImageFilter.MaxFilter(21))) != np.asarray(edge.filter(ImageFilter.MinFilter(21)))
-        near |= seam & (a.min(-1) > 205) & (a.max(-1) - a.min(-1) < 24)
-        strands &= zone
-    # A small margin protects the corners of the eyes and the jaw line.
-    margin = Image.fromarray((inside(image.size, face) * 255).astype("uint8")).filter(ImageFilter.MaxFilter(29))
-    cut = (flood(near, gaps) | strands) & ~(np.asarray(margin) > 0)
-    return ~attached(~cut)
+
+def tint(im, rule):
+    """Bring hands to the skin tone of the face. Light skin moves from one tone to the other, its shadow stays."""
+    a = np.asarray(im).astype(np.float32)
+    was, now, shade = (np.array(rule[k], np.float32) for k in ("from", "to", "shade"))
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    skin = (r > 120) & (r - g > 18) & (r - g < 90) & (g - b > 4) & (g - b < 60)
+    area = np.zeros(skin.shape, bool)
+    for pts in rule["areas"]:
+        area |= np.asarray(polygon(im.size, pts)) > 0
+    lit = np.clip((a.mean(-1) - shade.mean()) / (was.mean() - shade.mean()), 0, 1)[..., None]
+    moved = a * (1 + lit * (now / was - 1))
+    k = Image.fromarray(((skin & area) * 255).astype("uint8")).filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(.8))
+    k = np.asarray(k).astype(np.float32)[..., None] / 255
+    return Image.fromarray((a * (1 - k) + moved * k).clip(0, 255).round().astype("uint8"))
 
 
 def main():
-    if sys.argv[1] == "--single":
-        src, dst, bottom, box, *gaps = sys.argv[2:]
-        x0, y0, x1, y1 = map(int, box.split(","))
-        im = Image.open(src).convert("RGB")
-        cut = background(im, [(x0, y0), (x1, y0), (x1, y1), (x0, y1)], int(bottom), [tuple(map(int, g.split(","))) for g in gaps])
-        im.putalpha(Image.fromarray(np.where(cut, 0, 255).astype("uint8")).filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(0.7)))
-        im.save(dst, quality=88)
-        return
     who = sys.argv[1]
     cfg = json.loads((ART / "characters" / f"{who}-sprites.json").read_text(encoding="utf8"))
     SPRITES.mkdir(parents=True, exist_ok=True)
-    mole = cfg.get("mole")
     for outfit in sys.argv[2:] or cfg["outfits"]:
-        o = cfg["outfits"][outfit]
-        base = Image.open(ART / o["image"]).convert("RGB")
-        # The cut-out comes from the outfit alone, so the outline is identical for every face.
-        master = Image.open(ART / cfg["outfits"]["work"]["image"]).convert("RGB")
-        cut = background(base, cfg["face"], cfg["headBottom"], o.get("gaps", []), cfg["head"] if outfit != "work" else None, master, cfg.get("paleHair", False))
-        alpha = Image.fromarray(np.where(cut, 0, 255).astype("uint8")).filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(0.7))
-        solid = np.asarray(alpha).copy()
-        for x0, y0, x1, y1 in cfg.get("keep", []):  # pale details such as a pearl
-            solid[y0:y1, x0:x1] = np.maximum(solid[y0:y1, x0:x1], inside((x1 - x0, y1 - y0), [(w * (x1 - x0), h * (y1 - y0)) for w, h in ((.5, 0), (.85, .15), (1, .5), (.85, .85), (.5, 1), (.15, .85), (0, .5), (.15, .15))]) * 255)
-        pixels = np.asarray(base).astype(int)
-        for x0, y0, x1, y1 in o.get("erase", []):  # leftover backdrop beside the hair
-            part = pixels[y0:y1, x0:x1]
-            pale = (part.min(-1) > 200) & (part.max(-1) - part.min(-1) < 26)
-            solid[y0:y1, x0:x1][pale] = 0
-        alpha = Image.fromarray(solid)
-        area = Image.new("L", base.size, 0)
-        ImageDraw.Draw(area).polygon([tuple(p) for p in cfg["face"]], fill=255)
-        area = area.filter(ImageFilter.GaussianBlur(4))
-        for face, src in cfg["faces"].items():
-            out = Image.composite(Image.open(ART / src).convert("RGB"), base, area)
-            if mole:
-                x, y, r = mole["at"]
-                dot = Image.new("L", base.size, 0)
-                ImageDraw.Draw(dot).ellipse((x - r, y - r, x + r, y + r), fill=255)
-                out = Image.composite(Image.open(ART / mole["from"]).convert("RGB"), out, dot.filter(ImageFilter.GaussianBlur(1.5)))
-            out.putalpha(alpha)
-            out.save(SPRITES / f"{who}-{outfit}-{face}.webp", quality=88)
-        print(f"{who} {outfit}: {len(cfg['faces'])} faces")
+        made = build(who, outfit, cfg)
+        for face, im in made.items():
+            im.save(SPRITES / f"{who}-{outfit}-{face}.webp", quality=90, exact=True)
+        print(f"{who} {outfit}: {len(made)} faces, {im.size}")
 
 
 if __name__ == "__main__":

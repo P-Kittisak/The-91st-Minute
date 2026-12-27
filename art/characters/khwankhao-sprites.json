@@ -1,269 +1,378 @@
 {
-  "headBottom": 440,
-  "face": [
-    [
-      356,
-      232
-    ],
-    [
-      400,
-      222
-    ],
-    [
-      460,
-      232
-    ],
-    [
-      538,
-      232
-    ],
-    [
-      546,
-      262
-    ],
-    [
-      536,
-      320
-    ],
-    [
-      500,
-      362
-    ],
-    [
-      452,
-      390
-    ],
-    [
-      400,
-      365
-    ],
-    [
-      366,
-      325
-    ],
-    [
-      352,
-      270
-    ]
+ "face": [
+  [
+   356,
+   232
   ],
-  "head": [
-    [
-      240,
-      0
-    ],
-    [
-      670,
-      0
-    ],
-    [
-      670,
-      470
-    ],
-    [
-      615,
-      470
-    ],
-    [
-      605,
-      600
-    ],
-    [
-      585,
-      645
-    ],
-    [
-      560,
-      640
-    ],
-    [
-      535,
-      560
-    ],
-    [
-      520,
-      440
-    ],
-    [
-      500,
-      415
-    ],
-    [
-      480,
-      405
-    ],
-    [
-      452,
-      440
-    ],
-    [
-      415,
-      420
-    ],
-    [
-      395,
-      440
-    ],
-    [
-      350,
-      445
-    ],
-    [
-      260,
-      420
-    ]
+  [
+   400,
+   222
   ],
-  "faces": {
-    "neutral": "output/khwankhao-work-takes/neutral-1.png",
-    "smile": "output/khwankhao-work-takes/smile-1.png",
-    "shy": "output/khwankhao-work-takes/shy-1.png",
-    "sad": "output/khwankhao-work-takes/sad-1.png",
-    "surprised": "output/khwankhao-work-takes/surprised-1.png",
-    "annoyed": "output/khwankhao-work-takes/annoyed-1.png",
-    "laugh": "output/khwankhao-work-takes/laugh-1.png",
-    "serious": "output/khwankhao-work-takes/serious-1.png"
-  },
-  "outfits": {
-    "work": {
-      "image": "output/khwankhao/khwankhao-270001.png"
-    },
-    "date": {
-      "image": "output/khwankhao-outfits/date-3.png"
-    },
-    "festival": {
-      "image": "output/khwankhao-outfits/festival-1.png",
-      "erase": [
-        [
-          600,
-          436,
-          645,
-          470
-        ]
-      ]
-    }
-  },
-  "lashColor": [
-    70,
-    38,
-    24
+  [
+   460,
+   232
   ],
-  "lids": [
-    {
-      "skin": [
-        395,
-        312
-      ],
-      "outward": -1,
-      "cover": [
-        [
-          359,
-          268
-        ],
-        [
-          368,
-          254
-        ],
-        [
-          388,
-          249
-        ],
-        [
-          408,
-          253
-        ],
-        [
-          418,
-          268
-        ],
-        [
-          414,
-          286
-        ],
-        [
-          398,
-          295
-        ],
-        [
-          376,
-          292
-        ],
-        [
-          363,
-          281
-        ]
-      ],
-      "lash": [
-        [
-          361,
-          276
-        ],
-        [
-          388,
-          296
-        ],
-        [
-          417,
-          279
-        ]
-      ]
-    },
-    {
-      "skin": [
-        505,
-        306
-      ],
-      "outward": 1,
-      "cover": [
-        [
-          477,
-          264
-        ],
-        [
-          488,
-          249
-        ],
-        [
-          508,
-          244
-        ],
-        [
-          528,
-          249
-        ],
-        [
-          540,
-          264
-        ],
-        [
-          535,
-          280
-        ],
-        [
-          518,
-          290
-        ],
-        [
-          496,
-          290
-        ],
-        [
-          482,
-          280
-        ]
-      ],
-      "lash": [
-        [
-          478,
-          274
-        ],
-        [
-          508,
-          291
-        ],
-        [
-          539,
-          271
-        ]
-      ]
-    }
+  [
+   538,
+   232
+  ],
+  [
+   546,
+   262
+  ],
+  [
+   536,
+   320
+  ],
+  [
+   500,
+   362
+  ],
+  [
+   452,
+   390
+  ],
+  [
+   400,
+   365
+  ],
+  [
+   366,
+   325
+  ],
+  [
+   352,
+   270
   ]
+ ],
+ "faces": {
+  "neutral": "output/repairs/khwankhao-face-neutral.png",
+  "smile": "output/repairs/khwankhao-face-smile.png",
+  "shy": "output/repairs/khwankhao-face-shy.png",
+  "sad": "output/repairs/khwankhao-face-sad.png",
+  "surprised": "output/repairs/khwankhao-face-surprised.png",
+  "annoyed": "output/repairs/khwankhao-face-annoyed.png",
+  "laugh": "output/repairs/khwankhao-face-laugh.png",
+  "serious": "output/repairs/khwankhao-face-serious.png"
+ },
+ "outfits": {
+  "work": {
+   "image": "output/khwankhao/khwankhao-270001.png",
+   "pale": [
+    [
+     324,
+     384,
+     338,
+     398
+    ]
+   ]
+  },
+  "date": {
+   "image": "output/repairs/khwankhao-date-neck.png",
+   "repairs": [
+    [
+     "khwankhao-date-braid",
+     1
+    ]
+   ],
+   "pale": [
+    [
+     324,
+     384,
+     338,
+     398
+    ],
+    [
+     362,
+     396,
+     411,
+     432
+    ]
+   ]
+  },
+  "festival": {
+   "image": "output/repairs/khwankhao-festival-done.png",
+   "pale": [
+    [
+     324,
+     384,
+     338,
+     398
+    ],
+    [
+     352,
+     396,
+     411,
+     432
+    ],
+    [
+     606,
+     456,
+     619,
+     486
+    ]
+   ],
+   "wipe": [
+    [
+     612,
+     396,
+     623,
+     425
+    ],
+    [
+     609,
+     425,
+     620,
+     434
+    ],
+    [
+     608,
+     434,
+     614,
+     437
+    ],
+    [
+     606,
+     437,
+     612,
+     440
+    ],
+    [
+     604,
+     440,
+     610,
+     442
+    ]
+   ]
+  }
+ },
+ "lashColor": [
+  70,
+  38,
+  24
+ ],
+ "lids": [
+  {
+   "skin": [
+    395,
+    312
+   ],
+   "outward": -1,
+   "cover": [
+    [
+     359,
+     268
+    ],
+    [
+     368,
+     254
+    ],
+    [
+     388,
+     249
+    ],
+    [
+     408,
+     253
+    ],
+    [
+     418,
+     268
+    ],
+    [
+     414,
+     286
+    ],
+    [
+     398,
+     295
+    ],
+    [
+     376,
+     292
+    ],
+    [
+     363,
+     281
+    ]
+   ],
+   "lash": [
+    [
+     361,
+     276
+    ],
+    [
+     388,
+     296
+    ],
+    [
+     417,
+     279
+    ]
+   ]
+  },
+  {
+   "skin": [
+    505,
+    306
+   ],
+   "outward": 1,
+   "cover": [
+    [
+     477,
+     264
+    ],
+    [
+     488,
+     249
+    ],
+    [
+     508,
+     244
+    ],
+    [
+     528,
+     249
+    ],
+    [
+     540,
+     264
+    ],
+    [
+     535,
+     280
+    ],
+    [
+     518,
+     290
+    ],
+    [
+     496,
+     290
+    ],
+    [
+     482,
+     280
+    ]
+   ],
+   "lash": [
+    [
+     478,
+     274
+    ],
+    [
+     508,
+     291
+    ],
+    [
+     539,
+     271
+    ]
+   ]
+  }
+ ],
+ "gaps": [
+  [
+   316,
+   355
+  ],
+  [
+   321,
+   364
+  ],
+  [
+   326,
+   380
+  ],
+  [
+   371,
+   417
+  ],
+  [
+   384,
+   412
+  ],
+  [
+   330,
+   392
+  ]
+ ],
+ "nose": [
+  [
+   434,
+   294
+  ],
+  [
+   462,
+   294
+  ],
+  [
+   462,
+   326
+  ],
+  [
+   434,
+   326
+  ]
+ ],
+ "jaw": [
+  [
+   330,
+   200
+  ],
+  [
+   330,
+   285
+  ],
+  [
+   350,
+   305
+  ],
+  [
+   362,
+   333.5
+  ],
+  [
+   382,
+   363.5
+  ],
+  [
+   416,
+   385.5
+  ],
+  [
+   453.5,
+   397
+  ],
+  [
+   493,
+   373.5
+  ],
+  [
+   520,
+   343.5
+  ],
+  [
+   538,
+   313
+  ],
+  [
+   560,
+   290
+  ],
+  [
+   560,
+   200
+  ]
+ ],
+ "drafts": {
+  "neutral": "output/khwankhao-work-takes/neutral-1.png",
+  "smile": "output/khwankhao-work-takes/smile-1.png",
+  "shy": "output/khwankhao-work-takes/shy-1.png",
+  "sad": "output/khwankhao-work-takes/sad-1.png",
+  "surprised": "output/khwankhao-work-takes/surprised-1.png",
+  "annoyed": "output/khwankhao-work-takes/annoyed-1.png",
+  "laugh": "output/khwankhao-work-takes/laugh-1.png",
+  "serious": "output/khwankhao-work-takes/serious-1.png"
+ }
 }

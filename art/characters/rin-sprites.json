@@ -1,259 +1,399 @@
 {
-  "headBottom": 385,
-  "face": [
-    [
-      352,
-      214
-    ],
-    [
-      400,
-      204
-    ],
-    [
-      440,
-      172
-    ],
-    [
-      488,
-      184
-    ],
-    [
-      500,
-      215
-    ],
-    [
-      500,
-      290
-    ],
-    [
-      480,
-      335
-    ],
-    [
-      436,
-      366
-    ],
-    [
-      388,
-      336
-    ],
-    [
-      354,
-      285
-    ]
+ "face": [
+  [
+   352,
+   214
   ],
-  "mole": {
-    "from": "output/rin-work/neutral.png",
-    "at": [
-      495,
-      264,
-      7
-    ]
-  },
-  "faces": {
-    "neutral": "output/rin-work-takes/blink-2.png",
-    "smile": "output/rin-work-takes/smile-2.png",
-    "shy": "output/rin-work-takes/shy-2.png",
-    "sad": "output/rin-work-takes/sad-2.png",
-    "surprised": "output/rin-work-takes/surprised-2.png",
-    "annoyed": "output/rin-work-takes/annoyed-2.png",
-    "laugh": "output/rin-work-takes/laugh-2.png",
-    "serious": "output/rin-work-takes/serious-2.png"
-  },
-  "outfits": {
-    "work": {
-      "image": "output/rin-work/neutral.png"
-    },
-    "date": {
-      "image": "output/rin-outfits/date-3.png"
-    },
-    "festival": {
-      "image": "output/rin-outfits/festival-1.png",
-      "gaps": [
-        [
-          308,
-          709
-        ],
-        [
-          574,
-          709
-        ]
-      ]
-    }
-  },
-  "head": [
-    [
-      230,
-      0
-    ],
-    [
-      650,
-      0
-    ],
-    [
-      650,
-      395
-    ],
-    [
-      585,
-      398
-    ],
-    [
-      545,
-      372
-    ],
-    [
-      520,
-      350
-    ],
-    [
-      500,
-      372
-    ],
-    [
-      440,
-      392
-    ],
-    [
-      410,
-      378
-    ],
-    [
-      385,
-      405
-    ],
-    [
-      350,
-      412
-    ],
-    [
-      230,
-      400
-    ]
+  [
+   400,
+   204
   ],
-  "lashColor": [
-    38,
-    26,
-    34
+  [
+   440,
+   172
   ],
-  "lids": [
-    {
-      "skin": [
-        382,
-        290
-      ],
-      "outward": -1,
-      "cover": [
-        [
-          341,
-          243
-        ],
-        [
-          352,
-          229
-        ],
-        [
-          372,
-          224
-        ],
-        [
-          392,
-          228
-        ],
-        [
-          400,
-          244
-        ],
-        [
-          396,
-          264
-        ],
-        [
-          380,
-          274
-        ],
-        [
-          358,
-          272
-        ],
-        [
-          345,
-          260
-        ]
-      ],
-      "lash": [
-        [
-          344,
-          254
-        ],
-        [
-          368,
-          274
-        ],
-        [
-          396,
-          258
-        ]
-      ]
-    },
-    {
-      "skin": [
-        462,
-        282
-      ],
-      "outward": 1,
-      "cover": [
-        [
-          450,
-          240
-        ],
-        [
-          460,
-          226
-        ],
-        [
-          480,
-          219
-        ],
-        [
-          500,
-          222
-        ],
-        [
-          506,
-          236
-        ],
-        [
-          504,
-          254
-        ],
-        [
-          488,
-          264
-        ],
-        [
-          466,
-          265
-        ],
-        [
-          454,
-          256
-        ]
-      ],
-      "lash": [
-        [
-          454,
-          250
-        ],
-        [
-          480,
-          266
-        ],
-        [
-          505,
-          243
-        ]
-      ]
-    }
+  [
+   488,
+   184
+  ],
+  [
+   500,
+   215
+  ],
+  [
+   500,
+   290
+  ],
+  [
+   480,
+   335
+  ],
+  [
+   436,
+   366
+  ],
+  [
+   388,
+   336
+  ],
+  [
+   354,
+   285
   ]
+ ],
+ "mole": {
+  "from": "output/rin-work/neutral.png",
+  "at": [
+   495,
+   264,
+   7
+  ]
+ },
+ "faces": {
+  "neutral": "output/repairs/face-rin-neutral-1.png",
+  "smile": "output/repairs/face-rin-smile-1.png",
+  "shy": "output/repairs/face-rin-shy-1.png",
+  "sad": "output/repairs/face-rin-sad-1.png",
+  "surprised": "output/repairs/face-rin-surprised-1.png",
+  "annoyed": "output/repairs/face-rin-annoyed-1.png",
+  "laugh": "output/repairs/face-rin-laugh-1.png",
+  "serious": "output/repairs/face-rin-serious-1.png"
+ },
+ "outfits": {
+  "work": {
+   "image": "output/rin-work/neutral.png",
+   "wipe": [
+    [
+     283,
+     302,
+     293,
+     313
+    ]
+   ]
+  },
+  "date": {
+   "image": "output/repairs/rin-date-watch.png",
+   "closed": false,
+   "gaps": [
+    [
+     278,
+     225
+    ],
+    [
+     599,
+     248
+    ],
+    [
+     287,
+     286
+    ],
+    [
+     590,
+     300
+    ],
+    [
+     511,
+     344
+    ],
+    [
+     529,
+     355
+    ],
+    [
+     395,
+     364
+    ],
+    [
+     368,
+     384
+    ]
+   ],
+   "wipe": [
+    [
+     283,
+     302,
+     293,
+     313
+    ]
+   ]
+  },
+  "festival": {
+   "image": "output/rin-outfits/festival-1.png",
+   "repairs": [
+    [
+     "rin-festival-collar",
+     3
+    ],
+    [
+     "rin-festival-shoulder",
+     1
+    ],
+    [
+     "rin-festival-boat",
+     1
+    ]
+   ],
+   "pale": [
+    [
+     503,
+     335,
+     560,
+     366
+    ],
+    [
+     345,
+     360,
+     402,
+     398
+    ]
+   ],
+   "wipe": [
+    [
+     283,
+     302,
+     293,
+     313
+    ]
+   ],
+   "trimmed": [
+    [
+     534,
+     356
+    ]
+   ]
+  }
+ },
+ "lashColor": [
+  38,
+  26,
+  34
+ ],
+ "lids": [
+  {
+   "skin": [
+    382,
+    290
+   ],
+   "outward": -1,
+   "cover": [
+    [
+     341,
+     243
+    ],
+    [
+     352,
+     229
+    ],
+    [
+     372,
+     224
+    ],
+    [
+     392,
+     228
+    ],
+    [
+     400,
+     244
+    ],
+    [
+     396,
+     264
+    ],
+    [
+     380,
+     274
+    ],
+    [
+     358,
+     272
+    ],
+    [
+     345,
+     260
+    ]
+   ],
+   "lash": [
+    [
+     344,
+     254
+    ],
+    [
+     368,
+     274
+    ],
+    [
+     396,
+     258
+    ]
+   ]
+  },
+  {
+   "skin": [
+    462,
+    282
+   ],
+   "outward": 1,
+   "cover": [
+    [
+     450,
+     240
+    ],
+    [
+     460,
+     226
+    ],
+    [
+     480,
+     219
+    ],
+    [
+     500,
+     222
+    ],
+    [
+     506,
+     236
+    ],
+    [
+     504,
+     254
+    ],
+    [
+     488,
+     264
+    ],
+    [
+     466,
+     265
+    ],
+    [
+     454,
+     256
+    ]
+   ],
+   "lash": [
+    [
+     454,
+     250
+    ],
+    [
+     480,
+     266
+    ],
+    [
+     505,
+     243
+    ]
+   ]
+  }
+ ],
+ "gaps": [
+  [
+   290,
+   258
+  ],
+  [
+   393,
+   365
+  ],
+  [
+   511,
+   344
+  ],
+  [
+   599,
+   248
+  ],
+  [
+   590,
+   301
+  ]
+ ],
+ "nose": [
+  [
+   404,
+   262
+  ],
+  [
+   430,
+   262
+  ],
+  [
+   430,
+   292
+  ],
+  [
+   404,
+   292
+  ]
+ ],
+ "jaw": [
+  [
+   330,
+   150
+  ],
+  [
+   330,
+   285
+  ],
+  [
+   345,
+   292
+  ],
+  [
+   352,
+   310
+  ],
+  [
+   363,
+   330
+  ],
+  [
+   381,
+   343.5
+  ],
+  [
+   408,
+   360
+  ],
+  [
+   432,
+   370.5
+  ],
+  [
+   450,
+   362
+  ],
+  [
+   471,
+   352
+  ],
+  [
+   487,
+   338
+  ],
+  [
+   501,
+   322.5
+  ],
+  [
+   520,
+   300
+  ],
+  [
+   520,
+   150
+  ]
+ ],
+ "drafts": {
+  "neutral": "output/rin-work-takes/blink-2.png",
+  "smile": "output/rin-work-takes/smile-2.png",
+  "shy": "output/rin-work-takes/shy-2.png",
+  "sad": "output/rin-work-takes/sad-2.png",
+  "surprised": "output/rin-work-takes/surprised-2.png",
+  "annoyed": "output/rin-work-takes/annoyed-2.png",
+  "laugh": "output/rin-work-takes/laugh-2.png",
+  "serious": "output/rin-work-takes/serious-2.png"
+ }
 }
